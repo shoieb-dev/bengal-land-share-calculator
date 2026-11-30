@@ -121,16 +121,16 @@ export default function EntryRow({
                 onStartRename(entry.id);
               }}
               title="নাম বদলান"
-              className="px-3 py-2 bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-200 rounded transition"
+              className="px-3 py-2 bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-200 rounded transition flex items-center gap-1 text-sm"
             >
-              <Pencil size={15} />
+              <Pencil size={15} /> এডিট
             </button>
             <button
               onClick={() => onAskDelete(entry.id)}
               title="মুছুন"
-              className="px-3 py-2 bg-red-100 dark:bg-red-900/40 text-red-600 dark:text-red-400 rounded transition"
+              className="px-3 py-2 bg-red-100 dark:bg-red-900/40 text-red-600 dark:text-red-400 rounded transition flex items-center gap-1 text-sm"
             >
-              <Trash2 size={15} />
+              <Trash2 size={15} /> ডিলিট
             </button>
           </div>
         </div>
