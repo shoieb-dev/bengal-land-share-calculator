@@ -1,6 +1,6 @@
 "use client";
-import { useMemo, useRef, useState } from "react";
-import { Archive, Download, Search, Upload, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Archive, ChevronDown, Download, Search, Upload, X } from "lucide-react";
 import { SavedKhatiyanEntry } from "@/lib/utils/khatiyanLibrary";
 import { toBengaliNumber as toBn } from "@/lib/conversions/numberConversion";
 import { showToast } from "@/lib/utils/toast";
@@ -21,19 +21,77 @@ export interface SavedKhatiyansModalProps {
 export default function SavedKhatiyansModal(props: SavedKhatiyansModalProps) {
   const { show, entries, onClose, onExport, onImport } = props;
   const [searchTerm, setSearchTerm] = useState("");
+  const [selectedArea, setSelectedArea] = useState("all");
+  const [expandedAreas, setExpandedAreas] = useState<Set<string>>(new Set());
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const filtered = useMemo(() => {
+  const groups = useMemo(() => {
+    const grouped = new Map<string, { label: string; entries: SavedKhatiyanEntry[] }>();
+
+    entries.forEach((entry) => {
+      const mouja = entry.header.mouja?.trim();
+      const label = mouja || "অন্যান্য";
+      const key = label.toLowerCase();
+      const existing = grouped.get(key);
+      if (existing) {
+        existing.entries.push(entry);
+      } else {
+        grouped.set(key, { label, entries: [entry] });
+      }
+    });
+
+    return Array.from(grouped.entries())
+      .map(([key, group]) => ({ key, ...group }))
+      .sort((a, b) => {
+        if (a.label === "অন্যান্য") return 1;
+        if (b.label === "অন্যান্য") return -1;
+        return a.label.localeCompare(b.label, "bn");
+      });
+  }, [entries]);
+
+  const visibleGroups = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
-    if (!q) return entries;
-    return entries.filter(
-      (e) =>
-        e.name.toLowerCase().includes(q) ||
-        e.header.mouja?.toLowerCase().includes(q) ||
-        e.header.khatiyanNo?.toLowerCase().includes(q) ||
-        e.header.district?.toLowerCase().includes(q),
-    );
-  }, [entries, searchTerm]);
+    return groups
+      .filter((group) => selectedArea === "all" || group.key === selectedArea)
+      .map((group) => ({
+        ...group,
+        entries: !q
+          ? group.entries
+          : group.entries.filter(
+              (entry) =>
+                entry.name.toLowerCase().includes(q) ||
+                entry.header.mouja?.toLowerCase().includes(q) ||
+                entry.header.khatiyanNo?.toLowerCase().includes(q) ||
+                entry.header.district?.toLowerCase().includes(q),
+            ),
+      }))
+      .filter((group) => group.entries.length > 0);
+  }, [groups, searchTerm, selectedArea]);
+
+  useEffect(() => {
+    if (!show) return;
+    setExpandedAreas((current) => {
+      if (current.size === 0 && groups.length > 0) {
+        return new Set([groups[0].key]);
+      }
+      return current;
+    });
+  }, [show, groups]);
+
+  useEffect(() => {
+    if (searchTerm.trim() || selectedArea !== "all") {
+      setExpandedAreas(new Set(visibleGroups.map((group) => group.key)));
+    }
+  }, [searchTerm, selectedArea, visibleGroups]);
+
+  const toggleArea = (key: string) => {
+    setExpandedAreas((current) => {
+      const next = new Set(current);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  };
 
   if (!show) return null;
 
@@ -118,8 +176,88 @@ export default function SavedKhatiyansModal(props: SavedKhatiyansModalProps) {
             />
           </div>
         </div>
-        <div className="p-4 overflow-y-auto max-h-[calc(90vh-260px)]">
-          <EntryList entries={filtered} isEmpty={entries.length === 0} modalProps={props} />
+        {groups.length > 0 && (
+          <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700">
+            <div className="flex items-center gap-2 overflow-x-auto pb-1">
+              <button
+                onClick={() => setSelectedArea("all")}
+                className={`shrink-0 px-3 py-1.5 rounded-full text-sm border transition ${
+                  selectedArea === "all"
+                    ? "bg-amber-600 text-white border-amber-600"
+                    : "bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 border-gray-300 dark:border-gray-600"
+                }`}
+              >
+                সব এলাকা
+              </button>
+              {groups.map((group) => (
+                <button
+                  key={group.key}
+                  onClick={() => setSelectedArea(group.key)}
+                  className={`shrink-0 px-3 py-1.5 rounded-full text-sm border transition ${
+                    selectedArea === group.key
+                      ? "bg-amber-600 text-white border-amber-600"
+                      : "bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 border-gray-300 dark:border-gray-600"
+                  }`}
+                >
+                  {group.label} <span className="opacity-75">({toBn(String(group.entries.length))})</span>
+                </button>
+              ))}
+            </div>
+            <div className="flex justify-end gap-2 mt-2">
+              <button
+                onClick={() => setExpandedAreas(new Set(visibleGroups.map((group) => group.key)))}
+                disabled={visibleGroups.length === 0}
+                className="text-xs px-2.5 py-1 rounded text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-gray-700 disabled:opacity-50"
+              >
+                সব খুলুন
+              </button>
+              <button
+                onClick={() => setExpandedAreas(new Set())}
+                disabled={visibleGroups.length === 0}
+                className="text-xs px-2.5 py-1 rounded text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-50"
+              >
+                সব গুটিয়ে রাখুন
+              </button>
+            </div>
+          </div>
+        )}
+        <div className="p-4 overflow-y-auto max-h-[calc(90vh-320px)]">
+          {visibleGroups.length > 0 ? (
+            <div className="flex flex-col gap-3">
+              {visibleGroups.map((group) => {
+                const isExpanded = expandedAreas.has(group.key);
+                return (
+                  <section
+                    key={group.key}
+                    className="border border-gray-200 dark:border-gray-600 rounded-lg overflow-hidden"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => toggleArea(group.key)}
+                      className="w-full px-4 py-3 flex items-center justify-between bg-gray-100 dark:bg-gray-700 hover:bg-gray-150 dark:hover:bg-gray-650 transition"
+                      aria-expanded={isExpanded}
+                    >
+                      <span className="font-bold text-gray-800 dark:text-gray-100">{group.label}</span>
+                      <span className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
+                        {toBn(String(group.entries.length))}টি হিসাব
+                        <ChevronDown
+                          size={18}
+                          className={`transition-transform ${isExpanded ? "rotate-180" : ""}`}
+                        />
+                      </span>
+                    </button>
+                    {isExpanded && (
+                      <div className="p-3 bg-white dark:bg-gray-800">
+                        <EntryList entries={group.entries} isEmpty={false} modalProps={props} />
+                      </div>
+                    )}
+                  </section>
+                );
+              })}
+            </div>
+          ) : (
+            <EntryList entries={[]} isEmpty={entries.length === 0} modalProps={props} />
+          )}
         </div>
         <div className="p-4 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-750">
           <p className="text-gray-500 dark:text-gray-800 text-shadow-md text-center text-sm">
