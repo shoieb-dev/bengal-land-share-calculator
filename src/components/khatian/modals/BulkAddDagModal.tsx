@@ -102,12 +102,12 @@ export default function BulkAddDagModal({ show, onClose, onAdd }: BulkAddDagModa
             <div className="bg-blue-900 border border-blue-700 p-3 rounded text-sm">
               <p className="text-blue-200 mb-1">প্রিভিউ:</p>
               <p className="text-gray-300">
-                {numbers.length} টি দাগ
+                {toBengaliNumber(numbers.length)} টি দাগ
                 {landAmounts.length === 1
                   ? `, প্রতিটিতে ${landAmounts[0]} শতক`
                   : landAmounts.length === numbers.length
                     ? `: ${numbers.map((number, index) => `${number} দাগে ${landAmounts[index]} শতক`).join(", ")}`
-                    : `; ${landAmounts.length} টি জমির পরিমাণ দেওয়া হয়েছে, দাগের সংখ্যার সঙ্গে মিলতে হবে`}
+                    : `; ${toBengaliNumber(landAmounts.length)} টি জমির পরিমাণ দেওয়া হয়েছে, দাগের সংখ্যার সঙ্গে মিলতে হবে`}
               </p>
               <p className="text-blue-100 font-semibold mt-1">মোট জমি: {toBengaliNumber(totalLand.toFixed(2))} শতক</p>
             </div>

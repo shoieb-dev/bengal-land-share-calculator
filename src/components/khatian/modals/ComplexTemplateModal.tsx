@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { X, FileText, AlertCircle, ChevronRight } from "lucide-react";
 import { Owner } from "@/lib/types";
+import ConfirmDialog from "@/components/common/ConfirmDialog";
 import FamilyTreeView from "../visualization/FamilyTreeView";
 import HorizontalFamilyTree from "../visualization/HorizontalFamilyTree";
 import { showToast } from "@/lib/utils/toast";
+import { toBengaliNumber } from "@/lib/conversions/numberConversion";
 
 interface ComplexTemplate {
   id: string;
@@ -246,13 +248,18 @@ export default function ComplexTemplateModal({ show, onClose, onSelect }: Comple
 
   const handleConfirm = () => {
     if (selectedTemplate) {
-      if (confirm(`"${selectedTemplate.name}" টেমপ্লেট লোড করবেন? বর্তমান ডেটা মুছে যাবে।`)) {
-        onSelect(selectedTemplate.owners);
-        onClose();
-        showToast(`টেমপ্লেট লোড করা হয়েছে।`, "success");
-        setSelectedTemplate(null);
-      }
+      setPendingTemplate(selectedTemplate);
     }
+  };
+
+  const handleLoadTemplate = () => {
+    if (!pendingTemplate) return;
+
+    onSelect(pendingTemplate.owners);
+    onClose();
+    showToast(`টেমপ্লেট লোড করা হয়েছে।`, "success");
+    setSelectedTemplate(null);
+    setPendingTemplate(null);
   };
 
   return (
@@ -291,7 +298,7 @@ export default function ComplexTemplateModal({ show, onClose, onSelect }: Comple
                 >
                   <h5 className="font-bold text-gray-100 mb-1">{template.name}</h5>
                   <p className="text-gray-300 text-sm">{template.description}</p>
-                  <div className="mt-2 text-xs text-purple-300">{template.owners.length} জন মালিক</div>
+                  <div className="mt-2 text-xs text-purple-300">{toBengaliNumber(template.owners.length)} জন মালিক</div>
                 </button>
               ))}
             </div>
@@ -449,6 +456,15 @@ export default function ComplexTemplateModal({ show, onClose, onSelect }: Comple
           </div>
         </div>
       </div>
+      <ConfirmDialog
+        open={pendingTemplate !== null}
+        title="টেমপ্লেট লোড করবেন?"
+        message={`"${pendingTemplate?.name ?? ""}" টেমপ্লেট লোড করবেন? বর্তমান ডেটা মুছে যাবে।`}
+        confirmLabel="লোড করুন"
+        destructive
+        onConfirm={handleLoadTemplate}
+        onCancel={() => setPendingTemplate(null)}
+      />
     </div>
   );
 }
