@@ -547,12 +547,7 @@ export const ResultTable = ({
         >
           <thead>
             <tr className="bg-[#e5e7eb]">
-              <th
-                className="border border-[#4b5563] p-2 text-center"
-                style={{ width: hasAnyRemarks ? "5%" : "6%", whiteSpace: "nowrap" }}
-              >
-                ক্রম
-              </th>
+              {dags.length > 1 && <th className="border border-[#4b5563] p-2 text-center">ক্রম</th>}
               <th
                 className="border border-[#4b5563] p-2 text-left"
                 style={{ width: hasAnyRemarks ? "8%" : "10%", whiteSpace: "nowrap" }}
@@ -600,7 +595,9 @@ export const ResultTable = ({
             {dags.map((row, i) => {
               return (
                 <tr key={i} className={i % 2 === 0 ? "bg-[#f9fafb]" : "bg-[#f3f4f6]"}>
-                  <td className="border border-[#4b5563] p-2 text-center">{toBengaliNumber(i + 1)}</td>
+                  {dags.length > 1 && (
+                    <td className="border border-[#4b5563] p-2 text-center">{toBengaliNumber(i + 1)}</td>
+                  )}
                   <td className="border border-[#4b5563] p-2">{toBengaliNumber(row.name)}</td>
                   <td className="border border-[#4b5563] p-2">{row.landType || "নাল"}</td>
                   {hasAnyRemarks && (
@@ -756,10 +753,7 @@ export const ResultTable = ({
             <Download size={20} />
             {isExporting ? "ডাউনলোড হচ্ছে..." : "ডাউনলোড"}
             {!isExporting && (
-              <ChevronDown
-                size={16}
-                className={`transition-transform ${isDownloadMenuOpen ? "rotate-180" : ""}`}
-              />
+              <ChevronDown size={16} className={`transition-transform ${isDownloadMenuOpen ? "rotate-180" : ""}`} />
             )}
           </button>
 
@@ -778,7 +772,9 @@ export const ResultTable = ({
                   onClick={() => handleDownload(format)}
                   className="group flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                 >
-                  <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 ${color}`}>
+                  <span
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 ${color}`}
+                  >
                     <Icon size={18} />
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col">
