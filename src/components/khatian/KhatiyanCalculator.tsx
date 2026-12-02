@@ -464,31 +464,34 @@ export default function KhatiyanCalculator() {
 
     owners.forEach((owner, i) => {
       if (!owner.name.trim()) {
-        newErrors.push({ type: "owner", message: `মালিক #${i + 1} এর নাম লিখুন` });
+        newErrors.push({ type: "owner", message: `${toBengaliNumber(i + 1)} নং মালিক এর নাম লিখুন` });
       }
       const ratio = calculateShareRatio(owner);
       if (ratio === 0) {
-        newErrors.push({ type: "owner", message: `${owner.name || `মালিক #${i + 1}`} এর অংশ নির্বাচন করুন` });
+        newErrors.push({
+          type: "owner",
+          message: `${owner.name || `${toBengaliNumber(i + 1)} নং মালিক`} এর অংশ নির্বাচন করুন`,
+        });
       }
       if (owner.deceased) {
         if (!owner.heirs || owner.heirs.length === 0) {
           newErrors.push({
             type: "owner",
-            message: `${owner.name || `মালিক #${i + 1}`} মৃত — অন্তত একজন ওয়ারিশ যোগ করুন`,
+            message: `${owner.name || `${toBengaliNumber(i + 1)} নং মালিক`} মৃত — অন্তত একজন ওয়ারিশ যোগ করুন`,
           });
         } else {
           owner.heirs.forEach((heir, j) => {
             if (!heir.name.trim()) {
               newErrors.push({
                 type: "owner",
-                message: `${owner.name || `মালিক #${i + 1}`} এর ওয়ারিশ #${j + 1} এর নাম লিখুন`,
+                message: `${owner.name || `${toBengaliNumber(i + 1)} নং মালিক`} এর ${toBengaliNumber(j + 1)} নং ওয়ারিশ  এর নাম লিখুন`,
               });
             }
           });
           if (owner.heirs.every((h) => h.mutated)) {
             newErrors.push({
               type: "owner",
-              message: `${owner.name || `মালিক #${i + 1}`} — সব ওয়ারিশ নামজারিকৃত, অন্তত একজন সক্রিয় রাখুন`,
+              message: `${owner.name || `${toBengaliNumber(i + 1)} নং মালিক`} — সব ওয়ারিশ নামজারিকৃত, অন্তত একজন সক্রিয় রাখুন`,
             });
           }
         }
@@ -497,10 +500,10 @@ export default function KhatiyanCalculator() {
 
     dags.forEach((dag, i) => {
       if (!dag.name.trim()) {
-        newErrors.push({ type: "dag", message: `দাগ #${i + 1} এর নাম লিখুন` });
+        newErrors.push({ type: "dag", message: `${toBengaliNumber(i + 1)} নং দাগ এর নাম লিখুন` });
       }
       if (dag.land <= 0) {
-        newErrors.push({ type: "dag", message: `দাগ #${i + 1} এর জমির পরিমাণ ০ এর বেশি হতে হবে` });
+        newErrors.push({ type: "dag", message: `${toBengaliNumber(i + 1)} নং দাগ এর জমির পরিমাণ ০ এর বেশি হতে হবে` });
       }
       const gongEntries = dag.gongEntries ?? dag.gongAllocations ?? (dag.gongAllocation ? [dag.gongAllocation] : []);
       if (gongEntries.length > 0) {
@@ -511,7 +514,7 @@ export default function KhatiyanCalculator() {
           if (selectedOwnerCount !== selectedNames.size || selectedOwnerCount === 0) {
             newErrors.push({
               type: "dag",
-              message: `দাগ #${i + 1} এর গং/হিস্যা এন্ট্রি #${entryIndex + 1}-এ তালিকা থেকে মালিক নির্বাচন করুন`,
+              message: `${toBengaliNumber(i + 1)} নং দাগ এর গং/হিস্যা এন্ট্রি ${toBengaliNumber(entryIndex + 1)}-এ তালিকা থেকে মালিক নির্বাচন করুন`,
             });
           }
           const entryRatio = getGongShareRatio(entry);
@@ -519,14 +522,14 @@ export default function KhatiyanCalculator() {
           if (entryRatio <= 0 || entryRatio > 1) {
             newErrors.push({
               type: "dag",
-              message: `দাগ #${i + 1} এর এন্ট্রি #${entryIndex + 1}-এর হিস্যা ০-এর বেশি ও ১৬ আনার সমান বা কম হতে হবে`,
+              message: `${toBengaliNumber(i + 1)} নং দাগ এর এন্ট্রি ${toBengaliNumber(entryIndex + 1)}-এর হিস্যা ০-এর বেশি ও ১৬ আনার সমান বা কম হতে হবে`,
             });
           }
         });
         if (totalEntryRatio > 1.000001) {
           newErrors.push({
             type: "dag",
-            message: `দাগ #${i + 1}-এর গং হিস্যাগুলোর মোট অংশ ১৬ আনা (১০০%) ছাড়াবে না`,
+            message: `${toBengaliNumber(i + 1)} নং দাগ এর গং হিস্যাগুলোর মোট অংশ ১৬ আনা (১০০%) ছাড়াবে না`,
           });
         }
       }

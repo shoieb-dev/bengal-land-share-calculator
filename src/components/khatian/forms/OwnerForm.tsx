@@ -348,7 +348,7 @@ export const OwnerForm = ({
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
-                      onDelete(index, owner.name || `মালিক #${index + 1}`);
+                      onDelete(index, owner.name || `মালিক ${toBengaliNumber(index + 1)}`);
                     }}
                     className="bg-red-600 text-white p-2 rounded hover:bg-red-700 transition flex items-center justify-center gap-1"
                   >
@@ -473,7 +473,7 @@ export const OwnerForm = ({
       <ConfirmDialog
         open={pendingReset !== null}
         title="অংশ রিসেট করবেন?"
-        message={`${owners[pendingReset ?? 0]?.name || `মালিক #${(pendingReset ?? 0) + 1}`} এর সব অংশ মুছে যাবে।`}
+        message={`${owners[pendingReset ?? 0]?.name || `${toBengaliNumber((pendingReset ?? 0) + 1)}`} নং মালিক এর সব অংশ মুছে যাবে।`}
         confirmLabel="রিসেট করুন"
         destructive
         onConfirm={confirmResetOwner}
@@ -532,7 +532,10 @@ const HeirRows = ({
         const effShare = heirShares.effectiveShares[heir.id] ?? 0;
         const isMutated = !!heir.mutated;
         return (
-          <div key={heir.id} className={`flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center ${isMutated ? "opacity-70" : ""}`}>
+          <div
+            key={heir.id}
+            className={`flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center ${isMutated ? "opacity-70" : ""}`}
+          >
             <div className="flex min-w-0 gap-2 sm:flex-1">
               <input
                 type="text"
@@ -568,7 +571,9 @@ const HeirRows = ({
                   onClick={(e) => e.stopPropagation()}
                   className="w-3.5 h-3.5 rounded accent-orange-600 cursor-pointer"
                 />
-                <span className={isMutated ? "text-orange-700 dark:text-orange-400" : "text-gray-500 dark:text-gray-400"}>
+                <span
+                  className={isMutated ? "text-orange-700 dark:text-orange-400" : "text-gray-500 dark:text-gray-400"}
+                >
                   নামজারি
                 </span>
               </label>
@@ -609,8 +614,8 @@ const HeirRows = ({
       })}
       {heirShares.unallocated > 0.001 && (
         <p className="text-xs text-amber-700 dark:text-amber-400">
-          ⚠ অবশিষ্ট {toBengaliNumber((heirShares.unallocated * 100).toFixed(2))}% অংশ
-          জটিল উত্তরাধিকার নীতির কারণে স্বয়ংক্রিয়ভাবে হিসাব করা হয়নি।
+          ⚠ অবশিষ্ট {toBengaliNumber((heirShares.unallocated * 100).toFixed(2))}% অংশ জটিল উত্তরাধিকার নীতির কারণে
+          স্বয়ংক্রিয়ভাবে হিসাব করা হয়নি।
         </p>
       )}
     </div>
