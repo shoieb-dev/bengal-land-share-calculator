@@ -1,3 +1,4 @@
+import { toBengaliNumber } from "../conversions/numberConversion";
 import { Owner, Dag, ValidationError } from "../types";
 import { computeHeirShares } from "./heirShare";
 
@@ -78,10 +79,7 @@ export const normalizeShares = (owners: Owner[]): NormalizedOwnerShare[] => {
   });
 
   const totalActiveShare = activePortions.reduce((sum, p) => sum + p, 0);
-  const totalMutatedShare = owners.reduce(
-    (sum, owner, i) => (owner.mutated ? sum + originalShares[i] : sum),
-    0,
-  );
+  const totalMutatedShare = owners.reduce((sum, owner, i) => (owner.mutated ? sum + originalShares[i] : sum), 0);
 
   return owners.map((owner, i) => {
     const mutated = !!owner.mutated;
@@ -89,8 +87,7 @@ export const normalizeShares = (owners: Owner[]): NormalizedOwnerShare[] => {
       owner,
       mutated,
       originalShare: originalShares[i],
-      effectiveShare:
-        mutated || totalActiveShare <= 0 ? 0 : activePortions[i] / totalActiveShare,
+      effectiveShare: mutated || totalActiveShare <= 0 ? 0 : activePortions[i] / totalActiveShare,
       totalActiveShare,
       totalMutatedShare,
     };
@@ -111,21 +108,24 @@ export const validate = (owners: Owner[], dags: Dag[]): ValidationError[] => {
   owners.forEach((owner, i) => {
     const name = owner.name.trim();
     if (!name) {
-      newErrors.push({ type: "owner", message: `মালিক #${i + 1} এর নাম লিখুন` });
+      newErrors.push({ type: "owner", message: `${toBengaliNumber(i + 1)} নং মালিক এর নাম লিখুন` });
     }
 
     const ratio = calculateShareRatio(owner);
     if (ratio === 0) {
-      newErrors.push({ type: "owner", message: `${name || `মালিক #${i + 1}`} এর অংশ নির্বাচন করুন` });
+      newErrors.push({
+        type: "owner",
+        message: `${name || `${toBengaliNumber(i + 1)} নং মালিক`} এর অংশ নির্বাচন করুন`,
+      });
     }
   });
 
   dags.forEach((dag, i) => {
     if (!dag.name.trim()) {
-      newErrors.push({ type: "dag", message: `দাগ #${i + 1} এর নাম লিখুন` });
+      newErrors.push({ type: "dag", message: `${toBengaliNumber(i + 1)} নং দাগ এর নাম লিখুন` });
     }
     if (dag.land <= 0) {
-      newErrors.push({ type: "dag", message: `দাগ #${i + 1} এর জমির পরিমাণ ০ এর বেশি হতে হবে` });
+      newErrors.push({ type: "dag", message: `${toBengaliNumber(i + 1)} নং দাগ এর জমির পরিমাণ ০ এর বেশি হতে হবে` });
     }
   });
 

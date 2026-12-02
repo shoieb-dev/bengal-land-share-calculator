@@ -137,7 +137,7 @@ function DagGongFields({
                 onClick={(event) => event.stopPropagation()}
                 className="h-4 w-4 accent-indigo-600"
               />
-              <span>{owner.name || `মালিক #${index + 1}`}</span>
+              <span>{owner.name || `মালিক ${toBengaliNumber(index + 1)}`}</span>
             </label>
           ))}
         </div>
@@ -505,7 +505,7 @@ export default function DagForm({
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
-                      onDelete(index, dag.name || `দাগ #${index + 1}`);
+                      onDelete(index, dag.name || `দাগ ${toBengaliNumber(index + 1)}`);
                     }}
                     className="bg-red-600 text-white px-3 py-2 h-[38px] rounded hover:bg-red-700 transition flex items-center justify-center gap-1"
                   >
