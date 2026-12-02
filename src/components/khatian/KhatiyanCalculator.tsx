@@ -672,7 +672,7 @@ export default function KhatiyanCalculator() {
       next.splice(ownerIndex + (isEmptyRow ? 0 : 1), isEmptyRow ? 1 : 0, ...ownersToAdd);
       return next;
     });
-    showToast(`${presetOwners.length} জন মালিক টেমপ্লেটে যোগ হয়েছে।`, "success");
+    showToast(`${toBengaliNumber(presetOwners.length)} জন মালিক টেমপ্লেটে যোগ হয়েছে।`, "success");
   };
 
   const handleApplyHeirTemplate = (ownerIndex: number, heirs: Array<Pick<Heir, "name" | "relation" | "mutated">>) => {
@@ -681,7 +681,7 @@ export default function KhatiyanCalculator() {
     setOwners((previous) =>
       previous.map((owner, index) => (index === ownerIndex ? { ...owner, heirs: heirsWithFreshIds } : owner)),
     );
-    showToast("ওয়ারিশ টেমপ্লেট প্রয়োগ হয়েছে।", "success");
+    showToast(`${toBengaliNumber(heirs.length)} জন ওয়ারিশ টেমপ্লেট প্রয়োগ হয়েছে।`, "success");
   };
 
   const openDeleteModal = (type: "owner" | "dag", index: number, name: string) => {

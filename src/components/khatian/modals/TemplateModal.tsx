@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { X, FileText, Users, Layers, Search } from "lucide-react";
 import { khatiyanTemplates, KhatiyanTemplate } from "@/lib/constants/templates";
+import { toBengaliNumber } from "@/lib/conversions/numberConversion";
 
 interface TemplateModalProps {
   show: boolean;
@@ -113,15 +114,15 @@ export default function TemplateModal({ show, onClose, onSelect }: TemplateModal
                         template.category === "siblings"
                           ? "bg-blue-900 text-blue-300"
                           : template.category === "inheritance"
-                          ? "bg-green-900 text-green-300"
-                          : "bg-purple-900 text-purple-300"
+                            ? "bg-green-900 text-green-300"
+                            : "bg-purple-900 text-purple-300"
                       }`}
                     >
                       {template.category === "siblings"
                         ? "ভাইবোন"
                         : template.category === "inheritance"
-                        ? "ওয়ারিশ"
-                        : "কাস্টম"}
+                          ? "ওয়ারিশ"
+                          : "কাস্টম"}
                     </span>
                   </div>
 
@@ -130,11 +131,11 @@ export default function TemplateModal({ show, onClose, onSelect }: TemplateModal
                   <div className="flex gap-4 text-xs text-gray-500">
                     <span className="flex items-center gap-1">
                       <Users size={14} />
-                      {template.owners.length} মালিক
+                      {toBengaliNumber(template.owners.length)} মালিক
                     </span>
                     <span className="flex items-center gap-1">
                       <Layers size={14} />
-                      {template.dags.length} দাগ
+                      {toBengaliNumber(template.dags.length)} দাগ
                     </span>
                   </div>
                 </button>

@@ -4,6 +4,7 @@ import { Owner } from "@/lib/types";
 import FamilyTreeView from "../visualization/FamilyTreeView";
 import HorizontalFamilyTree from "../visualization/HorizontalFamilyTree";
 import { showToast } from "@/lib/utils/toast";
+import { toBengaliNumber } from "@/lib/conversions/numberConversion";
 
 interface ComplexTemplate {
   id: string;
@@ -291,7 +292,7 @@ export default function ComplexTemplateModal({ show, onClose, onSelect }: Comple
                 >
                   <h5 className="font-bold text-gray-100 mb-1">{template.name}</h5>
                   <p className="text-gray-300 text-sm">{template.description}</p>
-                  <div className="mt-2 text-xs text-purple-300">{template.owners.length} জন মালিক</div>
+                  <div className="mt-2 text-xs text-purple-300">{toBengaliNumber(template.owners.length)} জন মালিক</div>
                 </button>
               ))}
             </div>

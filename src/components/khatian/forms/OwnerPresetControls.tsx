@@ -391,7 +391,7 @@ function OwnerPresetManager({
                 <div className="mb-2 flex items-start justify-between gap-2">
                   <span className="font-semibold text-gray-900 dark:text-gray-100">{preset.name}</span>
                   <span className="shrink-0 rounded-full bg-indigo-100 px-2 py-0.5 text-[11px] font-medium text-indigo-700 dark:bg-indigo-900/60 dark:text-indigo-200">
-                    {preset.owners.length} জন
+                    {toBengaliNumber(preset.owners.length)} জন
                   </span>
                 </div>
                 <p className="line-clamp-2 text-xs text-gray-500 dark:text-gray-400">
@@ -426,19 +426,21 @@ function OwnerPresetManager({
             {members.length > 0 && (
               <div className="space-y-3 rounded-lg border border-gray-200 p-3 dark:border-gray-700">
                 <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">
-                  টেমপ্লেটের সদস্য ({members.length})
+                  টেমপ্লেটের সদস্য ({toBengaliNumber(members.length)})
                 </p>
 
                 {members.map((member, index) => (
                   <div key={index} className="rounded-md border border-gray-200 p-3 dark:border-gray-700">
                     <div className="mb-2 flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">সদস্য {index + 1}</span>
+                      <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">
+                        সদস্য {toBengaliNumber(index + 1)}
+                      </span>
                       <button
                         type="button"
                         onClick={() =>
                           setMembers((previous) => previous.filter((_, memberIndex) => memberIndex !== index))
                         }
-                        aria-label={`সদস্য ${index + 1} মুছুন`}
+                        aria-label={`সদস্য ${toBengaliNumber(index + 1)} মুছুন`}
                         className="rounded p-1 text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40"
                       >
                         <Trash2 size={15} />
@@ -454,7 +456,7 @@ function OwnerPresetManager({
                         )
                       }
                       placeholder="সদস্যের নাম"
-                      aria-label={`সদস্য ${index + 1} এর নাম`}
+                      aria-label={`সদস্য ${toBengaliNumber(index + 1)} এর নাম`}
                       className={`${controlClass} mb-2 w-full`}
                     />
                     <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
@@ -696,7 +698,7 @@ function HeirTemplateManager({ templates, searchTerm }: { templates: HeirTemplat
                 <div className="mb-2 flex items-start justify-between gap-2">
                   <span className="font-semibold text-gray-900 dark:text-gray-100">{template.name}</span>
                   <span className="shrink-0 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-200">
-                    {template.heirs.length} জন
+                    {toBengaliNumber(template.heirs.length)} জন
                   </span>
                 </div>
                 <p className="line-clamp-2 text-xs text-gray-500 dark:text-gray-400">
@@ -732,7 +734,7 @@ function HeirTemplateManager({ templates, searchTerm }: { templates: HeirTemplat
               <div className="space-y-2 rounded-lg border border-gray-200 p-3 dark:border-gray-700">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">
-                    ওয়ারিশ তালিকা ({heirs.length})
+                    ওয়ারিশ তালিকা ({toBengaliNumber(heirs.length)})
                   </p>
                   <button
                     type="button"
@@ -753,8 +755,8 @@ function HeirTemplateManager({ templates, searchTerm }: { templates: HeirTemplat
                           ),
                         )
                       }
-                      placeholder={`ওয়ারিশ ${index + 1} এর নাম`}
-                      aria-label={`ওয়ারিশ ${index + 1} এর নাম`}
+                      placeholder={`ওয়ারিশ ${toBengaliNumber(index + 1)} এর নাম`}
+                      aria-label={`ওয়ারিশ ${toBengaliNumber(index + 1)} এর নাম`}
                       className={`${controlClass} min-w-40 flex-1`}
                     />
                     <select
@@ -766,7 +768,7 @@ function HeirTemplateManager({ templates, searchTerm }: { templates: HeirTemplat
                           ),
                         )
                       }
-                      aria-label={`ওয়ারিশ ${index + 1} এর সম্পর্ক`}
+                      aria-label={`ওয়ারিশ ${toBengaliNumber(index + 1)} এর সম্পর্ক`}
                       className={controlClass}
                     >
                       <option value="wife">স্ত্রী</option>
@@ -779,7 +781,7 @@ function HeirTemplateManager({ templates, searchTerm }: { templates: HeirTemplat
                     <button
                       type="button"
                       onClick={() => setHeirs((previous) => previous.filter((_, heirIndex) => heirIndex !== index))}
-                      aria-label={`ওয়ারিশ ${index + 1} মুছুন`}
+                      aria-label={`ওয়ারিশ ${toBengaliNumber(index + 1)} মুছুন`}
                       className="rounded p-2 text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40"
                     >
                       <Trash2 size={16} />

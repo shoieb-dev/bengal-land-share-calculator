@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Plus, X } from "lucide-react";
 import { showToast } from "@/lib/utils/toast";
+import { toBengaliNumber } from "@/lib/conversions/numberConversion";
 
 interface BulkAddOwnerModalProps {
   show: boolean;
@@ -63,7 +64,7 @@ export default function BulkAddOwnerModal({ show, onClose, onAdd }: BulkAddOwner
             <div className="bg-green-900 border border-green-700 p-3 rounded text-sm mt-3">
               <p className="text-green-200 mb-1">প্রিভিউ:</p>
               <p className="text-gray-300">
-                {names.length} জন মালিক: {names.join(", ")}
+                {toBengaliNumber(names.length)} জন মালিক: {names.join(", ")}
               </p>
             </div>
           )}
