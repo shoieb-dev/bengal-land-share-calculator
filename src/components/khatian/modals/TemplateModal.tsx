@@ -2,6 +2,7 @@ import { useState } from "react";
 import { X, FileText, Users, Layers, Search } from "lucide-react";
 import { khatiyanTemplates, KhatiyanTemplate } from "@/lib/constants/templates";
 import { toBengaliNumber } from "@/lib/conversions/numberConversion";
+import ConfirmDialog from "@/components/common/ConfirmDialog";
 
 interface TemplateModalProps {
   show: boolean;
@@ -12,6 +13,7 @@ interface TemplateModalProps {
 export default function TemplateModal({ show, onClose, onSelect }: TemplateModalProps) {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [pendingTemplate, setPendingTemplate] = useState<KhatiyanTemplate | null>(null);
 
   if (!show) return null;
 
@@ -31,10 +33,15 @@ export default function TemplateModal({ show, onClose, onSelect }: TemplateModal
   });
 
   const handleSelectTemplate = (template: KhatiyanTemplate) => {
-    if (confirm(`"${template.name}" টেমপ্লেট লোড করবেন? বর্তমান ডেটা মুছে যাবে।`)) {
-      onSelect(template);
-      onClose();
-    }
+    setPendingTemplate(template);
+  };
+
+  const handleLoadTemplate = () => {
+    if (!pendingTemplate) return;
+
+    onSelect(pendingTemplate);
+    onClose();
+    setPendingTemplate(null);
   };
 
   return (
@@ -151,6 +158,15 @@ export default function TemplateModal({ show, onClose, onSelect }: TemplateModal
           </p>
         </div>
       </div>
+      <ConfirmDialog
+        open={pendingTemplate !== null}
+        title="টেমপ্লেট লোড করবেন?"
+        message={`"${pendingTemplate?.name ?? ""}" টেমপ্লেট লোড করবেন? বর্তমান ডেটা মুছে যাবে।`}
+        confirmLabel="লোড করুন"
+        destructive
+        onConfirm={handleLoadTemplate}
+        onCancel={() => setPendingTemplate(null)}
+      />
     </div>
   );
 }

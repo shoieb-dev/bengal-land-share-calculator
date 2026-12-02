@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { X, FileText, AlertCircle, ChevronRight } from "lucide-react";
 import { Owner } from "@/lib/types";
+import ConfirmDialog from "@/components/common/ConfirmDialog";
 import FamilyTreeView from "../visualization/FamilyTreeView";
 import HorizontalFamilyTree from "../visualization/HorizontalFamilyTree";
 import { showToast } from "@/lib/utils/toast";
@@ -247,13 +248,18 @@ export default function ComplexTemplateModal({ show, onClose, onSelect }: Comple
 
   const handleConfirm = () => {
     if (selectedTemplate) {
-      if (confirm(`"${selectedTemplate.name}" টেমপ্লেট লোড করবেন? বর্তমান ডেটা মুছে যাবে।`)) {
-        onSelect(selectedTemplate.owners);
-        onClose();
-        showToast(`টেমপ্লেট লোড করা হয়েছে।`, "success");
-        setSelectedTemplate(null);
-      }
+      setPendingTemplate(selectedTemplate);
     }
+  };
+
+  const handleLoadTemplate = () => {
+    if (!pendingTemplate) return;
+
+    onSelect(pendingTemplate.owners);
+    onClose();
+    showToast(`টেমপ্লেট লোড করা হয়েছে।`, "success");
+    setSelectedTemplate(null);
+    setPendingTemplate(null);
   };
 
   return (
@@ -450,6 +456,15 @@ export default function ComplexTemplateModal({ show, onClose, onSelect }: Comple
           </div>
         </div>
       </div>
+      <ConfirmDialog
+        open={pendingTemplate !== null}
+        title="টেমপ্লেট লোড করবেন?"
+        message={`"${pendingTemplate?.name ?? ""}" টেমপ্লেট লোড করবেন? বর্তমান ডেটা মুছে যাবে।`}
+        confirmLabel="লোড করুন"
+        destructive
+        onConfirm={handleLoadTemplate}
+        onCancel={() => setPendingTemplate(null)}
+      />
     </div>
   );
 }
