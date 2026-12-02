@@ -473,7 +473,7 @@ export const OwnerForm = ({
       <ConfirmDialog
         open={pendingReset !== null}
         title="অংশ রিসেট করবেন?"
-        message={`${owners[pendingReset ?? 0]?.name || `${toBengaliNumber((pendingReset ?? 0) + 1)}`} নং মালিক এর সব অংশ মুছে যাবে।`}
+        message={`${owners[pendingReset ?? 0]?.name || `${toBengaliNumber((pendingReset ?? 0) + 1)} নং`} মালিক এর সব অংশ মুছে যাবে।`}
         confirmLabel="রিসেট করুন"
         destructive
         onConfirm={confirmResetOwner}
