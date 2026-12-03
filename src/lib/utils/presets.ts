@@ -1,15 +1,18 @@
 import { Heir, Owner } from "@/lib/types";
+import { notifySyncDataUpdated, recordSyncDeletion } from "@/lib/utils/syncMetadata";
 
 export type OwnerPreset = {
   id: string;
   name: string;
   owners: Owner[];
+  updatedAt?: number;
 };
 
 export type HeirTemplate = {
   id: string;
   name: string;
   heirs: Array<Pick<Heir, "name" | "relation" | "mutated">>;
+  updatedAt?: number;
 };
 
 export type PresetBackup = {
@@ -35,11 +38,57 @@ const readPresets = <T>(key: string): T[] => {
 
 export const loadOwnerPresets = (): OwnerPreset[] => readPresets<OwnerPreset>(OWNER_PRESETS_KEY);
 export const saveOwnerPresets = (presets: OwnerPreset[]): void => {
-  localStorage.setItem(OWNER_PRESETS_KEY, JSON.stringify(presets));
+  const existing = loadOwnerPresets();
+  const existingById = new Map(existing.map((preset) => [preset.id, preset]));
+  const next = presets.map((preset) => {
+    const previous = existingById.get(preset.id);
+    const { updatedAt: _updatedAt, ...content } = preset;
+    const { updatedAt: _previousUpdatedAt, ...previousContent } = previous ?? ({} as OwnerPreset);
+    return {
+      ...preset,
+      updatedAt:
+        previous && JSON.stringify(content) === JSON.stringify(previousContent)
+          ? previous.updatedAt ?? Date.now()
+          : Date.now(),
+    };
+  });
+  const nextIds = new Set(next.map((preset) => preset.id));
+  localStorage.setItem(OWNER_PRESETS_KEY, JSON.stringify(next));
+  existing.forEach((preset) => {
+    if (!nextIds.has(preset.id)) recordSyncDeletion("ownerPresets", preset.id);
+  });
+  notifySyncDataUpdated();
 };
 
 export const loadHeirTemplates = (): HeirTemplate[] => readPresets<HeirTemplate>(HEIR_TEMPLATES_KEY);
 export const saveHeirTemplates = (templates: HeirTemplate[]): void => {
+  const existing = loadHeirTemplates();
+  const existingById = new Map(existing.map((template) => [template.id, template]));
+  const next = templates.map((template) => {
+    const previous = existingById.get(template.id);
+    const { updatedAt: _updatedAt, ...content } = template;
+    const { updatedAt: _previousUpdatedAt, ...previousContent } = previous ?? ({} as HeirTemplate);
+    return {
+      ...template,
+      updatedAt:
+        previous && JSON.stringify(content) === JSON.stringify(previousContent)
+          ? previous.updatedAt ?? Date.now()
+          : Date.now(),
+    };
+  });
+  const nextIds = new Set(next.map((template) => template.id));
+  localStorage.setItem(HEIR_TEMPLATES_KEY, JSON.stringify(next));
+  existing.forEach((template) => {
+    if (!nextIds.has(template.id)) recordSyncDeletion("warishPresets", template.id);
+  });
+  notifySyncDataUpdated();
+};
+
+export const replaceOwnerPresetsFromSync = (presets: OwnerPreset[]): void => {
+  localStorage.setItem(OWNER_PRESETS_KEY, JSON.stringify(presets));
+};
+
+export const replaceHeirTemplatesFromSync = (templates: HeirTemplate[]): void => {
   localStorage.setItem(HEIR_TEMPLATES_KEY, JSON.stringify(templates));
 };
 

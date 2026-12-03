@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Save, Check, Clock } from "lucide-react";
+import { Check, Clock, LoaderCircle, Save } from "lucide-react";
 import { formatTimeAgo } from "@/lib/utils/storage";
 
 interface AutoSaveIndicatorProps {
@@ -29,39 +29,37 @@ export default function AutoSaveIndicator({
   }, [lastSaved]);
 
   return (
-    <div className="flex items-center gap-4 flex-wrap">
-      {/* Auto-save Toggle */}
-      <div className="flex items-center gap-2">
+    <div className="flex items-center gap-2 rounded-lg border border-slate-200 px-2.5 py-2 dark:border-slate-700">
+      <label htmlFor="auto-save" className="flex cursor-pointer items-center gap-1.5 text-xs text-gray-600 dark:text-gray-300">
         <input
           type="checkbox"
           id="auto-save"
           checked={autoSaveEnabled}
           onChange={(e) => onToggleAutoSave(e.target.checked)}
-          className="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
+          className="h-3.5 w-3.5 accent-indigo-600"
         />
-        <label htmlFor="auto-save" className="text-gray-600 dark:text-gray-300 text-sm cursor-pointer">
-          স্বয়ংক্রিয় সংরক্ষণ
-        </label>
-      </div>
-
-      {/* Save Status */}
+        অটো-সেভ
+      </label>
       {autoSaveEnabled && (
-        <div className="flex items-center gap-2 text-sm">
+        <span className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400" aria-live="polite">
           {isSaving ? (
             <>
-              <Save className="animate-pulse text-blue-500 dark:text-blue-400" size={16} />
-              <span className="text-gray-500 dark:text-gray-400">সংরক্ষণ করা হচ্ছে...</span>
+              <LoaderCircle className="animate-spin text-blue-500 dark:text-blue-400" size={14} />
+              <span className="hidden md:inline">সংরক্ষণ হচ্ছে</span>
             </>
           ) : lastSaved ? (
             <>
-              <Check className="text-green-600 dark:text-green-400" size={16} />
-              <span className="text-gray-500 dark:text-gray-400 flex items-center gap-1">
-                <Clock size={14} />
-                {timeAgo}
-              </span>
+              <Check className="text-green-600 dark:text-green-400" size={14} />
+              <Clock size={12} />
+              <span>{timeAgo || "সংরক্ষিত"}</span>
             </>
-          ) : null}
-        </div>
+          ) : (
+            <>
+              <Save size={14} />
+              <span>সংরক্ষিত</span>
+            </>
+          )}
+        </span>
       )}
     </div>
   );

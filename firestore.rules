@@ -1,0 +1,46 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function ownsAccount(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    function validSyncRecord() {
+      let data = request.resource.data;
+      return data.keys().hasOnly(['id', 'updatedAt', 'deletedAt', 'data'])
+        && data.keys().hasAll(['id', 'updatedAt'])
+        && data.id is string
+        && data.updatedAt is number
+        && data.updatedAt >= 0
+        && (
+          (
+            data.keys().hasAny(['deletedAt'])
+            && !data.keys().hasAny(['data'])
+            && data.deletedAt is number
+            && data.deletedAt >= 0
+          )
+          ||
+          (
+            data.keys().hasAny(['data'])
+            && !data.keys().hasAny(['deletedAt'])
+            && data.data is map
+            && data.data.id == data.id
+          )
+        );
+    }
+
+    match /users/{userId}/{collectionName}/{recordId} {
+      allow read: if ownsAccount(userId)
+        && collectionName in ['savedKhatiyans', 'ownerPresets', 'warishPresets'];
+      allow create, update: if ownsAccount(userId)
+        && collectionName in ['savedKhatiyans', 'ownerPresets', 'warishPresets']
+        && validSyncRecord();
+      allow delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
