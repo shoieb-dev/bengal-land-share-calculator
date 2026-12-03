@@ -1,4 +1,5 @@
 import { Dag, KhatiyanHeader, Owner } from "../types";
+import { notifySyncDataUpdated, recordSyncDeletion } from "./syncMetadata";
 
 export interface SavedKhatiyanEntry {
   id: string;
@@ -75,6 +76,7 @@ export const saveEntry = (data: {
         };
         entries[idx] = updated;
         localStorage.setItem(LIBRARY_KEY, JSON.stringify(entries.slice(0, MAX_ENTRIES)));
+        notifySyncDataUpdated();
         return updated;
       }
     }
@@ -95,6 +97,7 @@ export const saveEntry = (data: {
     };
     const next = [entry, ...entries].slice(0, MAX_ENTRIES);
     localStorage.setItem(LIBRARY_KEY, JSON.stringify(next));
+    notifySyncDataUpdated();
     return entry;
   } catch (error) {
     console.error("Error saving khatiyan entry:", error);
@@ -120,6 +123,7 @@ export const renameEntry = (id: string, name: string): boolean => {
     if (idx < 0) return false;
     entries[idx] = { ...entries[idx], name: trimmed, updatedAt: Date.now() };
     localStorage.setItem(LIBRARY_KEY, JSON.stringify(entries));
+    notifySyncDataUpdated();
     return true;
   } catch (error) {
     console.error("Error renaming khatiyan entry:", error);
@@ -131,6 +135,7 @@ export const deleteEntry = (id: string): boolean => {
   try {
     const next = listEntries().filter((e) => e.id !== id);
     localStorage.setItem(LIBRARY_KEY, JSON.stringify(next));
+    recordSyncDeletion("savedKhatiyans", id);
     return true;
   } catch (error) {
     console.error("Error deleting khatiyan entry:", error);
@@ -139,6 +144,10 @@ export const deleteEntry = (id: string): boolean => {
 };
 
 export const exportLibrary = (): string => JSON.stringify(listEntries(), null, 2);
+
+export const replaceEntriesFromSync = (entries: SavedKhatiyanEntry[]): void => {
+  localStorage.setItem(LIBRARY_KEY, JSON.stringify(entries.slice(0, MAX_ENTRIES)));
+};
 
 /** Validate + import entries from a JSON string. Returns count imported. */
 export const importLibrary = (json: string): { imported: number; skipped: number } => {
@@ -183,6 +192,7 @@ export const importLibrary = (json: string): { imported: number; skipped: number
   if (valid.length > 0) {
     const next = [...valid.sort((a, b) => b.updatedAt - a.updatedAt), ...existing].slice(0, MAX_ENTRIES);
     localStorage.setItem(LIBRARY_KEY, JSON.stringify(next));
+    notifySyncDataUpdated();
   }
   return { imported, skipped };
 };

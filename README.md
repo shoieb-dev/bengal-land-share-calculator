@@ -97,7 +97,7 @@ src/
 ## 🚦 Getting Started
 
 ### Prerequisites
-- Node.js 18+ (or the project's documented minimum)
+- Node.js 22+
 - npm / yarn / pnpm
 
 ### Install
@@ -124,7 +124,7 @@ npm run lint
 
 ## 🔜 Roadmap Ideas
 
-- 🌐 Server/database persistence instead of LocalStorage
+- ✉️ Email verification and account deletion workflows
 - 📤 Export entire khatiyan library as JSON/CSV
 - 🔍 Global search & filter for saved khatiyans
 - 🎨 Theme toggle for dark/light mode
@@ -145,3 +145,13 @@ npm run lint
 ## 📜 License
 
 Distributed under the MIT License. See `LICENSE` for more information.
+
+## Cloud Sync Setup
+
+Cloud backup is optional. LocalStorage and the existing JSON backup/import flows continue to work when signed out. Sign in with Google or an email/password account to sync saved khatiyans, owner presets, and heir presets across browsers. Email/password accounts support sign-up, sign-in, password reset, and sign-out.
+
+Create a Firebase project, enable Google and Email/Password in Firebase Authentication, create a Cloud Firestore database, and configure the Firebase web app values in `.env.local` using the variables listed in `.env.example`. The client SDK uses the signed-in Firebase session directly; no database URL or server service-account credential is needed.
+
+Data is stored at `users/{uid}/{savedKhatiyans|ownerPresets|warishPresets}/{recordId}`. Each record is merged by ID and `updatedAt`; deletions are represented by tombstones. Local account caches stay separate when switching accounts in one browser. The app only syncs while authenticated and online; local persistence and JSON backup/import continue to work without signing in.
+
+Deploy the included Firestore rules with the Firebase CLI (`firebase deploy --only firestore:rules --project your-project-id`). The rules allow authenticated users to read and write only the three sync subcollections under their own UID; physical deletes are denied because the app syncs deletions as tombstone records. Firestore encrypts stored data at rest, but the app does not provide end-to-end encryption. Data from a previous cloud storage backend is not automatically migrated; use a JSON backup/import to transfer local records.

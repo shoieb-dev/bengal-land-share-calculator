@@ -29,6 +29,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import FloatingActions from "./ui/FloatingActions";
 import AppToast from "../common/AppToast";
 import AutoSaveIndicator from "./ui/AutoSaveIndicator";
+import CloudSyncPanel from "./ui/CloudSyncPanel";
 import DagForm from "./forms/DagForm";
 import { DeleteModal } from "../common/DeleteModal";
 import { ErrorModal } from "../common/ErrorModal";
@@ -325,6 +326,11 @@ export default function KhatiyanCalculator() {
 
   useEffect(() => {
     refreshLibrary();
+  }, [refreshLibrary]);
+
+  useEffect(() => {
+    window.addEventListener("khatiyan-library-updated", refreshLibrary);
+    return () => window.removeEventListener("khatiyan-library-updated", refreshLibrary);
   }, [refreshLibrary]);
 
   /** Snapshot current non-empty workspace into the library (no data loss on switch). */
@@ -914,6 +920,7 @@ export default function KhatiyanCalculator() {
             autoSaveEnabled={autoSaveEnabled}
             onToggleAutoSave={handleToggleAutoSave}
           />
+          <CloudSyncPanel />
           <div className="border-t border-gray-200 dark:border-gray-700 mb-2" />
 
           {/* Template Button */}
