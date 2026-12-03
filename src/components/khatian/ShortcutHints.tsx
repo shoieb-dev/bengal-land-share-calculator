@@ -92,7 +92,7 @@ export function ShortcutHints({
         aria-expanded={open}
         aria-label="কীবোর্ড শর্টকাট দেখুন"
         title="কীবোর্ড শর্টকাট · Ctrl+Z / Ctrl+Y"
-        className={`inline-flex h-10 w-10 items-center justify-center gap-1 rounded-xl border border-white/10 bg-white/5 text-gray-300 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+        className={`inline-flex h-10 w-10 items-center justify-center gap-1 rounded-xl border border-gray-300 bg-white/70 text-gray-600 transition hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-white/10 dark:bg-white/5 dark:text-gray-300 dark:hover:bg-white/10 dark:hover:text-white ${
           compact ? "p-0" : "px-2"
         }`}
       >
@@ -106,7 +106,7 @@ export function ShortcutHints({
           <div
             ref={popoverRef}
             onPointerDown={(event) => event.stopPropagation()}
-            className="header-dropdown-enter fixed z-[60] w-64 max-w-[calc(100vw-1rem)] overflow-y-auto rounded-xl border border-white/10 bg-gray-900 p-3 shadow-2xl shadow-black/40"
+            className="header-dropdown-enter fixed z-[60] w-64 max-w-[calc(100vw-1rem)] overflow-y-auto rounded-xl border border-gray-200 bg-white p-3 text-gray-900 shadow-2xl shadow-slate-900/15 dark:border-white/10 dark:bg-gray-900 dark:text-white dark:shadow-black/40"
             style={
               popoverPosition
                 ? {
@@ -117,12 +117,12 @@ export function ShortcutHints({
                 : { visibility: "hidden" }
             }
           >
-            <p className="mb-2 text-center text-xs font-semibold text-gray-100">কীবোর্ড শর্টকাট</p>
+            <p className="mb-2 text-center text-xs font-semibold text-gray-800 dark:text-gray-100">কীবোর্ড শর্টকাট</p>
             <ul className="space-y-1.5">
               {HINTS.map((h) => (
                 <li key={h.keys} className="flex items-center justify-between gap-2 text-xs">
-                  <span className="text-gray-300">{h.label}</span>
-                  <kbd className="shrink-0 rounded border border-white/10 bg-white/5 px-1.5 py-0.5 font-mono text-[10px] text-gray-100">
+                  <span className="text-gray-700 dark:text-gray-300">{h.label}</span>
+                  <kbd className="shrink-0 rounded border border-gray-200 bg-gray-100 px-1.5 py-0.5 font-mono text-[10px] text-gray-800 dark:border-white/10 dark:bg-white/5 dark:text-gray-100">
                     {h.keys}
                   </kbd>
                 </li>

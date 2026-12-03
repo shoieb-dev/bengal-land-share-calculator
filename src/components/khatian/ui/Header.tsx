@@ -89,15 +89,15 @@ export default function Header({
       <MenuAction label="সাধারণ টেমপ্লেট" icon={<Layout size={16} />} onClick={onOpenTemplate} />
       <MenuAction label="জটিল টেমপ্লেট" icon={<FileText size={16} />} onClick={onOpenComplexTemplate} />
       <MenuAction label="রিভার্স কনভার্টার" icon={<Scale size={16} />} onClick={onOpenReverseConverter} />
-      <div role="separator" className="my-1 border-t border-white/10" />
+      <div role="separator" className="my-1 border-t border-gray-200 dark:border-white/10" />
       <MenuAction label="নতুন খতিয়ান" icon={<FilePlus2 size={16} />} onClick={onNewWorkspace} />
     </>
   );
 
   return (
     <header
-      className={`sticky top-0 z-30 -mx-4 -mt-4 mb-5 border-b border-white/10 bg-gray-900/80 px-3 py-2.5 text-white backdrop-blur-md transition-shadow md:-mx-6 md:-mt-6 md:px-6 ${
-        isScrolled ? "shadow-xl shadow-black/40" : "shadow-md shadow-black/20"
+      className={`sticky top-0 z-30 -mx-4 -mt-4 mb-5 border-b border-gray-200 bg-white/85 px-3 py-2.5 text-gray-900 backdrop-blur-md transition-shadow dark:border-white/10 dark:bg-gray-900/80 dark:text-white md:-mx-6 md:-mt-6 md:px-6 ${
+        isScrolled ? "shadow-xl shadow-slate-900/10 dark:shadow-black/40" : "shadow-md shadow-slate-900/5 dark:shadow-black/20"
       }`}
     >
       <div className="relative flex min-h-10 items-center gap-2">
@@ -108,7 +108,7 @@ export default function Header({
           <span className="hidden text-sm font-bold leading-relaxed sm:inline">খতিয়ান হিসাব</span>
         </div>
 
-        <span aria-hidden="true" className="hidden h-6 w-px bg-white/10 md:block" />
+        <span aria-hidden="true" className="hidden h-6 w-px bg-gray-200 dark:bg-white/10 md:block" />
 
         <nav aria-label="প্রধান নেভিগেশন" className="hidden items-center gap-1 md:flex">
           <Dropdown
@@ -118,10 +118,10 @@ export default function Header({
               <>
                 <Layout size={17} />
                 <span className="hidden lg:inline">টেমপ্লেট</span>
-                <ChevronDown size={14} className="hidden text-gray-400 lg:inline" aria-hidden="true" />
+                <ChevronDown size={14} className="hidden text-gray-500 dark:text-gray-400 lg:inline" aria-hidden="true" />
               </>
             }
-            triggerClassName="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 text-sm font-medium text-gray-200 transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            triggerClassName="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-gray-300 bg-white/60 px-3 text-sm font-medium text-gray-700 transition hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-white/10 dark:bg-white/5 dark:text-gray-200 dark:hover:bg-white/10"
             menuClassName="left-0 top-full mt-2 w-60"
           >
             {templateActions}
@@ -131,10 +131,10 @@ export default function Header({
             onClick={onOpenLibrary}
             title="সংরক্ষিত খতিয়ান লাইব্রেরি"
             ariaLabel="লাইব্রেরি খুলুন"
-            className="border border-white/10 bg-white/5 hover:bg-white/10"
+            className="border border-gray-300 bg-white/60 hover:bg-gray-100 dark:border-white/10 dark:bg-white/5 dark:hover:bg-white/10"
             badge={
               libraryCount > 0 ? (
-                <span className="rounded-full bg-indigo-500/20 px-2 py-0.5 text-[11px] font-semibold leading-relaxed text-indigo-300">
+                <span className="rounded-full bg-indigo-500/10 px-2 py-0.5 text-[11px] font-semibold leading-relaxed text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">
                   {toBengaliNumber(String(libraryCount))}
                 </span>
               ) : null
@@ -150,7 +150,7 @@ export default function Header({
           <ShortcutHints compact />
         </div>
 
-        <span aria-hidden="true" className="hidden h-6 w-px bg-white/10 md:block" />
+        <span aria-hidden="true" className="hidden h-6 w-px bg-gray-200 dark:bg-white/10 md:block" />
 
         <div className="ml-auto flex items-center gap-2 md:ml-0">
           <div className="md:hidden">
@@ -159,25 +159,25 @@ export default function Header({
               triggerTitle="মেনু খুলুন"
               className="static"
               trigger={<Menu size={19} />}
-              triggerClassName="inline-flex h-10 w-10 items-center justify-center rounded-xl text-gray-200 transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+              triggerClassName="inline-flex h-10 w-10 items-center justify-center rounded-xl text-gray-700 transition hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-gray-200 dark:hover:bg-white/10"
               menuClassName="left-0 right-0 top-full mt-2 max-h-[calc(100vh-5rem)] w-auto overflow-y-auto"
             >
               <div role="none" className="space-y-0.5">
                 {templateActions}
-                <div role="separator" className="my-1 border-t border-white/10" />
+                <div role="separator" className="my-1 border-t border-gray-200 dark:border-white/10" />
                 <MenuAction
                   label="লাইব্রেরি"
                   icon={<LibraryBig size={16} />}
                   onClick={onOpenLibrary}
                   badge={
                     libraryCount > 0 ? (
-                      <span className="rounded-full bg-indigo-500/20 px-2 py-0.5 text-[11px] font-semibold leading-relaxed text-indigo-300">
+                      <span className="rounded-full bg-indigo-500/10 px-2 py-0.5 text-[11px] font-semibold leading-relaxed text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">
                         {toBengaliNumber(String(libraryCount))}
                       </span>
                     ) : null
                   }
                 />
-                <div role="separator" className="my-1 border-t border-white/10" />
+                <div role="separator" className="my-1 border-t border-gray-200 dark:border-white/10" />
                 <MenuAction
                   label="আগের অবস্থায় ফিরুন (Ctrl+Z)"
                   icon={<Undo2 size={16} />}
@@ -190,7 +190,7 @@ export default function Header({
                   onClick={onRedo}
                   disabled={!canRedo}
                 />
-                <div role="none" className="flex min-h-10 items-center gap-2 px-2 text-sm text-gray-300">
+                <div role="none" className="flex min-h-10 items-center gap-2 px-2 text-sm text-gray-600 dark:text-gray-300">
                   <ShortcutHints compact />
                   <span>কীবোর্ড শর্টকাট</span>
                 </div>

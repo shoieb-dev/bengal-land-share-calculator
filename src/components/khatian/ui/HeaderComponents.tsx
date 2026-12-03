@@ -49,7 +49,7 @@ export function HeaderButton({
       disabled={disabled}
       title={title}
       aria-label={ariaLabel}
-      className={`inline-flex h-10 items-center justify-center gap-2 rounded-xl px-3 text-sm font-medium leading-relaxed text-gray-200 transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-40 ${className}`}
+      className={`inline-flex h-10 items-center justify-center gap-2 rounded-xl px-3 text-sm font-medium leading-relaxed text-gray-700 transition hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-40 dark:text-gray-200 dark:hover:bg-white/10 ${className}`}
     >
       {icon}
       <span className={labelClassName}>{children}</span>
@@ -83,7 +83,7 @@ export function IconButton({
       disabled={disabled}
       title={label}
       aria-label={label}
-      className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-gray-300 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-40 ${className}`}
+      className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-gray-600 transition hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-40 dark:text-gray-300 dark:hover:bg-white/10 dark:hover:text-white ${className}`}
     >
       {icon}
     </button>
@@ -186,7 +186,7 @@ export function Dropdown({
           onClick={(event) => {
             if ((event.target as HTMLElement).closest('[role="menuitem"]')) setOpen(false);
           }}
-          className={`header-dropdown-enter absolute z-50 rounded-xl border border-white/10 bg-gray-900 p-1.5 text-white shadow-2xl shadow-black/40 ${menuClassName}`}
+          className={`header-dropdown-enter absolute z-50 rounded-xl border border-gray-200 bg-white p-1.5 text-gray-900 shadow-2xl shadow-slate-900/15 dark:border-white/10 dark:bg-gray-900 dark:text-white dark:shadow-black/40 ${menuClassName}`}
         >
           {children}
         </div>
@@ -209,8 +209,8 @@ export function Switch({ checked, onChange, label }: SwitchProps) {
       aria-label={label}
       aria-checked={checked}
       onClick={() => onChange(!checked)}
-      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900 ${
-        checked ? "bg-indigo-600" : "bg-gray-600"
+      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-gray-900 ${
+        checked ? "bg-indigo-600" : "bg-gray-300 dark:bg-gray-600"
       }`}
     >
       <span
@@ -281,12 +281,12 @@ export function SaveStatusPill({
 
   const tone =
     syncStatus === "error"
-      ? "text-red-300"
+      ? "text-red-600 dark:text-red-300"
       : isSaving || syncStatus === "syncing"
-        ? "text-indigo-200"
+        ? "text-indigo-600 dark:text-indigo-200"
         : syncStatus === "synced" || (lastSaved && autoSaveEnabled)
-          ? "text-emerald-300"
-          : "text-gray-300";
+          ? "text-emerald-700 dark:text-emerald-300"
+          : "text-gray-600 dark:text-gray-300";
   const statusText = isSaving
     ? "সংরক্ষণ হচ্ছে…"
     : syncStatus === "syncing"
@@ -311,7 +311,7 @@ export function SaveStatusPill({
         aria-haspopup="dialog"
         aria-live="polite"
         onClick={() => setOpen((value) => !value)}
-        className={`inline-flex h-10 items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 text-xs font-medium leading-relaxed transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${tone}`}
+        className={`inline-flex h-10 items-center gap-1.5 rounded-full border border-gray-300 bg-white/70 px-3 text-xs font-medium leading-relaxed transition hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-white/10 dark:bg-white/5 dark:hover:bg-white/10 ${tone}`}
       >
         {isSaving || syncStatus === "syncing" ? (
           <Loader2 size={15} className="animate-spin" />
@@ -332,16 +332,16 @@ export function SaveStatusPill({
         <section
           role="dialog"
           aria-label="সেভ ও সিঙ্ক সেটিংস"
-          className="header-dropdown-enter absolute right-0 top-full z-50 mt-2 w-72 rounded-xl border border-white/10 bg-gray-900 p-4 text-white shadow-2xl shadow-black/40"
+          className="header-dropdown-enter absolute right-0 top-full z-50 mt-2 w-72 rounded-xl border border-gray-200 bg-white p-4 text-gray-900 shadow-2xl shadow-slate-900/15 dark:border-white/10 dark:bg-gray-900 dark:text-white dark:shadow-black/40"
         >
           <div className="flex min-h-11 items-center justify-between gap-3">
             <div>
               <p className="text-sm font-medium leading-relaxed">অটো-সেভ</p>
-              <p className="text-xs leading-relaxed text-gray-400">এই ডিভাইসে স্বয়ংক্রিয়ভাবে সংরক্ষণ</p>
+              <p className="text-xs leading-relaxed text-gray-600 dark:text-gray-400">এই ডিভাইসে স্বয়ংক্রিয়ভাবে সংরক্ষণ</p>
             </div>
             <Switch checked={autoSaveEnabled} onChange={onToggleAutoSave} label="অটো-সেভ চালু" />
           </div>
-          <div className="mt-3 border-t border-white/10 pt-3 text-xs leading-relaxed text-gray-300">
+          <div className="mt-3 border-t border-gray-200 pt-3 text-xs leading-relaxed text-gray-700 dark:border-white/10 dark:text-gray-300">
             <p>শেষ সেভ: {formatExactTime(lastSaved)}</p>
             {isSignedIn && <p className="mt-1">শেষ সিঙ্ক: {lastSync ? formatExactTime(new Date(lastSync)) : "এখনো সিঙ্ক হয়নি"}</p>}
           </div>
@@ -420,30 +420,30 @@ export function UserMenu({
       }
       menuClassName="right-0 top-full mt-2 w-72 max-w-[calc(100vw-1.5rem)]"
     >
-      <div role="none" className="border-b border-white/10 px-3 py-2.5">
+      <div role="none" className="border-b border-gray-200 px-3 py-2.5 dark:border-white/10">
         <p className="truncate text-sm font-semibold leading-relaxed">{userName || "লগইন করা ব্যবহারকারী"}</p>
-        {userEmail && <p className="truncate text-xs leading-relaxed text-gray-400">{userEmail}</p>}
+        {userEmail && <p className="truncate text-xs leading-relaxed text-gray-600 dark:text-gray-400">{userEmail}</p>}
       </div>
       <button
         type="button"
         role="menuitem"
         onClick={onSyncNow}
         disabled={isSyncing}
-        className="flex min-h-10 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-gray-200 transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-40"
+        className="flex min-h-10 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-gray-700 transition hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-40 dark:text-gray-200 dark:hover:bg-white/10"
       >
         <RefreshCw size={16} className={isSyncing ? "animate-spin" : ""} /> এখনই সিঙ্ক করুন
       </button>
-      <div role="none" className="flex min-h-11 items-center justify-between gap-3 rounded-lg px-3 py-1 text-sm text-gray-200">
+      <div role="none" className="flex min-h-11 items-center justify-between gap-3 rounded-lg px-3 py-1 text-sm text-gray-700 dark:text-gray-200">
         <span>অটো-সিঙ্ক</span>
         <Switch checked={autoSync} onChange={onToggleAutoSync} label="অটো-সিঙ্ক চালু" />
       </div>
-      <div className="my-1 border-t border-white/10" />
+      <div className="my-1 border-t border-gray-200 dark:border-white/10" />
       <button
         type="button"
         role="menuitem"
         onClick={onSignOut}
         disabled={isAuthBusy}
-        className="flex min-h-10 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-red-300 transition hover:bg-red-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 disabled:cursor-not-allowed disabled:opacity-40"
+        className="flex min-h-10 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-red-600 transition hover:bg-red-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 disabled:cursor-not-allowed disabled:opacity-40 dark:text-red-300"
       >
         <LogOut size={16} /> সাইন আউট
       </button>
