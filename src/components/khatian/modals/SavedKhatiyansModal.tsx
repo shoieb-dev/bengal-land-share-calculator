@@ -119,15 +119,25 @@ export default function SavedKhatiyansModal(props: SavedKhatiyansModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 bg-opacity-70 flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-hidden border border-gray-200 dark:border-amber-700">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/60 p-4 backdrop-blur-[2px] sm:p-6"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="saved-khatiyans-title"
+        className="my-auto flex h-[90vh] max-h-[calc(100vh-2rem)] w-full max-w-3xl flex-col overflow-hidden rounded-lg border border-gray-200 bg-white shadow-2xl dark:border-gray-700 dark:bg-gray-800 sm:max-h-[calc(100vh-3rem)]"
+      >
         <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
           <div className="flex items-center gap-3">
             <div className="bg-amber-100 dark:bg-amber-900 rounded-full p-2">
               <Archive className="text-amber-600 dark:text-amber-400" size={24} />
             </div>
             <div>
-              <h3 className="text-xl font-bold text-gray-800 dark:text-gray-100">সংরক্ষিত খতিয়ান</h3>
+              <h3 id="saved-khatiyans-title" className="text-xl font-bold text-gray-800 dark:text-gray-100">সংরক্ষিত খতিয়ান</h3>
               <p className="text-gray-500 dark:text-gray-400 text-sm">
                 {entries.length > 0
                   ? `${toBn(String(entries.length))}টি হিসাব সংরক্ষিত আছে`
@@ -221,7 +231,7 @@ export default function SavedKhatiyansModal(props: SavedKhatiyansModalProps) {
             </div>
           </div>
         )}
-        <div className="p-4 overflow-y-auto max-h-[calc(90vh-320px)]">
+        <div className="min-h-0 flex-1 overflow-y-auto p-4">
           {visibleGroups.length > 0 ? (
             <div className="flex flex-col gap-3">
               {visibleGroups.map((group) => {
@@ -264,7 +274,7 @@ export default function SavedKhatiyansModal(props: SavedKhatiyansModalProps) {
             খতিয়ান খুললে বর্তমান কাজ স্বয়ংক্রিয়ভাবে সংরক্ষিত হবে
           </p>
         </div>
-      </div>
+      </section>
     </div>
   );
 }

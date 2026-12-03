@@ -1,0 +1,210 @@
+"use client";
+
+import { ReactNode, useEffect, useState } from "react";
+import {
+  FilePlus2,
+  FileText,
+  ChevronDown,
+  Layout,
+  LibraryBig,
+  Menu,
+  Redo2,
+  Scale,
+  ScrollText,
+  Undo2,
+} from "lucide-react";
+import { toBengaliNumber } from "@/lib/conversions/numberConversion";
+import { ShortcutHints } from "../ShortcutHints";
+import CloudSyncPanel from "./CloudSyncPanel";
+import { Dropdown, HeaderButton, IconButton } from "./HeaderComponents";
+
+interface HeaderProps {
+  libraryCount: number;
+  canUndo: boolean;
+  canRedo: boolean;
+  onUndo: () => void;
+  onRedo: () => void;
+  onOpenTemplate: () => void;
+  onOpenComplexTemplate: () => void;
+  onOpenReverseConverter: () => void;
+  onNewWorkspace: () => void;
+  onOpenLibrary: () => void;
+  lastSaved: Date | null;
+  isSaving: boolean;
+  autoSaveEnabled: boolean;
+  onToggleAutoSave: (enabled: boolean) => void;
+}
+
+interface MenuActionProps {
+  label: string;
+  icon: ReactNode;
+  onClick: () => void;
+  disabled?: boolean;
+  badge?: ReactNode;
+}
+
+function MenuAction({ label, icon, onClick, disabled = false, badge }: MenuActionProps) {
+  return (
+    <HeaderButton
+      menuItem
+      icon={icon}
+      onClick={onClick}
+      disabled={disabled}
+      badge={badge}
+      labelClassName="inline"
+      className="h-10 w-full justify-start px-3 text-left"
+    >
+      {label}
+    </HeaderButton>
+  );
+}
+
+export default function Header({
+  libraryCount,
+  canUndo,
+  canRedo,
+  onUndo,
+  onRedo,
+  onOpenTemplate,
+  onOpenComplexTemplate,
+  onOpenReverseConverter,
+  onNewWorkspace,
+  onOpenLibrary,
+  lastSaved,
+  isSaving,
+  autoSaveEnabled,
+  onToggleAutoSave,
+}: HeaderProps) {
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const updateScroll = () => setIsScrolled(window.scrollY > 4);
+    updateScroll();
+    window.addEventListener("scroll", updateScroll, { passive: true });
+    return () => window.removeEventListener("scroll", updateScroll);
+  }, []);
+
+  const templateActions = (
+    <>
+      <MenuAction label="সাধারণ টেমপ্লেট" icon={<Layout size={16} />} onClick={onOpenTemplate} />
+      <MenuAction label="জটিল টেমপ্লেট" icon={<FileText size={16} />} onClick={onOpenComplexTemplate} />
+      <MenuAction label="রিভার্স কনভার্টার" icon={<Scale size={16} />} onClick={onOpenReverseConverter} />
+      <div role="separator" className="my-1 border-t border-white/10" />
+      <MenuAction label="নতুন খতিয়ান" icon={<FilePlus2 size={16} />} onClick={onNewWorkspace} />
+    </>
+  );
+
+  return (
+    <header
+      className={`sticky top-0 z-30 -mx-4 -mt-4 mb-5 border-b border-white/10 bg-gray-900/80 px-3 py-2.5 text-white backdrop-blur-md transition-shadow md:-mx-6 md:-mt-6 md:px-6 ${
+        isScrolled ? "shadow-xl shadow-black/40" : "shadow-md shadow-black/20"
+      }`}
+    >
+      <div className="relative flex min-h-10 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2.5" aria-label="খতিয়ান হিসাব">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-linear-to-br from-blue-500 to-indigo-600 text-white shadow-md shadow-indigo-950/30">
+            <ScrollText size={19} />
+          </span>
+          <span className="hidden text-sm font-bold leading-relaxed sm:inline">খতিয়ান হিসাব</span>
+        </div>
+
+        <span aria-hidden="true" className="hidden h-6 w-px bg-white/10 md:block" />
+
+        <nav aria-label="প্রধান নেভিগেশন" className="hidden items-center gap-1 md:flex">
+          <Dropdown
+            ariaLabel="টেমপ্লেট মেনু"
+            triggerTitle="টেমপ্লেট"
+            trigger={
+              <>
+                <Layout size={17} />
+                <span className="hidden lg:inline">টেমপ্লেট</span>
+                <ChevronDown size={14} className="hidden text-gray-400 lg:inline" aria-hidden="true" />
+              </>
+            }
+            triggerClassName="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 text-sm font-medium text-gray-200 transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            menuClassName="left-0 top-full mt-2 w-60"
+          >
+            {templateActions}
+          </Dropdown>
+          <HeaderButton
+            icon={<LibraryBig size={17} />}
+            onClick={onOpenLibrary}
+            title="সংরক্ষিত খতিয়ান লাইব্রেরি"
+            ariaLabel="লাইব্রেরি খুলুন"
+            className="border border-white/10 bg-white/5 hover:bg-white/10"
+            badge={
+              libraryCount > 0 ? (
+                <span className="rounded-full bg-indigo-500/20 px-2 py-0.5 text-[11px] font-semibold leading-relaxed text-indigo-300">
+                  {toBengaliNumber(String(libraryCount))}
+                </span>
+              ) : null
+            }
+          >
+            লাইব্রেরি
+          </HeaderButton>
+        </nav>
+
+        <div className="ml-auto hidden items-center gap-1 md:flex">
+          <IconButton icon={<Undo2 size={18} />} label="আগের অবস্থায় ফিরুন (Ctrl+Z)" onClick={onUndo} disabled={!canUndo} />
+          <IconButton icon={<Redo2 size={18} />} label="পরের অবস্থায় যান (Ctrl+Y)" onClick={onRedo} disabled={!canRedo} />
+          <ShortcutHints compact />
+        </div>
+
+        <span aria-hidden="true" className="hidden h-6 w-px bg-white/10 md:block" />
+
+        <div className="ml-auto flex items-center gap-2 md:ml-0">
+          <div className="md:hidden">
+            <Dropdown
+              ariaLabel="প্রধান মেনু"
+              triggerTitle="মেনু খুলুন"
+              className="static"
+              trigger={<Menu size={19} />}
+              triggerClassName="inline-flex h-10 w-10 items-center justify-center rounded-xl text-gray-200 transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+              menuClassName="left-0 right-0 top-full mt-2 max-h-[calc(100vh-5rem)] w-auto overflow-y-auto"
+            >
+              <div role="none" className="space-y-0.5">
+                {templateActions}
+                <div role="separator" className="my-1 border-t border-white/10" />
+                <MenuAction
+                  label="লাইব্রেরি"
+                  icon={<LibraryBig size={16} />}
+                  onClick={onOpenLibrary}
+                  badge={
+                    libraryCount > 0 ? (
+                      <span className="rounded-full bg-indigo-500/20 px-2 py-0.5 text-[11px] font-semibold leading-relaxed text-indigo-300">
+                        {toBengaliNumber(String(libraryCount))}
+                      </span>
+                    ) : null
+                  }
+                />
+                <div role="separator" className="my-1 border-t border-white/10" />
+                <MenuAction
+                  label="আগের অবস্থায় ফিরুন (Ctrl+Z)"
+                  icon={<Undo2 size={16} />}
+                  onClick={onUndo}
+                  disabled={!canUndo}
+                />
+                <MenuAction
+                  label="পরের অবস্থায় যান (Ctrl+Y)"
+                  icon={<Redo2 size={16} />}
+                  onClick={onRedo}
+                  disabled={!canRedo}
+                />
+                <div role="none" className="flex min-h-10 items-center gap-2 px-2 text-sm text-gray-300">
+                  <ShortcutHints compact />
+                  <span>কীবোর্ড শর্টকাট</span>
+                </div>
+              </div>
+            </Dropdown>
+          </div>
+          <CloudSyncPanel
+            lastSaved={lastSaved}
+            isSaving={isSaving}
+            autoSaveEnabled={autoSaveEnabled}
+            onToggleAutoSave={onToggleAutoSave}
+          />
+        </div>
+      </div>
+    </header>
+  );
+}

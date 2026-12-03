@@ -28,8 +28,7 @@ import { useTheme } from "@/hooks/useTheme";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import FloatingActions from "./ui/FloatingActions";
 import AppToast from "../common/AppToast";
-import AutoSaveIndicator from "./ui/AutoSaveIndicator";
-import CloudSyncPanel from "./ui/CloudSyncPanel";
+import Header from "./ui/Header";
 import DagForm from "./forms/DagForm";
 import { DeleteModal } from "../common/DeleteModal";
 import { ErrorModal } from "../common/ErrorModal";
@@ -37,7 +36,6 @@ import KhatiyanHeaderForm from "./forms/KhatiyanHeaderForm";
 import LoadDataModal from "./modals/LoadDataModal";
 import { OwnerForm } from "./forms/OwnerForm";
 import { ResetModal } from "./modals/ResetModal";
-import { ShortcutHints } from "./ShortcutHints";
 import { ResultTable } from "./visualization/ResultTable";
 import TemplateModal from "./modals/TemplateModal";
 import ReverseConverterModal from "./modals/ReverseConverterModal";
@@ -56,17 +54,9 @@ import { KhatiyanTemplate } from "@/lib/constants/templates";
 import {
   Archive,
   Calculator,
-  FilePlus2,
-  FileText,
-  Layout,
-  LibraryBig,
   LoaderCircle,
-  Redo2,
   RotateCcw,
   Save,
-  Scale,
-  ScrollText,
-  Undo2,
 } from "lucide-react";
 import ComplexTemplateModal from "./modals/ComplexTemplateModal";
 
@@ -894,104 +884,27 @@ export default function KhatiyanCalculator() {
     >
       <div className="max-w-7xl mx-auto">
         <div className="bg-white dark:bg-gray-800 rounded-lg shadow-2xl p-4 md:p-6 mb-6 border border-gray-200 dark:border-gray-700 print-hide">
-          <div className="relative mb-3 overflow-hidden rounded-xl border border-blue-200/70 bg-linear-to-br from-blue-50 via-indigo-50 to-sky-100 px-4 py-6 text-center dark:border-blue-800/50 dark:from-blue-950/60 dark:via-indigo-950/40 dark:to-sky-950/60">
-            <div
-              aria-hidden
-              className="pointer-events-none absolute -top-16 left-1/2 h-40 w-[36rem] -translate-x-1/2 rounded-full bg-blue-400/20 blur-3xl dark:bg-blue-500/20"
-            />
-            <div className="relative flex items-center justify-center gap-5">
-              <span className="flex h-10 w-10 shrink-0 translate-y-[3px] items-center justify-center rounded-xl bg-linear-to-br from-blue-500 to-indigo-600 text-white shadow-lg shadow-blue-500/30 md:h-11 md:w-11">
-                <ScrollText size={22} />
-              </span>
-              <div className="flex flex-col items-center justify-center gap-0.5">
-                <h1 className="bg-linear-to-r from-sky-600 via-blue-600 to-indigo-600 bg-clip-text text-3xl font-extrabold leading-[1.9] text-transparent md:text-4xl dark:from-sky-300 dark:via-blue-300 dark:to-indigo-300">
-                  খতিয়ান হিসাব
-                </h1>
-                <p className="relative mt-1 text-xs font-medium tracking-wide text-slate-500 md:text-sm dark:text-slate-400">
-                  জমির মালিকানা ও বন্টন হিসাব
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <AutoSaveIndicator
+          <Header
+            libraryCount={libraryEntries.length}
+            canUndo={history.canUndo}
+            canRedo={history.canRedo}
+            onUndo={handleUndo}
+            onRedo={handleRedo}
+            onOpenTemplate={() => setShowTemplateModal(true)}
+            onOpenComplexTemplate={() => setShowComplexTemplateModal(true)}
+            onOpenReverseConverter={() => setShowReverseModal(true)}
+            onNewWorkspace={handleNewWorkspace}
+            onOpenLibrary={() => {
+              refreshLibrary();
+              setShowLibraryModal(true);
+            }}
             lastSaved={lastSavedTime}
             isSaving={isSaving}
             autoSaveEnabled={autoSaveEnabled}
             onToggleAutoSave={handleToggleAutoSave}
           />
-          <CloudSyncPanel />
-          <div className="border-t border-gray-200 dark:border-gray-700 mb-2" />
 
-          {/* Template Button */}
-          <div className="flex justify-center gap-2.5 mb-4 flex-wrap">
-            <button
-              onClick={() => setShowTemplateModal(true)}
-              className="bg-transparent text-indigo-700 dark:text-indigo-200 px-4 py-2.5 rounded-lg border border-indigo-500/50 hover:bg-indigo-500/15 hover:border-indigo-400 transition flex items-center gap-2 text-sm"
-            >
-              <Layout size={18} /> সাধারণ টেমপ্লেট
-            </button>
-
-            <button
-              onClick={() => setShowComplexTemplateModal(true)}
-              className="bg-transparent text-purple-700 dark:text-purple-200 px-4 py-2.5 rounded-lg border border-purple-500/50 hover:bg-purple-500/15 hover:border-purple-400 transition flex items-center gap-2 text-sm"
-            >
-              <FileText size={18} /> জটিল টেমপ্লেট
-            </button>
-
-            {/* ─── Reverse Land & Share Converter ─── */}
-            <button
-              onClick={() => setShowReverseModal(true)}
-              className="bg-transparent text-indigo-700 dark:text-indigo-200 px-4 py-2.5 rounded-lg border border-indigo-500/50 hover:bg-indigo-500/15 hover:border-indigo-400 transition flex items-center gap-2 text-sm"
-            >
-              <Scale size={18} /> রিভার্স কনভার্টার
-            </button>
-
-            {/* ─── Saved library: open + new ─── */}
-            <button
-              onClick={() => {
-                refreshLibrary();
-                setShowLibraryModal(true);
-              }}
-              className="bg-transparent text-amber-700 dark:text-amber-200 px-4 py-2.5 rounded-lg border border-amber-500/50 hover:bg-amber-500/15 hover:border-amber-400 transition flex items-center gap-2 text-sm relative"
-            >
-              <LibraryBig size={18} /> সংরক্ষিত খতিয়ান
-              {libraryEntries.length > 0 && (
-                <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold rounded-full min-w-6 h-6 flex items-center justify-center px-1.5">
-                  {toBengaliNumber(String(libraryEntries.length))}
-                </span>
-              )}
-            </button>
-
-            {/* Primary action */}
-            <button
-              onClick={handleNewWorkspace}
-              className="bg-transparent text-teal-600 dark:text-teal-200 px-6 py-2.5 rounded-lg border border-teal-500/50 hover:bg-teal-500/15 hover:border-teal-400 transition flex items-center gap-2 text-sm font-semibold"
-            >
-              <FilePlus2 size={18} /> নতুন খতিয়ান
-            </button>
-
-            {/* ─── Undo / Redo ─── */}
-            <button
-              onClick={handleUndo}
-              disabled={!history.canUndo}
-              title="আগের অবস্থায় ফিরুন (Ctrl+Z)"
-              aria-label="আগের অবস্থায় ফিরুন"
-              className="bg-transparent text-slate-600 dark:text-slate-300 px-3 py-2.5 rounded-lg border border-slate-500/50 hover:bg-slate-500/15 hover:border-slate-400 transition flex items-center gap-2 disabled:opacity-30 disabled:cursor-not-allowed"
-            >
-              <Undo2 size={18} />
-            </button>
-            <button
-              onClick={handleRedo}
-              disabled={!history.canRedo}
-              title="পরের অবস্থায় যান (Ctrl+Y)"
-              aria-label="পরের অবস্থায় যান"
-              className="bg-transparent text-slate-600 dark:text-slate-300 px-3 py-2.5 rounded-lg border border-slate-500/50 hover:bg-slate-500/15 hover:border-slate-400 transition flex items-center gap-2 disabled:opacity-30 disabled:cursor-not-allowed"
-            >
-              <Redo2 size={18} />
-            </button>
-            <ShortcutHints />
-          </div>
+          <h1 className="sr-only">খতিয়ান হিসাব</h1>
 
           {/* Khatian Header Form */}
           <KhatiyanHeaderForm header={header} onChange={handleHeaderChange} />
@@ -1076,7 +989,7 @@ export default function KhatiyanCalculator() {
             <button
               onClick={handleManualSave}
               disabled={isSaving}
-              className="sm:w-auto bg-green-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-green-700 transition shadow-lg flex items-center justify-center gap-2 border border-green-500 disabled:opacity-50"
+              className="sm:w-auto border border-green-600/60 bg-transparent px-5 py-3 font-semibold text-green-700 transition hover:bg-green-50 disabled:opacity-50 dark:text-green-300 dark:hover:bg-green-950/40 rounded-lg flex items-center justify-center gap-2"
             >
               <Save size={20} /> {isSaving ? "সংরক্ষণ হচ্ছে..." : "সংরক্ষণ করুন"}
             </button>
@@ -1084,7 +997,7 @@ export default function KhatiyanCalculator() {
             {/* Save to Library Button */}
             <button
               onClick={handleSaveToLibrary}
-              className="sm:w-auto bg-amber-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-amber-700 transition shadow-lg flex items-center justify-center gap-2 border border-amber-500"
+              className="sm:w-auto border border-amber-600/60 bg-transparent px-5 py-3 font-semibold text-amber-700 transition hover:bg-amber-50 dark:text-amber-300 dark:hover:bg-amber-950/40 rounded-lg flex items-center justify-center gap-2"
             >
               <Archive size={20} /> লাইব্রেরিতে সংরক্ষণ
             </button>
@@ -1111,7 +1024,7 @@ export default function KhatiyanCalculator() {
             {/* Reset Button */}
             <button
               onClick={handleReset}
-              className="sm:w-auto bg-gray-700 text-gray-200 px-6 py-3 rounded-lg font-semibold hover:bg-gray-600 transition shadow-lg flex items-center justify-center gap-2 border border-gray-600"
+              className="sm:w-auto border border-slate-400/60 bg-transparent px-5 py-3 font-semibold text-slate-600 transition hover:bg-slate-100 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700 rounded-lg flex items-center justify-center gap-2"
             >
               <RotateCcw size={20} /> রিসেট করুন
             </button>
