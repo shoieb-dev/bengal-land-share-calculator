@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { anaOptions, gondaOptions, koraOptions, krantiOptions, tilOptions } from "@/lib/constants/options";
 import { Heir, Owner } from "@/lib/types";
 import { toBengaliNumber } from "@/lib/conversions/numberConversion";
-import { Copy, GripVertical, Plus, RotateCcw, Trash2, XCircle } from "lucide-react";
+import { Copy, EllipsisVertical, GripVertical, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { useDragAndDrop } from "@/hooks/useDragAndDrop";
 import { showToast } from "@/lib/utils/toast";
 import { computeHeirShares } from "@/lib/utils/heirShare";
@@ -54,6 +54,30 @@ export const OwnerForm = ({
   const [showDeleteAllConfirm, setShowDeleteAllConfirm] = useState(false);
   const [showDeleteSelectedConfirm, setShowDeleteSelectedConfirm] = useState(false);
   const [selectedIndexes, setSelectedIndexes] = useState<Set<number>>(new Set());
+  const [showOwnerActionsMenu, setShowOwnerActionsMenu] = useState(false);
+  const ownerActionsMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!showOwnerActionsMenu) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (!ownerActionsMenuRef.current?.contains(event.target as Node)) {
+        setShowOwnerActionsMenu(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setShowOwnerActionsMenu(false);
+      }
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [showOwnerActionsMenu]);
 
   useEffect(() => {
     setSelectedIndexes((previous) => {
@@ -141,7 +165,7 @@ export const OwnerForm = ({
           মালিকের তালিকা
         </h3>
 
-        <div className="flex gap-2 flex-wrap">
+        <div className="flex gap-2 flex-wrap items-center">
           <OwnerPresetControls owners={owners} />
 
           <button
@@ -151,47 +175,78 @@ export const OwnerForm = ({
             <Copy size={16} /> একাধিক যোগ
           </button>
 
-          {/* Copy to All Button */}
-          {owners.length > 1 && owners[0] && calculateShareRatio(owners[0]) > 0 && (
-            <button
-              onClick={() => {
-                const firstOwner = owners[0];
-                owners.forEach((_, index) => {
-                  if (index > 0) {
-                    onOwnerChange(index, "ana", firstOwner.ana);
-                    onOwnerChange(index, "gonda", firstOwner.gonda);
-                    onOwnerChange(index, "kora", firstOwner.kora);
-                    onOwnerChange(index, "kranti", firstOwner.kranti);
-                    onOwnerChange(index, "til", firstOwner.til);
-                  }
-                });
-              }}
-              className="bg-yellow-600 text-white px-3 py-1 rounded hover:bg-yellow-700 transition flex items-center gap-1 text-sm"
-            >
-              <Copy size={14} /> সবাইকে প্রথম মালিকের অংশ দিন
-            </button>
-          )}
-
-          {owners.length > 0 && (
-            <button
-              onClick={() => setShowDeleteAllConfirm(true)}
-              className="bg-red-700 text-white px-3 py-1 rounded hover:bg-red-800 transition flex items-center gap-1 text-sm"
-              title="সব মালিক মুছে ফেলুন"
-            >
-              <XCircle size={16} /> সব মুছুন
-            </button>
-          )}
-
-          {owners.length > 0 && (
+          {selectedIndexes.size > 0 && (
             <button
               onClick={() => setShowDeleteSelectedConfirm(true)}
-              disabled={selectedIndexes.size === 0}
-              className="bg-red-600 text-white px-3 py-1 rounded hover:bg-red-700 transition flex items-center gap-1 text-sm disabled:cursor-not-allowed disabled:opacity-50"
+              className="bg-red-600 text-white px-3 py-1 rounded hover:bg-red-700 transition flex items-center gap-1 text-sm"
               title="সিলেক্ট করা মালিক মুছে ফেলুন"
             >
               <Trash2 size={16} /> সিলেক্ট করাগুলো মুছুন
-              {selectedIndexes.size > 0 && ` (${toBengaliNumber(selectedIndexes.size)})`}
+              {` (${toBengaliNumber(selectedIndexes.size)})`}
             </button>
+          )}
+
+          {(owners.length > 0 ||
+            (owners.length > 1 && owners[0] && calculateShareRatio(owners[0]) > 0)) && (
+            <div ref={ownerActionsMenuRef} className="relative flex items-center">
+              <button
+                type="button"
+                onClick={() => setShowOwnerActionsMenu((previous) => !previous)}
+                className="inline-flex h-8 w-8 items-center justify-center rounded bg-gray-700 text-white transition hover:bg-gray-600 dark:bg-gray-600 dark:hover:bg-gray-500"
+                aria-label="মালিকের আরও অ্যাকশন"
+                aria-haspopup="menu"
+                aria-expanded={showOwnerActionsMenu}
+              >
+                <EllipsisVertical size={18} />
+              </button>
+
+              {showOwnerActionsMenu && (
+                <div
+                  role="menu"
+                  className="absolute right-0 top-full z-50 mt-1.5 min-w-64 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-md border border-gray-200 bg-white py-1 shadow-xl dark:border-gray-600 dark:bg-gray-800"
+                >
+                  {owners.length > 1 && owners[0] && calculateShareRatio(owners[0]) > 0 && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        const firstOwner = owners[0];
+                        owners.forEach((_, index) => {
+                          if (index > 0) {
+                            onOwnerChange(index, "ana", firstOwner.ana);
+                            onOwnerChange(index, "gonda", firstOwner.gonda);
+                            onOwnerChange(index, "kora", firstOwner.kora);
+                            onOwnerChange(index, "kranti", firstOwner.kranti);
+                            onOwnerChange(index, "til", firstOwner.til);
+                          }
+                        });
+                        setShowOwnerActionsMenu(false);
+                        showToast("প্রথম মালিকের অংশ সব মালিককে দেওয়া হয়েছে", "success");
+                      }}
+                      className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-gray-800 transition hover:bg-gray-100 dark:text-gray-100 dark:hover:bg-gray-700"
+                    >
+                      <Copy size={14} />
+                      সবাইকে প্রথম মালিকের অংশ দিন
+                    </button>
+                  )}
+
+                  {owners.length > 0 && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setShowOwnerActionsMenu(false);
+                        setShowDeleteAllConfirm(true);
+                      }}
+                      className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-red-600 transition hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
+                    >
+                      <Trash2 size={14} />
+                      সব মুছুন
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
           )}
         </div>
       </div>
@@ -488,6 +543,7 @@ export const OwnerForm = ({
         onConfirm={() => {
           onDeleteAll();
           setShowDeleteAllConfirm(false);
+          showToast("সব মালিক মুছে ফেলা হয়েছে", "info");
         }}
         onCancel={() => setShowDeleteAllConfirm(false)}
       />
