@@ -86,10 +86,12 @@ export default function Header({
 
   const templateActions = (
     <>
-      <MenuAction label="সাধারণ টেমপ্লেট" icon={<Layout size={16} />} onClick={onOpenTemplate} />
-      <MenuAction label="জটিল টেমপ্লেট" icon={<FileText size={16} />} onClick={onOpenComplexTemplate} />
-      <MenuAction label="রিভার্স কনভার্টার" icon={<Scale size={16} />} onClick={onOpenReverseConverter} />
-      <div role="separator" className="my-1 border-t border-gray-200 dark:border-white/10" />
+      <div role="none" className="divide-y divide-gray-200 dark:divide-white/15">
+        <MenuAction label="সাধারণ টেমপ্লেট" icon={<Layout size={16} />} onClick={onOpenTemplate} />
+        <MenuAction label="জটিল টেমপ্লেট" icon={<FileText size={16} />} onClick={onOpenComplexTemplate} />
+        <MenuAction label="রিভার্স কনভার্টার" icon={<Scale size={16} />} onClick={onOpenReverseConverter} />
+      </div>
+      <div role="separator" className="my-1 border-t border-gray-300 dark:border-white/20" />
       <MenuAction label="নতুন খতিয়ান" icon={<FilePlus2 size={16} />} onClick={onNewWorkspace} />
     </>
   );
