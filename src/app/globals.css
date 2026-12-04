@@ -274,6 +274,17 @@ option {
     white-space: normal !important;
     word-break: break-word;
   }
+  #printable-area .result-data-table th,
+  #printable-area .result-data-table td {
+    white-space: nowrap !important;
+    word-break: normal;
+    overflow-wrap: normal;
+  }
+  #printable-area .result-data-table .dag-amount-remarks-cell {
+    white-space: normal !important;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
   #printable-area .gong-remarks-entry {
     display: block;
     white-space: normal !important;
