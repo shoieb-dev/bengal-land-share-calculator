@@ -151,10 +151,10 @@ export const ResultTable = ({
     return (
       <>
         {/* শতক */}
-        <td className="border border-[#4b5563] p-2 text-right">{toBengaliNumber(land.toFixed(2))}</td>
+        <td className="border border-[#4b5563] p-2 text-right whitespace-nowrap">{toBengaliNumber(land.toFixed(2))}</td>
 
         {/* কানি-গন্ডা */}
-        <td className="border border-[#4b5563] p-2 text-right">
+        <td className="border border-[#4b5563] p-2 text-right whitespace-nowrap">
           {kaniGonda.kani > 0 ? `${toBengaliNumber(kaniGonda.kani)} কানি ` : ""}
           {kaniGonda.gonda > 0 ? `${toBengaliNumber(kaniGonda.gonda)} গন্ডা ` : ""}
           {kaniGonda.kora > 0 ? `${toBengaliNumber(kaniGonda.kora)} কড়া ` : ""}
@@ -177,10 +177,14 @@ export const ResultTable = ({
         </td>
 
         {/* কাঠা */}
-        <td className="border border-[#4b5563] p-2 text-right">{toBengaliNumber(katha.toFixed(2))}</td>
+        <td className="border border-[#4b5563] p-2 text-right whitespace-nowrap">
+          {toBengaliNumber(katha.toFixed(2))}
+        </td>
 
         {/* বর্গফুট */}
-        <td className="border border-[#4b5563] p-2 text-right">{toBengaliNumber(sqFeet.toFixed(2))}</td>
+        <td className="border border-[#4b5563] p-2 text-right whitespace-nowrap">
+          {toBengaliNumber(sqFeet.toFixed(2))}
+        </td>
       </>
     );
   };
@@ -333,7 +337,7 @@ export const ResultTable = ({
         </p>
       )} */}
       <div className="overflow-x-auto mb-6">
-        <table className="w-full border-collapse border border-[#4b5563]">
+        <table className="result-data-table w-full border-collapse border border-[#4b5563]">
           <thead>
             <tr className="bg-[#e5e7eb]">
               <th className="border border-[#4b5563] p-2 text-center whitespace-nowrap">ক্রম</th>
@@ -364,9 +368,11 @@ export const ResultTable = ({
               return (
                 <Fragment key={i}>
                   <tr className={isMutated ? "bg-gray-200 opacity-70" : i % 2 === 0 ? "bg-[#f9fafb]" : "bg-[#f3f4f6]"}>
-                    <td className="border border-[#4b5563] p-2 text-center">{toBengaliNumber(i + 1)}</td>
+                    <td className="border border-[#4b5563] p-2 text-center whitespace-nowrap">
+                      {toBengaliNumber(i + 1)}
+                    </td>
                     <td
-                      className={`border border-[#4b5563] p-2 ${isMutated ? "line-through text-gray-500" : owner.deceased ? "text-gray-600" : ""}`}
+                      className={`border border-[#4b5563] p-2 whitespace-nowrap ${isMutated ? "line-through text-gray-500" : owner.deceased ? "text-gray-600" : ""}`}
                     >
                       {owner.name}
                       {isMutated && (
@@ -434,9 +440,11 @@ export const ResultTable = ({
                             key={`heir-${i}-${heir.id}`}
                             className={isHeirMutated ? "bg-gray-100 opacity-70" : "bg-violet-50"}
                           >
-                            <td className="border border-[#4b5563] p-2 text-center text-gray-400">↳</td>
+                            <td className="border border-[#4b5563] p-2 text-center whitespace-nowrap text-gray-400">
+                              ↳
+                            </td>
                             <td
-                              className={`border border-[#4b5563] p-2 pl-6 ${
+                              className={`border border-[#4b5563] p-2 pl-6 whitespace-nowrap ${
                                 isHeirMutated ? "line-through text-gray-500" : ""
                               }`}
                             >
@@ -543,48 +551,48 @@ export const ResultTable = ({
       <h3 className="font-bold text-lg mb-2">২. দাগভিত্তিক জমির পরিমাণ</h3>
       <div className="overflow-x-auto mb-6">
         <table
-          className={`dag-amount-table ${hasAnyRemarks ? "dag-amount-table--with-remarks" : "dag-amount-table--without-remarks"} w-full border-collapse border border-[#4b5563]`}
+          className={`result-data-table dag-amount-table ${hasAnyRemarks ? "dag-amount-table--with-remarks" : "dag-amount-table--without-remarks"} w-full border-collapse border border-[#4b5563]`}
         >
           <thead>
             <tr className="bg-[#e5e7eb]">
-              {dags.length > 1 && <th className="border border-[#4b5563] p-2 text-center">ক্রম</th>}
+              {dags.length > 1 && <th className="border border-[#4b5563] p-2 text-center whitespace-nowrap">ক্রম</th>}
               <th
-                className="border border-[#4b5563] p-2 text-left"
+                className="border border-[#4b5563] p-2 text-left whitespace-nowrap"
                 style={{ width: hasAnyRemarks ? "8%" : "10%", whiteSpace: "nowrap" }}
               >
                 দাগ নং
               </th>
               <th
-                className="border border-[#4b5563] p-2 text-left"
+                className="border border-[#4b5563] p-2 text-left whitespace-nowrap"
                 style={{ width: hasAnyRemarks ? "9%" : "12%", whiteSpace: "nowrap" }}
               >
                 জমির রকম
               </th>
               {hasAnyRemarks && (
-                <th className="border border-[#4b5563] p-2 text-left" style={{ width: "38%", whiteSpace: "nowrap" }}>
+                <th className="dag-amount-remarks-cell border border-[#4b5563] p-2 min-w-[140px] max-w-[260px] text-left whitespace-normal break-words">
                   মন্তব্য
                 </th>
               )}
               <th
-                className="border border-[#4b5563] p-2 text-right"
+                className="border border-[#4b5563] p-2 text-right whitespace-nowrap"
                 style={{ width: hasAnyRemarks ? "10%" : "12%", whiteSpace: "nowrap" }}
               >
                 জমি (শতক)
               </th>
               <th
-                className="border border-[#4b5563] p-2 text-right"
+                className="border border-[#4b5563] p-2 text-right whitespace-nowrap"
                 style={{ width: hasAnyRemarks ? "12%" : "22%", whiteSpace: "nowrap" }}
               >
                 জমি (গন্ডা-কড়া)
               </th>
               <th
-                className="border border-[#4b5563] p-2 text-right"
+                className="border border-[#4b5563] p-2 text-right whitespace-nowrap"
                 style={{ width: hasAnyRemarks ? "9%" : "18%", whiteSpace: "nowrap" }}
               >
                 জমি (কাঠা)
               </th>
               <th
-                className="border border-[#4b5563] p-2 text-right"
+                className="border border-[#4b5563] p-2 text-right whitespace-nowrap"
                 style={{ width: hasAnyRemarks ? "9%" : "20%", whiteSpace: "nowrap" }}
               >
                 জমি (বর্গফুট)
@@ -596,12 +604,14 @@ export const ResultTable = ({
               return (
                 <tr key={i} className={i % 2 === 0 ? "bg-[#f9fafb]" : "bg-[#f3f4f6]"}>
                   {dags.length > 1 && (
-                    <td className="border border-[#4b5563] p-2 text-center">{toBengaliNumber(i + 1)}</td>
+                    <td className="border border-[#4b5563] p-2 text-center whitespace-nowrap">
+                      {toBengaliNumber(i + 1)}
+                    </td>
                   )}
-                  <td className="border border-[#4b5563] p-2">{toBengaliNumber(row.name)}</td>
-                  <td className="border border-[#4b5563] p-2">{row.landType || "নাল"}</td>
+                  <td className="border border-[#4b5563] p-2 whitespace-nowrap">{toBengaliNumber(row.name)}</td>
+                  <td className="border border-[#4b5563] p-2 whitespace-nowrap">{row.landType || "নাল"}</td>
                   {hasAnyRemarks && (
-                    <td className="border border-[#4b5563] p-2">
+                    <td className="dag-amount-remarks-cell border border-[#4b5563] p-2 min-w-[140px] max-w-[260px] whitespace-normal break-words">
                       {(() => {
                         const gongEntries =
                           row.gongEntries ??
@@ -638,10 +648,14 @@ export const ResultTable = ({
             })}
             {dags.length > 1 && (
               <tr className="dag-amount-total-row bg-[#e5e7eb] font-bold">
-                <td className="border border-[#4b5563] p-2 text-center"></td>
+                <td className="border border-[#4b5563] p-2 text-center whitespace-nowrap"></td>
                 <td className="border border-[#4b5563] p-2 whitespace-nowrap">{toBengaliNumber(dags.length)}টি দাগ</td>
-                <td className="border border-[#4b5563] p-2">মোট</td>
-                {hasAnyRemarks && <td className="border border-[#4b5563] p-2 text-left">—</td>}
+                <td className="border border-[#4b5563] p-2 whitespace-nowrap">মোট</td>
+                {hasAnyRemarks && (
+                  <td className="dag-amount-remarks-cell border border-[#4b5563] p-2 text-left min-w-[140px] max-w-[260px] whitespace-normal break-words">
+                    —
+                  </td>
+                )}
                 <LandMeasurementCells land={totalDagLand} />
               </tr>
             )}
@@ -662,16 +676,16 @@ export const ResultTable = ({
         </label>
       </div>
       <div className="overflow-x-auto mb-6">
-        <table className="w-full border-collapse border border-[#4b5563]">
+        <table className="result-data-table w-full border-collapse border border-[#4b5563]">
           <thead>
             <tr className="bg-[#e5e7eb]">
-              <th className="border border-[#4b5563] p-2 text-left">দাগ নং</th>
-              <th className="border border-[#4b5563] p-2 text-left">জমির রকম</th>
-              <th className="border border-[#4b5563] p-2 text-left">মালিকের নাম</th>
-              <th className="border border-[#4b5563] p-2 text-right">জমি (শতক)</th>
-              <th className="border border-[#4b5563] p-2 text-right">জমি (গন্ডা-কড়া)</th>
-              <th className="border border-[#4b5563] p-2 text-right">জমি (কাঠা)</th>
-              <th className="border border-[#4b5563] p-2 text-right">জমি (বর্গফুট)</th>
+              <th className="border border-[#4b5563] p-2 text-left whitespace-nowrap">দাগ নং</th>
+              <th className="border border-[#4b5563] p-2 text-left whitespace-nowrap">জমির রকম</th>
+              <th className="border border-[#4b5563] p-2 text-left whitespace-nowrap">মালিকের নাম</th>
+              <th className="border border-[#4b5563] p-2 text-right whitespace-nowrap">জমি (শতক)</th>
+              <th className="border border-[#4b5563] p-2 text-right whitespace-nowrap">জমি (গন্ডা-কড়া)</th>
+              <th className="border border-[#4b5563] p-2 text-right whitespace-nowrap">জমি (কাঠা)</th>
+              <th className="border border-[#4b5563] p-2 text-right whitespace-nowrap">জমি (বর্গফুট)</th>
             </tr>
           </thead>
           <tbody>
@@ -695,10 +709,10 @@ export const ResultTable = ({
                           : "bg-[#f3f4f6]"
                   }
                 >
-                  <td className="border border-[#4b5563] p-2">{toBengaliNumber(row.dagName)}</td>
-                  <td className="border border-[#4b5563] p-2">{row.landType || "নাল"}</td>
+                  <td className="border border-[#4b5563] p-2 whitespace-nowrap">{toBengaliNumber(row.dagName)}</td>
+                  <td className="border border-[#4b5563] p-2 whitespace-nowrap">{row.landType || "নাল"}</td>
                   <td
-                    className={`border border-[#4b5563] p-2 ${
+                    className={`border border-[#4b5563] p-2 whitespace-nowrap ${
                       isRowMutated || isRowDeceased || isRowHeirMutated
                         ? "line-through text-gray-500"
                         : isRowHeir

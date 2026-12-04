@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 260" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="800" y1="0" x2="800" y2="260" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7DD3FC"/>
+      <stop offset="1" stop-color="#E0F2FE"/>
+    </linearGradient>
+    <linearGradient id="hill" x1="800" y1="95" x2="800" y2="260" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#65A30D"/>
+      <stop offset="1" stop-color="#047857"/>
+    </linearGradient>
+    <linearGradient id="field" x1="800" y1="160" x2="800" y2="260" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#34D399"/>
+      <stop offset="1" stop-color="#059669"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1600v260H0z"/>
+  <path fill="#fff" fill-opacity=".72" d="M215 44c0-15 12-27 27-27 12 0 22 8 26 19 3-2 7-3 11-3 13 0 23 10 23 23h-87v-12Zm875-14c0-12 10-22 22-22 10 0 18 6 21 15 3-2 6-2 9-2 11 0 20 9 20 20h-72V30Z"/>
+  <path fill="#94A3B8" fill-opacity=".65" d="m0 173 177-82 120 62 180-98 186 118 159-76 169 89 153-101 168 90 140-72 148 83v74H0v-87Z"/>
+  <path fill="#64748B" fill-opacity=".48" d="m0 194 177-81 120 62 180-98 186 118 159-76 169 89 153-101 168 90 140-72 148 83v52H0v-66Z"/>
+  <path fill="url(#hill)" d="M0 187c168-34 282 20 451-5 163-24 241-57 402-26 170 33 268-8 420 10 130 15 214 4 327-14v108H0V187Z"/>
+  <path fill="url(#field)" d="M0 220c196-37 310 9 503-8 199-17 300-30 470-4 208 32 379-30 627-10v62H0v-40Z"/>
+  <path stroke="#D9F99D" stroke-opacity=".65" stroke-width="3" d="M0 226c200-32 331 14 515-3 191-18 312-29 482-2 203 32 388-26 603-10"/>
+  <g fill="#166534">
+    <path d="M1362 142c-22-20-23-54-4-76-2-29 18-51 45-52 29-1 48 24 42 51 18 25 12 56-10 75l-2 36h-68l-3-34Z"/>
+    <path d="M1423 139c-18-17-17-43 0-60-1-24 17-41 39-39 24 2 38 22 32 44 16 19 11 44-8 58l-2 34h-58l-3-37Z"/>
+    <path d="M1505 157c-15-14-14-36 0-49-1-19 13-34 31-32 20 1 32 18 27 36 13 16 9 36-7 48l-2 28h-47l-2-31Z"/>
+  </g>
+  <g>
+    <path fill="#78350F" d="m1180 153 67-47 70 47v47h-137v-47Z"/>
+    <path fill="#F8FAFC" d="m1196 154 51-36 53 36v40h-104v-40Z"/>
+    <path fill="#B91C1C" d="m1180 153 67-47 70 47h-27l-44-31-43 31h-23Z"/>
+    <path fill="#0F766E" d="M1212 164h20v30h-20zM1254 163h29v19h-29z"/>
+    <path fill="#78350F" d="M1237 174h14v22h-14z"/>
+  </g>
+</svg>

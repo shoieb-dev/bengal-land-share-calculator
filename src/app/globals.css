@@ -132,6 +132,20 @@ body {
   color: #0f172a;
 }
 
+.app-header-scenic {
+  background-image:
+    linear-gradient(90deg, rgb(240 249 255 / 70%), rgb(255 255 255 / 18%)),
+    url("/landscape-header.svg");
+  background-position: center 56%;
+  background-size: cover;
+}
+
+.dark .app-header-scenic {
+  background-image:
+    linear-gradient(90deg, rgb(2 6 23 / 70%), rgb(2 44 34 / 28%)),
+    url("/landscape-header.svg");
+}
+
 .auth-modal-backdrop {
   animation: auth-modal-backdrop-in 180ms ease-out both;
 }
@@ -273,6 +287,17 @@ option {
     padding: 3px 4px !important;
     white-space: normal !important;
     word-break: break-word;
+  }
+  #printable-area .result-data-table th,
+  #printable-area .result-data-table td {
+    white-space: nowrap !important;
+    word-break: normal;
+    overflow-wrap: normal;
+  }
+  #printable-area .result-data-table .dag-amount-remarks-cell {
+    white-space: normal !important;
+    word-break: break-word;
+    overflow-wrap: anywhere;
   }
   #printable-area .gong-remarks-entry {
     display: block;

@@ -49,7 +49,7 @@ export function HeaderButton({
       disabled={disabled}
       title={title}
       aria-label={ariaLabel}
-      className={`inline-flex h-10 items-center justify-center gap-2 rounded-xl px-3 text-sm font-medium leading-relaxed text-gray-700 transition hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-40 dark:text-gray-200 dark:hover:bg-white/10 ${className}`}
+      className={`inline-flex h-10 items-center justify-center gap-2 rounded-xl px-3 text-sm font-medium leading-relaxed text-gray-700 transition hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 disabled:cursor-not-allowed disabled:opacity-40 dark:text-gray-200 dark:hover:bg-white/10 ${className}`}
     >
       {icon}
       <span className={labelClassName}>{children}</span>
@@ -83,7 +83,7 @@ export function IconButton({
       disabled={disabled}
       title={label}
       aria-label={label}
-      className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-gray-600 transition hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-40 dark:text-gray-300 dark:hover:bg-white/10 dark:hover:text-white ${className}`}
+      className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-gray-600 transition hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 disabled:cursor-not-allowed disabled:opacity-40 dark:text-gray-300 dark:hover:bg-white/10 dark:hover:text-white ${className}`}
     >
       {icon}
     </button>
@@ -209,8 +209,8 @@ export function Switch({ checked, onChange, label }: SwitchProps) {
       aria-label={label}
       aria-checked={checked}
       onClick={() => onChange(!checked)}
-      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-gray-900 ${
-        checked ? "bg-indigo-600" : "bg-gray-300 dark:bg-gray-600"
+      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-gray-900 ${
+        checked ? "bg-teal-600" : "bg-gray-300 dark:bg-gray-600"
       }`}
     >
       <span
@@ -283,7 +283,7 @@ export function SaveStatusPill({
     syncStatus === "error"
       ? "text-red-600 dark:text-red-300"
       : isSaving || syncStatus === "syncing"
-        ? "text-indigo-600 dark:text-indigo-200"
+        ? "text-sky-700 dark:text-sky-300"
         : syncStatus === "synced" || (lastSaved && autoSaveEnabled)
           ? "text-emerald-700 dark:text-emerald-300"
           : "text-gray-600 dark:text-gray-300";
@@ -311,7 +311,7 @@ export function SaveStatusPill({
         aria-haspopup="dialog"
         aria-live="polite"
         onClick={() => setOpen((value) => !value)}
-        className={`inline-flex h-10 items-center gap-1.5 rounded-full border border-gray-300 bg-white/70 px-3 text-xs font-medium leading-relaxed transition hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-white/10 dark:bg-white/5 dark:hover:bg-white/10 ${tone}`}
+        className={`inline-flex h-10 items-center gap-1.5 rounded-full border border-gray-300 bg-white/70 px-3 text-xs font-medium leading-relaxed transition hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 dark:border-white/10 dark:bg-white/5 dark:hover:bg-white/10 ${tone}`}
       >
         {isSaving || syncStatus === "syncing" ? (
           <Loader2 size={15} className="animate-spin" />
@@ -382,7 +382,7 @@ export function UserMenu({
 }: UserMenuProps) {
   if (isLoading) {
     return (
-      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white" aria-label="অথেনটিকেশন যাচাই হচ্ছে">
+      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-600 text-white" aria-label="অথেনটিকেশন যাচাই হচ্ছে">
         <Loader2 size={17} className="animate-spin" />
       </span>
     );
@@ -395,7 +395,7 @@ export function UserMenu({
         onClick={onLogin}
         disabled={loginDisabled}
         title={loginDisabled ? "Firebase কনফিগার করা নেই" : "লগইন"}
-        className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-3 text-sm font-semibold text-white shadow-lg shadow-indigo-950/20 transition hover:bg-indigo-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
+        className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-teal-700 px-3 text-sm font-semibold text-white shadow-lg shadow-teal-950/20 transition hover:bg-teal-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
       >
         <LogIn size={17} />
         <span className="hidden lg:inline">লগইন</span>
@@ -408,7 +408,7 @@ export function UserMenu({
     <Dropdown
       ariaLabel="প্রোফাইল মেনু"
       triggerTitle="প্রোফাইল মেনু"
-      triggerClassName="inline-flex h-10 items-center gap-2 rounded-xl bg-indigo-600 px-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-950/20 transition hover:bg-indigo-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+      triggerClassName="inline-flex h-10 items-center gap-2 rounded-xl bg-teal-700 px-2.5 text-sm font-semibold text-white shadow-lg shadow-teal-950/20 transition hover:bg-teal-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400"
       trigger={
         <>
           <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/15 text-sm font-bold" aria-hidden="true">
@@ -429,7 +429,7 @@ export function UserMenu({
         role="menuitem"
         onClick={onSyncNow}
         disabled={isSyncing}
-        className="flex min-h-10 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-gray-700 transition hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-40 dark:text-gray-200 dark:hover:bg-white/10"
+        className="flex min-h-10 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-gray-700 transition hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 disabled:cursor-not-allowed disabled:opacity-40 dark:text-gray-200 dark:hover:bg-white/10"
       >
         <RefreshCw size={16} className={isSyncing ? "animate-spin" : ""} /> এখনই সিঙ্ক করুন
       </button>
