@@ -940,11 +940,11 @@ export default function KhatiyanCalculator() {
 
   return (
     <div
-      className="min-h-screen bg-linear-to-br from-slate-100 to-sky-200 dark:from-slate-950 dark:to-sky-950 py-4 md:py-8 px-3 md:px-4"
+      className="min-h-screen bg-linear-to-br from-slate-100 via-sky-50 to-emerald-100 px-3 py-4 md:px-4 md:py-8 dark:from-slate-950 dark:via-slate-900 dark:to-emerald-950"
       style={{ fontFamily: "'Kalpurush', 'Noto Sans Bengali', 'SolaimanLipi', sans-serif" }}
     >
       <div className="max-w-7xl mx-auto">
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-2xl p-4 md:p-6 mb-6 border border-gray-200 dark:border-gray-700 print-hide">
+        <div className="mb-6 rounded-2xl border border-white/80 bg-white/85 p-4 shadow-2xl shadow-slate-900/10 backdrop-blur-xl md:p-6 dark:border-white/10 dark:bg-slate-900/85 dark:shadow-black/30 print-hide">
           <Header
             libraryCount={libraryEntries.length}
             canUndo={history.canUndo}

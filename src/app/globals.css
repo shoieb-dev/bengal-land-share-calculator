@@ -132,6 +132,20 @@ body {
   color: #0f172a;
 }
 
+.app-header-scenic {
+  background-image:
+    linear-gradient(90deg, rgb(240 249 255 / 70%), rgb(255 255 255 / 18%)),
+    url("/landscape-header.svg");
+  background-position: center 56%;
+  background-size: cover;
+}
+
+.dark .app-header-scenic {
+  background-image:
+    linear-gradient(90deg, rgb(2 6 23 / 70%), rgb(2 44 34 / 28%)),
+    url("/landscape-header.svg");
+}
+
 .auth-modal-backdrop {
   animation: auth-modal-backdrop-in 180ms ease-out both;
 }

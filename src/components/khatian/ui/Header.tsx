@@ -103,7 +103,7 @@ export default function Header({
 
   return (
     <header
-      className={`sticky top-0 z-30 -mx-4 -mt-4 mb-5 border-b border-gray-200 bg-white/85 px-3 text-gray-900 backdrop-blur-md transition-all duration-200 dark:border-white/10 dark:bg-gray-900/80 dark:text-white md:-mx-6 md:-mt-6 md:px-6 ${
+      className={`app-header-scenic sticky top-0 z-30 -mx-4 -mt-4 mb-5 border-b border-sky-200/60 px-3 text-gray-900 backdrop-blur-md transition-all duration-200 dark:border-white/10 dark:text-white md:-mx-6 md:-mt-6 md:px-6 ${
         isCompact ? "py-1.5" : "py-2.5"
       } ${
         isScrolled ? "shadow-xl shadow-slate-900/10 dark:shadow-black/40" : "shadow-md shadow-slate-900/5 dark:shadow-black/20"
@@ -112,7 +112,7 @@ export default function Header({
       <div className="relative flex min-h-10 items-center gap-2">
         <div className="flex min-w-0 flex-1 items-center gap-2.5 md:flex-none" aria-label="খতিয়ান হিসাব">
           <span
-            className={`flex shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-blue-500 to-indigo-600 text-white shadow-md shadow-indigo-950/30 transition-all duration-200 ${
+            className={`flex shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-sky-500 to-teal-600 text-white shadow-md shadow-teal-950/30 transition-all duration-200 ${
               isCompact ? "h-8 w-8" : "h-11 w-11"
             }`}
           >
@@ -150,7 +150,7 @@ export default function Header({
                 <ChevronDown size={14} className="hidden text-gray-500 dark:text-gray-400 lg:inline" aria-hidden="true" />
               </>
             }
-            triggerClassName="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-gray-300 bg-white/60 px-3 text-sm font-medium text-gray-700 transition hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-white/10 dark:bg-white/5 dark:text-gray-200 dark:hover:bg-white/10"
+            triggerClassName="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-gray-300 bg-white/60 px-3 text-sm font-medium text-gray-700 transition hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 dark:border-white/10 dark:bg-white/5 dark:text-gray-200 dark:hover:bg-white/10"
             menuClassName="left-0 top-full mt-2 w-60"
           >
             {templateActions}
@@ -163,7 +163,7 @@ export default function Header({
             className="border border-gray-300 bg-white/60 hover:bg-gray-100 dark:border-white/10 dark:bg-white/5 dark:hover:bg-white/10"
             badge={
               libraryCount > 0 ? (
-                <span className="rounded-full bg-indigo-500/10 px-2 py-0.5 text-[11px] font-semibold leading-relaxed text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">
+                <span className="rounded-full bg-teal-500/10 px-2 py-0.5 text-[11px] font-semibold leading-relaxed text-teal-800 dark:bg-teal-500/20 dark:text-teal-300">
                   {toBengaliNumber(String(libraryCount))}
                 </span>
               ) : null
@@ -188,7 +188,7 @@ export default function Header({
               triggerTitle="মেনু খুলুন"
               className="static"
               trigger={<Menu size={19} />}
-              triggerClassName="inline-flex h-10 w-10 items-center justify-center rounded-xl text-gray-700 transition hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-gray-200 dark:hover:bg-white/10"
+              triggerClassName="inline-flex h-10 w-10 items-center justify-center rounded-xl text-gray-700 transition hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 dark:text-gray-200 dark:hover:bg-white/10"
               menuClassName="left-0 right-0 top-full mt-2 max-h-[calc(100vh-5rem)] w-auto overflow-y-auto"
             >
               <div role="none" className="space-y-0.5">
@@ -200,7 +200,7 @@ export default function Header({
                   onClick={onOpenLibrary}
                   badge={
                     libraryCount > 0 ? (
-                      <span className="rounded-full bg-indigo-500/10 px-2 py-0.5 text-[11px] font-semibold leading-relaxed text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">
+                      <span className="rounded-full bg-teal-500/10 px-2 py-0.5 text-[11px] font-semibold leading-relaxed text-teal-800 dark:bg-teal-500/20 dark:text-teal-300">
                         {toBengaliNumber(String(libraryCount))}
                       </span>
                     ) : null
