@@ -1,4 +1,5 @@
 "use client";
+import { useAuth } from "@/components/auth/AuthProvider";
 import {
   Dag,
   DeleteModalType,
@@ -50,6 +51,8 @@ import {
   saveEntry as saveLibraryEntry,
   SavedKhatiyanEntry,
 } from "@/lib/utils/khatiyanLibrary";
+import { CLOUD_LIBRARY_UPDATED_EVENT, importFirestoreKhatiyans } from "@/lib/utils/cloudSyncData";
+import { readSyncTombstones } from "@/lib/utils/syncMetadata";
 import { KhatiyanTemplate } from "@/lib/constants/templates";
 import {
   Archive,
@@ -63,6 +66,7 @@ import ComplexTemplateModal from "./modals/ComplexTemplateModal";
 // Main Component
 export default function KhatiyanCalculator() {
   const { theme, toggleTheme, mounted } = useTheme();
+  const { status: authStatus, user } = useAuth();
   const [dags, setDags] = useState<Dag[]>([]);
   const [owners, setOwners] = useState<Owner[]>([]);
   const [result, setResult] = useState<ResultRow[]>([]);
@@ -130,6 +134,7 @@ export default function KhatiyanCalculator() {
   const [showReverseModal, setShowReverseModal] = useState(false);
   const [showLibraryModal, setShowLibraryModal] = useState(false);
   const [libraryEntries, setLibraryEntries] = useState<SavedKhatiyanEntry[]>([]);
+  const cloudLibraryLoaded = useRef(false);
   const [activeEntryId, setActiveEntryId] = useState<string | null>(null);
   const [autoSaveEnabled, setAutoSaveEnabled] = useState(true);
 
@@ -309,9 +314,24 @@ export default function KhatiyanCalculator() {
     setHeader({ ...header, [field]: value });
   };
 
-  // ─── Saved Khatiyan Library (v1: localStorage, multiple named calculations) ──
+  // ─── Saved Khatiyan Library ──
   const refreshLibrary = useCallback(() => {
-    setLibraryEntries(listEntries());
+    const localEntries = listEntries();
+    const tombstones = readSyncTombstones().savedKhatiyans;
+    setLibraryEntries((current) => {
+      if (!cloudLibraryLoaded.current) return localEntries;
+      const merged = new Map(current.map((entry) => [entry.id, entry]));
+      localEntries.forEach((entry) => {
+        if ((tombstones[entry.id] ?? 0) > entry.updatedAt) return;
+        const remote = merged.get(entry.id);
+        if (!remote || entry.updatedAt >= remote.updatedAt) merged.set(entry.id, entry);
+      });
+      Object.entries(tombstones).forEach(([id, deletedAt]) => {
+        const entry = merged.get(id);
+        if (!entry || deletedAt >= entry.updatedAt) merged.delete(id);
+      });
+      return Array.from(merged.values()).sort((a, b) => b.updatedAt - a.updatedAt);
+    });
   }, []);
 
   useEffect(() => {
@@ -323,20 +343,52 @@ export default function KhatiyanCalculator() {
     return () => window.removeEventListener("khatiyan-library-updated", refreshLibrary);
   }, [refreshLibrary]);
 
+  useEffect(() => {
+    cloudLibraryLoaded.current = false;
+    setLibraryEntries(listEntries());
+  }, [authStatus, user?.uid]);
+
+  useEffect(() => {
+    const handleCloudLibraryUpdated = (event: Event) => {
+      const detail = (event as CustomEvent<{ accountId: string; entries: SavedKhatiyanEntry[] }>).detail;
+      if (authStatus !== "signedIn" || detail?.accountId !== user?.uid || !Array.isArray(detail.entries)) return;
+      cloudLibraryLoaded.current = true;
+      setLibraryEntries(detail.entries);
+    };
+    window.addEventListener(CLOUD_LIBRARY_UPDATED_EVENT, handleCloudLibraryUpdated);
+    return () => window.removeEventListener(CLOUD_LIBRARY_UPDATED_EVENT, handleCloudLibraryUpdated);
+  }, [authStatus, user?.uid]);
+
   /** Snapshot current non-empty workspace into the library (no data loss on switch). */
   const snapshotWorkspace = useCallback(() => {
     if (isWorkspaceEmpty(owners, dags)) return;
-    const saved = saveLibraryEntry({ id: activeEntryId ?? undefined, header, owners, dags });
+    const existing = libraryEntries.find((entry) => entry.id === activeEntryId);
+    const saved = saveLibraryEntry({
+      id: activeEntryId ?? undefined,
+      name: existing?.name,
+      createdAt: existing?.createdAt,
+      header,
+      owners,
+      dags,
+    });
     if (saved) setActiveEntryId(saved.id);
     refreshLibrary();
-  }, [owners, dags, header, activeEntryId, refreshLibrary]);
+  }, [owners, dags, header, activeEntryId, libraryEntries, refreshLibrary]);
 
   const handleSaveToLibrary = () => {
     if (isWorkspaceEmpty(owners, dags)) {
       showToast("সংরক্ষণের মতো কোনো ডেটা নেই", "error");
       return;
     }
-    const saved = saveLibraryEntry({ id: activeEntryId ?? undefined, header, owners, dags });
+    const existing = libraryEntries.find((entry) => entry.id === activeEntryId);
+    const saved = saveLibraryEntry({
+      id: activeEntryId ?? undefined,
+      name: existing?.name,
+      createdAt: existing?.createdAt,
+      header,
+      owners,
+      dags,
+    });
     if (saved) {
       setActiveEntryId(saved.id);
       refreshLibrary();
@@ -403,7 +455,8 @@ export default function KhatiyanCalculator() {
   }, []);
 
   const handleRenameEntry = (id: string, name: string) => {
-    if (renameLibraryEntry(id, name)) {
+    const fallbackEntry = libraryEntries.find((entry) => entry.id === id);
+    if (renameLibraryEntry(id, name, fallbackEntry)) {
       refreshLibrary();
       showToast("নাম পরিবর্তন হয়েছে", "success");
     } else {
@@ -423,7 +476,7 @@ export default function KhatiyanCalculator() {
 
   const handleExportLibrary = () => {
     try {
-      const blob = new Blob([exportLibrary()], { type: "application/json" });
+      const blob = new Blob([exportLibrary(libraryEntries)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -436,10 +489,18 @@ export default function KhatiyanCalculator() {
     }
   };
 
-  const handleImportLibrary = (json: string) => {
-    const res = importLibrary(json);
+  const handleImportLibrary = async (json: string) => {
+    const res = importLibrary(json, libraryEntries);
     refreshLibrary();
-    return res;
+    if (authStatus === "signedIn" && user && res.addedEntries.length > 0) {
+      try {
+        await importFirestoreKhatiyans(user.uid, res.addedEntries);
+      } catch (error) {
+        console.error("Error importing khatiyans to Firestore:", error);
+        return { imported: res.imported, skipped: res.skipped, cloudFailed: true };
+      }
+    }
+    return { imported: res.imported, skipped: res.skipped, cloudFailed: false };
   };
   // ──────────────────────────────────────────────────────────────────────────
 

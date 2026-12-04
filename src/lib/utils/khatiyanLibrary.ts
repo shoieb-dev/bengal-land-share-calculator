@@ -12,7 +12,7 @@ export interface SavedKhatiyanEntry {
 }
 
 const LIBRARY_KEY = "khatiyan_library_v1";
-const MAX_ENTRIES = 50;
+const MAX_LOCAL_ENTRIES = 50;
 
 const generateId = (): string => {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
@@ -55,6 +55,7 @@ export const listEntries = (): SavedKhatiyanEntry[] => {
 export const saveEntry = (data: {
   id?: string;
   name?: string;
+  createdAt?: number;
   header: KhatiyanHeader;
   owners: Owner[];
   dags: Dag[];
@@ -75,14 +76,14 @@ export const saveEntry = (data: {
           updatedAt: now,
         };
         entries[idx] = updated;
-        localStorage.setItem(LIBRARY_KEY, JSON.stringify(entries.slice(0, MAX_ENTRIES)));
+        localStorage.setItem(LIBRARY_KEY, JSON.stringify(entries.slice(0, MAX_LOCAL_ENTRIES)));
         notifySyncDataUpdated();
         return updated;
       }
     }
 
     const entry: SavedKhatiyanEntry = {
-      id: generateId(),
+      id: data.id ?? generateId(),
       name:
         data.name?.trim() ||
         buildEntryName(
@@ -92,10 +93,10 @@ export const saveEntry = (data: {
       header: data.header,
       owners: data.owners,
       dags: data.dags,
-      createdAt: now,
+      createdAt: data.createdAt ?? now,
       updatedAt: now,
     };
-    const next = [entry, ...entries].slice(0, MAX_ENTRIES);
+    const next = [entry, ...entries].slice(0, MAX_LOCAL_ENTRIES);
     localStorage.setItem(LIBRARY_KEY, JSON.stringify(next));
     notifySyncDataUpdated();
     return entry;
@@ -114,15 +115,20 @@ export const loadEntry = (id: string): SavedKhatiyanEntry | null => {
   }
 };
 
-export const renameEntry = (id: string, name: string): boolean => {
+export const renameEntry = (id: string, name: string, fallbackEntry?: SavedKhatiyanEntry): boolean => {
   try {
     const trimmed = name.trim();
     if (!trimmed) return false;
     const entries = listEntries();
     const idx = entries.findIndex((e) => e.id === id);
-    if (idx < 0) return false;
-    entries[idx] = { ...entries[idx], name: trimmed, updatedAt: Date.now() };
-    localStorage.setItem(LIBRARY_KEY, JSON.stringify(entries));
+    if (idx >= 0) {
+      entries[idx] = { ...entries[idx], name: trimmed, updatedAt: Date.now() };
+    } else if (fallbackEntry?.id === id) {
+      entries.unshift({ ...fallbackEntry, name: trimmed, updatedAt: Date.now() });
+    } else {
+      return false;
+    }
+    localStorage.setItem(LIBRARY_KEY, JSON.stringify(entries.slice(0, MAX_LOCAL_ENTRIES)));
     notifySyncDataUpdated();
     return true;
   } catch (error) {
@@ -143,18 +149,21 @@ export const deleteEntry = (id: string): boolean => {
   }
 };
 
-export const exportLibrary = (): string => JSON.stringify(listEntries(), null, 2);
+export const exportLibrary = (entries = listEntries()): string => JSON.stringify(entries, null, 2);
 
 export const replaceEntriesFromSync = (entries: SavedKhatiyanEntry[]): void => {
-  localStorage.setItem(LIBRARY_KEY, JSON.stringify(entries.slice(0, MAX_ENTRIES)));
+  localStorage.setItem(LIBRARY_KEY, JSON.stringify(entries.slice(0, MAX_LOCAL_ENTRIES)));
 };
 
 /** Validate + import entries from a JSON string. Returns count imported. */
-export const importLibrary = (json: string): { imported: number; skipped: number } => {
+export const importLibrary = (
+  json: string,
+  currentEntries = listEntries(),
+): { imported: number; skipped: number; addedEntries: SavedKhatiyanEntry[] } => {
   const parsed = JSON.parse(json);
   const arr = Array.isArray(parsed) ? parsed : [parsed];
   const existing = listEntries();
-  const existingNames = new Set(existing.map((e) => e.name));
+  const existingNames = new Set(currentEntries.map((e) => e.name));
   const now = Date.now();
   let imported = 0;
   let skipped = 0;
@@ -190,9 +199,9 @@ export const importLibrary = (json: string): { imported: number; skipped: number
   }
 
   if (valid.length > 0) {
-    const next = [...valid.sort((a, b) => b.updatedAt - a.updatedAt), ...existing].slice(0, MAX_ENTRIES);
+    const next = [...valid.sort((a, b) => b.updatedAt - a.updatedAt), ...existing].slice(0, MAX_LOCAL_ENTRIES);
     localStorage.setItem(LIBRARY_KEY, JSON.stringify(next));
     notifySyncDataUpdated();
   }
-  return { imported, skipped };
+  return { imported, skipped, addedEntries: valid };
 };

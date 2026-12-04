@@ -15,7 +15,7 @@ export interface SavedKhatiyansModalProps {
   onRename: (id: string, name: string) => void;
   onDelete: (id: string) => void;
   onExport: () => void;
-  onImport: (json: string) => { imported: number; skipped: number };
+  onImport: (json: string) => Promise<{ imported: number; skipped: number; cloudFailed: boolean }>;
 }
 
 export default function SavedKhatiyansModal(props: SavedKhatiyansModalProps) {
@@ -98,9 +98,13 @@ export default function SavedKhatiyansModal(props: SavedKhatiyansModalProps) {
   const handleFile = (file: File | undefined) => {
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = () => {
+    reader.onload = async () => {
       try {
-        const { imported, skipped } = onImport(String(reader.result ?? ""));
+        const { imported, skipped, cloudFailed } = await onImport(String(reader.result ?? ""));
+        if (cloudFailed) {
+          showToast("ইমপোর্ট করা ডাটা ক্লাউডে সম্পূর্ণ সংরক্ষণ করা যায়নি", "error");
+          return;
+        }
         const message =
           skipped > 0
             ? `${toBn(String(imported))}টি খতিয়ান ইমপোর্ট হয়েছে, ${toBn(String(skipped))}টি বাদ পড়েছে`

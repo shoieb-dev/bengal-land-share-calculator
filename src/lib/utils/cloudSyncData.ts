@@ -30,6 +30,22 @@ export type CloudSyncPayload = {
 
 const ACTIVE_ACCOUNT_KEY = "khatiyan_cloud_sync_active_account_v1";
 const ACCOUNT_CACHE_PREFIX = "khatiyan_cloud_sync_account_";
+export const CLOUD_LIBRARY_UPDATED_EVENT = "khatiyan-cloud-library-updated";
+
+const publishCloudLibrary = (accountId: string, records: SyncRecord<SavedKhatiyanEntry>[]) => {
+  if (typeof window === "undefined") return;
+  const entries = records
+    .filter((record): record is SyncRecord<SavedKhatiyanEntry> & { data: SavedKhatiyanEntry } =>
+      record.deletedAt === undefined && Boolean(record.data),
+    )
+    .map((record) => record.data)
+    .sort((a, b) => b.updatedAt - a.updatedAt);
+  window.dispatchEvent(
+    new CustomEvent(CLOUD_LIBRARY_UPDATED_EVENT, {
+      detail: { accountId, entries },
+    }),
+  );
+};
 
 const recordVersion = (record: SyncRecord<unknown>) => Math.max(record.updatedAt, record.deletedAt ?? 0);
 
@@ -330,5 +346,36 @@ export const syncFirestoreAccount = async (
     ownerPresets: syncedOwnerPresets,
     warishPresets: syncedWarishPresets,
   };
-  applyCloudSyncPayload(mergeCloudSyncPayloads(collectLocalSyncPayload(), finalPayload));
+  const appliedPayload = mergeCloudSyncPayloads(collectLocalSyncPayload(), finalPayload);
+  applyCloudSyncPayload(appliedPayload);
+  publishCloudLibrary(accountId, appliedPayload.savedKhatiyans);
+};
+
+export const importFirestoreKhatiyans = async (
+  accountId: string,
+  entries: SavedKhatiyanEntry[],
+): Promise<void> => {
+  if (entries.length === 0) return;
+  const { getFirebaseClientFirestore } = await import("@/lib/firebase/firestore");
+  const db = getFirebaseClientFirestore();
+  if (!db) throw new Error("Firebase Firestore কনফিগার করা নেই");
+
+  const remoteRecords = await readFirestoreCollection(db, accountId, "savedKhatiyans", isSavedKhatiyan);
+  const records = entries.map((entry): SyncRecord<SavedKhatiyanEntry> => ({
+    id: entry.id,
+    updatedAt: entry.updatedAt,
+    data: entry,
+  }));
+  await writeFirestoreCollection(
+    db,
+    accountId,
+    "savedKhatiyans",
+    records,
+    remoteRecords,
+    isSavedKhatiyan,
+    () => true,
+  );
+
+  const syncedRecords = await readFirestoreCollection(db, accountId, "savedKhatiyans", isSavedKhatiyan);
+  publishCloudLibrary(accountId, syncedRecords);
 };
