@@ -54,13 +54,7 @@ import {
 import { CLOUD_LIBRARY_UPDATED_EVENT, importFirestoreKhatiyans } from "@/lib/utils/cloudSyncData";
 import { readSyncTombstones } from "@/lib/utils/syncMetadata";
 import { KhatiyanTemplate } from "@/lib/constants/templates";
-import {
-  Archive,
-  Calculator,
-  LoaderCircle,
-  RotateCcw,
-  Save,
-} from "lucide-react";
+import { Archive, Calculator, LoaderCircle, RotateCcw, Save } from "lucide-react";
 import ComplexTemplateModal from "./modals/ComplexTemplateModal";
 
 // Main Component
@@ -939,32 +933,28 @@ export default function KhatiyanCalculator() {
   };
 
   return (
-    <div
-      className="min-h-screen bg-linear-to-br from-slate-100 via-sky-50 to-emerald-100 px-3 py-4 md:px-4 md:py-8 dark:from-slate-950 dark:via-slate-900 dark:to-emerald-950"
-      style={{ fontFamily: "'Kalpurush', 'Noto Sans Bengali', 'SolaimanLipi', sans-serif" }}
-    >
-      <div className="max-w-7xl mx-auto">
-        <div className="mb-6 rounded-2xl border border-white/80 bg-white/85 p-4 shadow-2xl shadow-slate-900/10 backdrop-blur-xl md:p-6 dark:border-white/10 dark:bg-slate-900/85 dark:shadow-black/30 print-hide">
-          <Header
-            libraryCount={libraryEntries.length}
-            canUndo={history.canUndo}
-            canRedo={history.canRedo}
-            onUndo={handleUndo}
-            onRedo={handleRedo}
-            onOpenTemplate={() => setShowTemplateModal(true)}
-            onOpenComplexTemplate={() => setShowComplexTemplateModal(true)}
-            onOpenReverseConverter={() => setShowReverseModal(true)}
-            onNewWorkspace={handleNewWorkspace}
-            onOpenLibrary={() => {
-              refreshLibrary();
-              setShowLibraryModal(true);
-            }}
-            lastSaved={lastSavedTime}
-            isSaving={isSaving}
-            autoSaveEnabled={autoSaveEnabled}
-            onToggleAutoSave={handleToggleAutoSave}
-          />
-
+    <div style={{ fontFamily: "'Kalpurush', 'Noto Sans Bengali', 'SolaimanLipi', sans-serif" }}>
+      <div className="app-scenic-panel mx-auto w-full">
+        <Header
+          libraryCount={libraryEntries.length}
+          canUndo={history.canUndo}
+          canRedo={history.canRedo}
+          onUndo={handleUndo}
+          onRedo={handleRedo}
+          onOpenTemplate={() => setShowTemplateModal(true)}
+          onOpenComplexTemplate={() => setShowComplexTemplateModal(true)}
+          onOpenReverseConverter={() => setShowReverseModal(true)}
+          onNewWorkspace={handleNewWorkspace}
+          onOpenLibrary={() => {
+            refreshLibrary();
+            setShowLibraryModal(true);
+          }}
+          lastSaved={lastSavedTime}
+          isSaving={isSaving}
+          autoSaveEnabled={autoSaveEnabled}
+          onToggleAutoSave={handleToggleAutoSave}
+        />
+        <div className="rounded-2xl border border-white/80 p-4 shadow-2xl shadow-slate-900/10 md:pr-20 mb-6 dark:border-white/10 dark:shadow-black/30 print-hide">
           <h1 className="sr-only">খতিয়ান হিসাব</h1>
 
           {/* Khatian Header Form */}
@@ -1093,7 +1083,7 @@ export default function KhatiyanCalculator() {
         </div>
         {/* Result Section */}
         {showResult && result.length > 0 && (
-          <div ref={resultRef}>
+          <div className="m-4" ref={resultRef}>
             <ResultTable
               header={header}
               dags={dags}

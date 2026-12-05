@@ -132,18 +132,52 @@ body {
   color: #0f172a;
 }
 
+.app-scenic-panel,
 .app-header-scenic {
   background-image:
-    linear-gradient(90deg, rgb(240 249 255 / 70%), rgb(255 255 255 / 18%)),
-    url("/landscape-header.svg");
-  background-position: center 56%;
-  background-size: cover;
+    linear-gradient(
+      180deg,
+      rgb(255 255 255 / 0%) 0%,
+      rgb(255 255 255 / 0%) 38%,
+      rgb(255 255 255 / 15%) 62%,
+      rgb(255 255 255 / 55%) 82%,
+      rgb(255 255 255 / 88%) 95%,
+      #ffffff 100%
+    ),
+    url("/landscape-header-day.png");
+  background-position: center top;
+  background-repeat: no-repeat;
+  background-size:
+    100% 100%,
+    100% 180px;
 }
 
+.app-scenic-panel {
+  background-color: #f8fafc;
+}
+
+.dark .app-scenic-panel,
 .dark .app-header-scenic {
   background-image:
-    linear-gradient(90deg, rgb(2 6 23 / 70%), rgb(2 44 34 / 28%)),
-    url("/landscape-header.svg");
+    linear-gradient(
+      180deg,
+      rgb(2 6 23 / 10%) 0%,
+      rgb(2 6 23 / 48%) 14%,
+      rgb(2 6 23 / 82%) 34%,
+      rgb(2 6 23 / 96%) 52%,
+      #0f172a 100%
+    ),
+    url("/landscape-header-night.png");
+}
+
+.dark .app-scenic-panel {
+  background-color: #0f172a;
+}
+
+@media (max-height: 680px) {
+  .floating-share-scale {
+    display: none !important;
+  }
 }
 
 .auth-modal-backdrop {

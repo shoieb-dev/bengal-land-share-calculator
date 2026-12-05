@@ -37,14 +37,14 @@ export default function KhatiyanHeaderForm({ header, onChange }: KhatiyanHeaderF
   const location = [header.district, header.thana].filter(Boolean).join(" | ");
 
   return (
-    <div className="relative mb-6 overflow-hidden rounded-2xl border border-sky-200/80 bg-linear-to-br from-sky-100 via-white to-emerald-100 p-4 shadow-lg shadow-sky-950/5 md:p-5 dark:border-teal-500/20 dark:from-slate-900 dark:via-slate-900 dark:to-emerald-950/60 dark:shadow-black/25">
+    <div className="relative mb-6 overflow-hidden rounded-2xl border border-sky-200/80 bg-white/25 p-4 shadow-lg shadow-sky-950/5 backdrop-blur-xl md:p-5 dark:border-teal-500/20 dark:bg-slate-950/25 dark:shadow-black/25">
       <MapPin
         aria-hidden="true"
         size={150}
         strokeWidth={0.8}
         className="pointer-events-none absolute right-8 top-1/3 hidden text-emerald-600/10 dark:text-teal-300/10 lg:block"
       />
-      <div className="-mx-4 -mt-4 mb-4 flex items-center justify-between gap-3 rounded-t-2xl bg-linear-to-r from-sky-800 via-sky-700 to-emerald-700 px-4 py-3 text-white md:-mx-5 md:-mt-5 md:px-5">
+      <div className="-mx-4 -mt-4 mb-4 flex items-center justify-between gap-3 rounded-t-2xl bg-linear-to-r from-sky-800 via-sky-700 to-emerald-700 px-4 py-3 text-white dark:border-b dark:border-teal-500/20 dark:from-[#043b5c] dark:via-[#064e49] dark:to-[#043b2c] md:-mx-5 md:-mt-5 md:px-5">
         <h3 className="flex items-center text-lg font-bold">
           <span className="mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white/15">
             <FileText size={18} />

@@ -103,14 +103,19 @@ export default function Header({
 
   return (
     <header
-      className={`app-header-scenic sticky top-0 z-30 -mx-4 -mt-4 mb-5 border-b border-sky-200/60 px-3 text-gray-900 backdrop-blur-md transition-all duration-200 dark:border-white/10 dark:text-white md:-mx-6 md:-mt-6 md:px-6 ${
-        isCompact ? "py-1.5" : "py-2.5"
+      className={`print-hide sticky top-0 z-30 mb-10 border-b border-sky-200/60 px-3 text-gray-900 transition-all duration-200 dark:border-white/10 dark:text-white md:px-6 ${
+        isCompact ? "backdrop-blur-md py-1.5" : "pt-5 py-2.5"
       } ${
-        isScrolled ? "shadow-xl shadow-slate-900/10 dark:shadow-black/40" : "shadow-md shadow-slate-900/5 dark:shadow-black/20"
+        isScrolled
+          ? "shadow-xl shadow-slate-900/10 dark:shadow-black/40"
+          : "shadow-md shadow-slate-900/5 dark:shadow-black/20"
       }`}
     >
       <div className="relative flex min-h-10 items-center gap-2">
-        <div className="flex min-w-0 flex-1 items-center gap-2.5 md:flex-none" aria-label="খতিয়ান হিসাব">
+        <div
+          className="flex min-w-0 flex-1 items-center gap-2.5 md:flex-none backdrop-blur-md rounded-xl border border-gray-300 bg-white/60 px-3 py-1.5 text-gray-900 shadow-md shadow-slate-900/10 transition-all duration-200 dark:border-white/10 dark:bg-white/5 dark:text-white dark:shadow-black/20"
+          aria-label="খতিয়ান হিসাব"
+        >
           <span
             className={`flex shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-sky-500 to-teal-600 text-white shadow-md shadow-teal-950/30 transition-all duration-200 ${
               isCompact ? "h-8 w-8" : "h-11 w-11"
@@ -139,7 +144,10 @@ export default function Header({
 
         <span aria-hidden="true" className="hidden h-6 w-px bg-gray-200 dark:bg-white/10 md:block" />
 
-        <nav aria-label="প্রধান নেভিগেশন" className="hidden items-center gap-1 md:flex">
+        <nav
+          aria-label="প্রধান নেভিগেশন"
+          className="hidden items-center gap-1 md:flex backdrop-blur-md rounded-xl border border-gray-300 bg-white/20 px-2 py-1.5 text-gray-900 shadow-md shadow-slate-900/10 transition-all duration-200 dark:border-white/10 dark:bg-white/5 dark:text-white dark:shadow-black/20"
+        >
           <Dropdown
             ariaLabel="টেমপ্লেট মেনু"
             triggerTitle="টেমপ্লেট"
@@ -147,7 +155,11 @@ export default function Header({
               <>
                 <Layout size={17} />
                 <span className="hidden lg:inline">টেমপ্লেট</span>
-                <ChevronDown size={14} className="hidden text-gray-500 dark:text-gray-400 lg:inline" aria-hidden="true" />
+                <ChevronDown
+                  size={14}
+                  className="hidden text-gray-500 dark:text-gray-400 lg:inline"
+                  aria-hidden="true"
+                />
               </>
             }
             triggerClassName="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-gray-300 bg-white/60 px-3 text-sm font-medium text-gray-700 transition hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 dark:border-white/10 dark:bg-white/5 dark:text-gray-200 dark:hover:bg-white/10"
@@ -173,9 +185,19 @@ export default function Header({
           </HeaderButton>
         </nav>
 
-        <div className="ml-auto hidden items-center gap-1 md:flex">
-          <IconButton icon={<Undo2 size={18} />} label="আগের অবস্থায় ফিরুন (Ctrl+Z)" onClick={onUndo} disabled={!canUndo} />
-          <IconButton icon={<Redo2 size={18} />} label="পরের অবস্থায় যান (Ctrl+Y)" onClick={onRedo} disabled={!canRedo} />
+        <div className="ml-auto hidden items-center gap-1 md:flex backdrop-blur-md rounded-xl border border-gray-300 bg-white/20 px-2 py-1.5 text-gray-900 shadow-md shadow-slate-900/10 transition-all duration-200 dark:border-white/10 dark:bg-white/5 dark:text-white dark:shadow-black/20">
+          <IconButton
+            icon={<Undo2 size={18} />}
+            label="আগের অবস্থায় ফিরুন (Ctrl+Z)"
+            onClick={onUndo}
+            disabled={!canUndo}
+          />
+          <IconButton
+            icon={<Redo2 size={18} />}
+            label="পরের অবস্থায় যান (Ctrl+Y)"
+            onClick={onRedo}
+            disabled={!canRedo}
+          />
           <ShortcutHints compact />
         </div>
 
@@ -219,7 +241,10 @@ export default function Header({
                   onClick={onRedo}
                   disabled={!canRedo}
                 />
-                <div role="none" className="flex min-h-10 items-center gap-2 px-2 text-sm text-gray-600 dark:text-gray-300">
+                <div
+                  role="none"
+                  className="flex min-h-10 items-center gap-2 px-2 text-sm text-gray-600 dark:text-gray-300"
+                >
                   <ShortcutHints compact />
                   <span>কীবোর্ড শর্টকাট</span>
                 </div>
