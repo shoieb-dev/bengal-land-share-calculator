@@ -302,7 +302,7 @@ export function SaveStatusPill({
               : "সিঙ্কের অপেক্ষায়";
 
   return (
-    <div ref={rootRef} className="relative block">
+    <div ref={rootRef} className="relative block backdrop-blur-md">
       <button
         type="button"
         aria-label={`সেভ ও সিঙ্কের অবস্থা: ${statusText}`}
@@ -337,13 +337,17 @@ export function SaveStatusPill({
           <div className="flex min-h-11 items-center justify-between gap-3">
             <div>
               <p className="text-sm font-medium leading-relaxed">অটো-সেভ</p>
-              <p className="text-xs leading-relaxed text-gray-600 dark:text-gray-400">এই ডিভাইসে স্বয়ংক্রিয়ভাবে সংরক্ষণ</p>
+              <p className="text-xs leading-relaxed text-gray-600 dark:text-gray-400">
+                এই ডিভাইসে স্বয়ংক্রিয়ভাবে সংরক্ষণ
+              </p>
             </div>
             <Switch checked={autoSaveEnabled} onChange={onToggleAutoSave} label="অটো-সেভ চালু" />
           </div>
           <div className="mt-3 border-t border-gray-200 pt-3 text-xs leading-relaxed text-gray-700 dark:border-white/10 dark:text-gray-300">
             <p>শেষ সেভ: {formatExactTime(lastSaved)}</p>
-            {isSignedIn && <p className="mt-1">শেষ সিঙ্ক: {lastSync ? formatExactTime(new Date(lastSync)) : "এখনো সিঙ্ক হয়নি"}</p>}
+            {isSignedIn && (
+              <p className="mt-1">শেষ সিঙ্ক: {lastSync ? formatExactTime(new Date(lastSync)) : "এখনো সিঙ্ক হয়নি"}</p>
+            )}
           </div>
         </section>
       )}
@@ -382,7 +386,10 @@ export function UserMenu({
 }: UserMenuProps) {
   if (isLoading) {
     return (
-      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-600 text-white" aria-label="অথেনটিকেশন যাচাই হচ্ছে">
+      <span
+        className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-600 text-white"
+        aria-label="অথেনটিকেশন যাচাই হচ্ছে"
+      >
         <Loader2 size={17} className="animate-spin" />
       </span>
     );
@@ -411,7 +418,10 @@ export function UserMenu({
       triggerClassName="inline-flex h-10 items-center gap-2 rounded-xl bg-teal-700 px-2.5 text-sm font-semibold text-white shadow-lg shadow-teal-950/20 transition hover:bg-teal-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400"
       trigger={
         <>
-          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/15 text-sm font-bold" aria-hidden="true">
+          <span
+            className="flex h-7 w-7 items-center justify-center rounded-full bg-white/15 text-sm font-bold"
+            aria-hidden="true"
+          >
             {initial || <UserRound size={15} />}
           </span>
           <span className="hidden max-w-32 truncate lg:inline">{userName || userEmail || "প্রোফাইল"}</span>
@@ -433,7 +443,10 @@ export function UserMenu({
       >
         <RefreshCw size={16} className={isSyncing ? "animate-spin" : ""} /> এখনই সিঙ্ক করুন
       </button>
-      <div role="none" className="flex min-h-11 items-center justify-between gap-3 rounded-lg px-3 py-1 text-sm text-gray-700 dark:text-gray-200">
+      <div
+        role="none"
+        className="flex min-h-11 items-center justify-between gap-3 rounded-lg px-3 py-1 text-sm text-gray-700 dark:text-gray-200"
+      >
         <span>অটো-সিঙ্ক</span>
         <Switch checked={autoSync} onChange={onToggleAutoSync} label="অটো-সিঙ্ক চালু" />
       </div>
