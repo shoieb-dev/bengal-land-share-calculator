@@ -235,7 +235,10 @@ export const ResultTable = ({
   };
 
   return (
-    <div className="bg-white text-black rounded-lg shadow-xl p-4 md:p-6 border border-[#374151]" id="printable-area">
+    <div
+      className="bg-white text-black rounded-lg shadow-xl p-4 md:p-6 md:mr-20 border border-[#374151]"
+      id="printable-area"
+    >
       {header &&
         (header.surveyType ||
           header.district ||
