@@ -52,7 +52,7 @@ export default function FloatingActions({
         aria-label={totalShareTooltip}
         tabIndex={0}
         title={totalShareTooltip}
-        className="print-hide print:hidden fixed left-1 top-1/2 z-40 hidden h-64 w-14 -translate-y-1/2 flex-col items-center rounded-2xl border border-white/15 bg-slate-900/90 p-2 shadow-xl shadow-black/20 backdrop-blur-md sm:left-4 sm:h-72 sm:w-16 xl:flex xl:w-16"
+        className="floating-share-scale print-hide print:hidden fixed right-4 top-[42%] z-40 hidden h-64 w-14 -translate-y-1/2 flex-col items-center rounded-2xl border border-white/15 bg-slate-900/90 p-2 shadow-xl shadow-black/20 backdrop-blur-md sm:h-72 sm:w-16 xl:flex xl:w-14"
       >
         <span className={`text-sm font-bold leading-tight sm:text-base ${anaColorClasses.text}`}>
           {toBengaliNumber(totalShareAna.toFixed(2))}
@@ -74,7 +74,7 @@ export default function FloatingActions({
             return (
               <div
                 key={mark}
-                className={`absolute right-0 z-10 flex w-full ${verticalAlignment}`}
+                className={`absolute right-2 z-10 flex w-full ${verticalAlignment}`}
                 style={{ top: `${position}%` }}
               >
                 <span className="w-6 text-right text-[11px] font-medium leading-none text-slate-300 sm:text-xs">
