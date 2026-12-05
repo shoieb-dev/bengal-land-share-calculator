@@ -5,10 +5,7 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import LoginModal from "@/components/auth/LoginModal";
 import { SaveStatusPill, UserMenu } from "./HeaderComponents";
 import { showToast } from "@/lib/utils/toast";
-import {
-  switchLocalSyncAccount,
-  syncFirestoreAccount,
-} from "@/lib/utils/cloudSyncData";
+import { switchLocalSyncAccount, syncFirestoreAccount } from "@/lib/utils/cloudSyncData";
 import { SYNC_DATA_UPDATED_EVENT } from "@/lib/utils/syncMetadata";
 
 type SyncStatus = "idle" | "syncing" | "synced" | "offline" | "error";
@@ -25,9 +22,7 @@ const lastSyncStorageKey = (uid: string) => `khatiyan_cloud_last_sync_${uid}`;
 
 const getAuthErrorMessage = (error: unknown): string => {
   const code =
-    typeof error === "object" && error !== null && "code" in error && typeof error.code === "string"
-      ? error.code
-      : "";
+    typeof error === "object" && error !== null && "code" in error && typeof error.code === "string" ? error.code : "";
   const messages: Record<string, string> = {
     "auth/invalid-credential": "ইমেইল বা পাসওয়ার্ড সঠিক নয়",
     "auth/wrong-password": "ইমেইল বা পাসওয়ার্ড সঠিক নয়",
