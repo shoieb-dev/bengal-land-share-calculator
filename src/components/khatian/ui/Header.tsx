@@ -103,8 +103,8 @@ export default function Header({
 
   return (
     <header
-      className={`print-hide sticky top-0 z-30 mb-10 border-b border-sky-200/60 px-3 text-gray-900 transition-all duration-200 dark:border-white/10 dark:text-white md:px-6 ${
-        isCompact ? "backdrop-blur-md py-1.5" : "pt-5 py-2.5"
+      className={`print-hide sticky top-0 z-30 mb-10 border-b border-sky-200/60 px-3 text-slate-900 transition-all duration-200 dark:border-white/10 dark:text-slate-50 md:px-6 ${
+        isCompact ? "bg-white/95 py-1.5 dark:bg-slate-950/90" : "bg-white/15 pt-5 py-2.5 dark:bg-slate-950/10"
       } ${
         isScrolled
           ? "shadow-xl shadow-slate-900/10 dark:shadow-black/40"
@@ -113,7 +113,7 @@ export default function Header({
     >
       <div className="relative flex min-h-10 items-center gap-2">
         <div
-          className="flex min-w-0 flex-1 items-center gap-2.5 md:flex-none backdrop-blur-md rounded-xl border border-gray-300 bg-white/60 px-3 py-1.5 text-gray-900 shadow-md shadow-slate-900/10 transition-all duration-200 dark:border-white/10 dark:bg-white/5 dark:text-white dark:shadow-black/20"
+          className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl border border-slate-300/80 bg-white/85 px-3 py-1.5 text-slate-900 shadow-md shadow-slate-900/10 backdrop-blur-md transition-all duration-200 md:flex-none dark:border-white/15 dark:bg-slate-900/75 dark:text-slate-50 dark:shadow-black/20"
           aria-label="খতিয়ান হিসাব"
         >
           <span
@@ -146,7 +146,7 @@ export default function Header({
 
         <nav
           aria-label="প্রধান নেভিগেশন"
-          className="hidden items-center gap-1 md:flex backdrop-blur-md rounded-xl border border-gray-300 bg-white/20 px-2 py-1.5 text-gray-900 shadow-md shadow-slate-900/10 transition-all duration-200 dark:border-white/10 dark:bg-white/5 dark:text-white dark:shadow-black/20"
+          className="hidden items-center gap-1 rounded-xl border border-slate-300/80 bg-white/80 px-2 py-1.5 text-slate-900 shadow-md shadow-slate-900/10 backdrop-blur-md transition-all duration-200 md:flex dark:border-white/15 dark:bg-slate-900/75 dark:text-slate-50 dark:shadow-black/20"
         >
           <Dropdown
             ariaLabel="টেমপ্লেট মেনু"
@@ -185,7 +185,7 @@ export default function Header({
           </HeaderButton>
         </nav>
 
-        <div className="ml-auto hidden items-center gap-1 md:flex backdrop-blur-md rounded-xl border border-gray-300 bg-white/20 px-2 py-1.5 text-gray-900 shadow-md shadow-slate-900/10 transition-all duration-200 dark:border-white/10 dark:bg-white/5 dark:text-white dark:shadow-black/20">
+        <div className="ml-auto hidden items-center gap-1 rounded-xl border border-slate-300/80 bg-white/80 px-2 py-1.5 text-slate-900 shadow-md shadow-slate-900/10 backdrop-blur-md transition-all duration-200 md:flex dark:border-white/15 dark:bg-slate-900/75 dark:text-slate-50 dark:shadow-black/20">
           <IconButton
             icon={<Undo2 size={18} />}
             label="আগের অবস্থায় ফিরুন (Ctrl+Z)"
@@ -210,7 +210,7 @@ export default function Header({
               triggerTitle="মেনু খুলুন"
               className="static"
               trigger={<Menu size={19} />}
-              triggerClassName="inline-flex h-10 w-10 items-center justify-center rounded-xl text-gray-700 transition hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 dark:text-gray-200 dark:hover:bg-white/10"
+              triggerClassName="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/80 text-slate-700 shadow-sm transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 dark:bg-white/10 dark:text-slate-200 dark:hover:bg-white/15"
               menuClassName="left-0 right-0 top-full mt-2 max-h-[calc(100vh-5rem)] w-auto overflow-y-auto"
             >
               <div role="none" className="space-y-0.5">
