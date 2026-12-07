@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { anaOptions, gondaOptions, koraOptions, krantiOptions, tilOptions } from "@/lib/constants/options";
 import { Heir, Owner } from "@/lib/types";
 import { toBengaliNumber } from "@/lib/conversions/numberConversion";
-import { Copy, EllipsisVertical, GripVertical, Plus, RotateCcw, Trash2 } from "lucide-react";
+import { Copy, EllipsisVertical, GripVertical, Plus, RotateCcw, Trash2, Users } from "lucide-react";
 import { useDragAndDrop } from "@/hooks/useDragAndDrop";
 import { showToast } from "@/lib/utils/toast";
 import { computeHeirShares } from "@/lib/utils/heirShare";
@@ -156,29 +156,34 @@ export const OwnerForm = ({
   };
 
   return (
-    <div className="bg-linear-to-br from-green-50 to-emerald-100 dark:from-green-900 dark:to-emerald-900 p-4 md:p-5 rounded-lg shadow-lg mb-6 border border-green-200 dark:border-green-700 overflow-x-clip">
-      <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
-        <h3 className="font-bold text-lg text-green-800 dark:text-green-200 flex items-center">
-          <span className="bg-green-600 dark:bg-green-700 text-white rounded-full w-8 h-8 flex items-center justify-center mr-2 text-sm">
-            ১
+    <div className="mb-6 overflow-x-clip rounded-xl border border-emerald-200 bg-gradient-to-br from-white via-emerald-50/70 to-teal-50/70 p-4 shadow-xl shadow-emerald-950/10 md:p-5 dark:border-teal-700/70 dark:from-[#042f3b] dark:via-[#063947] dark:to-[#082f49] dark:shadow-black/25">
+      <div className="-mx-4 -mt-4 mb-4 flex flex-wrap items-center justify-between gap-3 rounded-t-xl border-b border-emerald-300/60 bg-gradient-to-r from-green-600 via-emerald-500 to-emerald-400 px-4 py-3.5 text-white shadow-sm md:-mx-5 md:-mt-5 md:px-5 dark:border-teal-500/25 dark:from-[#065f46] dark:via-[#064e49] dark:to-[#042f3b]">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-white/85 bg-gradient-to-b from-emerald-400 to-green-700 text-white shadow-md dark:border-emerald-300/50 dark:from-emerald-500 dark:to-teal-800">
+            <Users size={20} strokeWidth={2.2} aria-hidden="true" />
           </span>
-          মালিকের তালিকা
-        </h3>
+          <div className="min-w-0">
+            <h3 className="text-lg font-bold leading-tight drop-shadow-xs">মালিকের তালিকা</h3>
+            <p className="mt-0.5 text-xs text-white/95 sm:text-sm">মালিকদের নাম ও হিস্যা নির্ধারণ করুন</p>
+          </div>
+        </div>
 
-        <div className="flex gap-2 flex-wrap items-center">
+        <div className="flex flex-wrap items-center gap-2">
           <OwnerPresetControls owners={owners} />
 
           <button
+            type="button"
             onClick={() => setShowBulkAdd(true)}
-            className="bg-green-600 text-white px-3 py-1 rounded hover:bg-green-700 transition flex items-center gap-1 text-sm"
+            className="flex items-center gap-1.5 rounded-lg border border-white/80 bg-gradient-to-b from-emerald-400 to-green-600 px-3.5 py-2 text-sm font-semibold text-white shadow-sm transition hover:from-emerald-300 hover:to-green-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white dark:border-emerald-300/35 dark:from-emerald-500 dark:to-emerald-700 dark:hover:from-emerald-400 dark:hover:to-emerald-600"
           >
             <Copy size={16} /> একাধিক যোগ
           </button>
 
           {selectedIndexes.size > 0 && (
             <button
+              type="button"
               onClick={() => setShowDeleteSelectedConfirm(true)}
-              className="bg-red-600 text-white px-3 py-1 rounded hover:bg-red-700 transition flex items-center gap-1 text-sm"
+              className="flex items-center gap-1 rounded-lg border border-white/50 bg-red-600 px-3 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white dark:border-red-400/30"
               title="সিলেক্ট করা মালিক মুছে ফেলুন"
             >
               <Trash2 size={16} /> সিলেক্ট করাগুলো মুছুন
@@ -186,13 +191,12 @@ export const OwnerForm = ({
             </button>
           )}
 
-          {(owners.length > 0 ||
-            (owners.length > 1 && owners[0] && calculateShareRatio(owners[0]) > 0)) && (
+          {(owners.length > 0 || (owners.length > 1 && owners[0] && calculateShareRatio(owners[0]) > 0)) && (
             <div ref={ownerActionsMenuRef} className="relative flex items-center">
               <button
                 type="button"
                 onClick={() => setShowOwnerActionsMenu((previous) => !previous)}
-                className="inline-flex h-8 w-8 items-center justify-center rounded bg-gray-700 text-white transition hover:bg-gray-600 dark:bg-gray-600 dark:hover:bg-gray-500"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/80 bg-emerald-100/90 text-emerald-950 shadow-sm transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white dark:border-teal-300/25 dark:bg-teal-950/60 dark:text-teal-50 dark:hover:bg-teal-900/75"
                 aria-label="মালিকের আরও অ্যাকশন"
                 aria-haspopup="menu"
                 aria-expanded={showOwnerActionsMenu}
@@ -203,7 +207,7 @@ export const OwnerForm = ({
               {showOwnerActionsMenu && (
                 <div
                   role="menu"
-                  className="absolute right-0 top-full z-50 mt-1.5 min-w-64 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-md border border-gray-200 bg-white py-1 shadow-xl dark:border-gray-600 dark:bg-gray-800"
+                  className="absolute right-0 top-full z-50 mt-1.5 min-w-64 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-lg border border-emerald-200 bg-white py-1 text-slate-800 shadow-xl dark:border-teal-700/80 dark:bg-[#062936] dark:text-teal-50"
                 >
                   {owners.length > 1 && owners[0] && calculateShareRatio(owners[0]) > 0 && (
                     <button
@@ -223,9 +227,9 @@ export const OwnerForm = ({
                         setShowOwnerActionsMenu(false);
                         showToast("প্রথম মালিকের অংশ সব মালিককে দেওয়া হয়েছে", "success");
                       }}
-                      className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-gray-800 transition hover:bg-gray-100 dark:text-gray-100 dark:hover:bg-gray-700"
+                      className="flex w-full items-center gap-2 px-3.5 py-2 text-left text-sm transition hover:bg-emerald-50 dark:hover:bg-teal-900/60"
                     >
-                      <Copy size={14} />
+                      <Copy size={14} className="text-emerald-600 dark:text-emerald-400" />
                       সবাইকে প্রথম মালিকের অংশ দিন
                     </button>
                   )}
@@ -238,7 +242,7 @@ export const OwnerForm = ({
                         setShowOwnerActionsMenu(false);
                         setShowDeleteAllConfirm(true);
                       }}
-                      className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-red-600 transition hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
+                      className="flex w-full items-center gap-2 px-3.5 py-2 text-left text-sm font-medium text-red-600 transition hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/50"
                     >
                       <Trash2 size={14} />
                       সব মুছুন
@@ -258,7 +262,7 @@ export const OwnerForm = ({
         </div>
       ) : (
         <div className="space-y-3">
-          <label className="flex items-center gap-2 w-fit cursor-pointer select-none text-sm font-semibold text-green-800 dark:text-green-200">
+          <label className="flex w-fit cursor-pointer select-none items-center gap-2 text-sm font-semibold text-emerald-900 dark:text-emerald-100">
             <input
               type="checkbox"
               checked={owners.length > 0 && selectedIndexes.size === owners.length}
@@ -278,58 +282,63 @@ export const OwnerForm = ({
               onDragLeave={handleDragLeave}
               onDrop={(e) => handleDrop(e, index)}
               onDragEnd={handleDragEnd}
-              className={`bg-white dark:bg-gray-800 p-3 md:p-4 rounded-lg shadow-sm border transition-all ${
+              className={`rounded-2xl border bg-gradient-to-br from-white via-emerald-50/45 to-teal-50/50 p-3.5 shadow-md shadow-emerald-950/5 ring-1 ring-inset ring-white/80 transition-all duration-200 md:p-4 dark:from-[#053544] dark:via-[#063f4f] dark:to-[#042c38] dark:shadow-black/25 dark:ring-teal-400/10 ${
                 draggedIndex === index
-                  ? "border-green-500 opacity-50 scale-95"
+                  ? "scale-95 border-emerald-500 opacity-55"
                   : dragOverIndex === index
-                    ? "border-green-400 border-dashed scale-105"
-                    : "border-gray-200 dark:border-gray-700"
+                    ? "scale-[1.01] border-dashed border-emerald-400"
+                    : "border-emerald-200/80 hover:border-emerald-300 dark:border-teal-700/75 dark:hover:border-teal-500/70"
               } cursor-move`}
             >
-              <div className="mb-2 flex min-w-0 flex-wrap items-center justify-between gap-2">
-                <div className="flex min-w-0 flex-wrap items-center gap-2">
+              <div className="mb-3 flex min-w-0 flex-wrap items-center justify-between gap-2">
+                <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-emerald-300/80 bg-gradient-to-b from-emerald-400 via-emerald-500 to-green-700 text-sm font-bold text-white shadow-sm shadow-emerald-900/20 ring-2 ring-white/75 dark:border-emerald-400/40 dark:from-emerald-500 dark:via-teal-600 dark:to-teal-800 dark:ring-teal-950/60">
+                    {toBengaliNumber(index + 1)}
+                  </span>
+
                   <OwnerPresetDropdown onApply={(presetOwners) => onApplyOwnerPreset(index, presetOwners)} />
 
                   {index > 0 && (
                     <button
+                      type="button"
                       onClick={() => copyFromAbove(index)}
-                      className="flex min-w-0 items-center gap-1 rounded bg-purple-600 px-3 py-1 text-sm text-white transition hover:bg-purple-700"
+                      className="flex min-w-0 items-center gap-1.5 rounded-lg border border-teal-200/90 bg-gradient-to-b from-white to-teal-50 px-3 py-1.5 text-sm font-medium text-teal-900 shadow-xs transition hover:from-teal-50 hover:to-teal-100 dark:border-teal-600/60 dark:from-teal-900/70 dark:to-teal-950/80 dark:text-teal-100 dark:hover:from-teal-800/70 dark:hover:to-teal-900/80"
                       title="উপরের মালিকের অংশ কপি করুন"
                     >
                       <Copy size={14} className="shrink-0" /> উপরের মালিকের অংশ কপি করুন
                     </button>
                   )}
                 </div>
+
                 <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2">
-                  <span className="inline-flex max-w-full items-center rounded-md border border-green-300 bg-green-50 px-2.5 py-1 text-sm font-semibold text-green-800 dark:border-green-600 dark:bg-green-950/40 dark:text-green-200">
+                  <span className="inline-flex max-w-full items-center rounded-full border border-emerald-300/90 bg-gradient-to-r from-emerald-50 to-teal-50 px-3 py-1 text-sm font-bold text-emerald-900 shadow-2xs dark:border-emerald-500/40 dark:from-emerald-950/80 dark:to-teal-950/80 dark:text-emerald-200">
                     মালিকানা: {toBengaliNumber((calculateShareRatio(owner) * 100).toFixed(2))}%
                   </span>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-8 gap-2 md:gap-3 items-center">
-                {/* Drag Handle */}
-                {/* <div className="flex items-center justify-center cursor-grab active:cursor-grabbing">
-                  <GripVertical size={20} className="text-gray-500" />
-                </div> */}
-
+              <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-8 md:gap-2.5">
                 <input
                   type="text"
                   placeholder="মালিকের নাম"
                   value={owner.name}
                   onChange={(e) => onOwnerChange(index, "name", e.target.value)}
-                  className="bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 p-2 rounded focus:ring-2 focus:ring-green-500 xl:col-span-2 placeholder:text-gray-400 dark:placeholder:text-gray-400"
+                  className="rounded-xl border border-slate-200/90 bg-gradient-to-b from-white to-slate-50/70 p-2.5 text-slate-900 shadow-2xs placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/25 xl:col-span-2 dark:border-teal-700/80 dark:from-[#0b4555] dark:to-[#083846] dark:text-slate-50 dark:placeholder:text-slate-400 dark:focus:border-emerald-400"
                   onClick={(e) => e.stopPropagation()}
                 />
 
                 <select
                   value={owner.ana}
                   onChange={(e) => onOwnerChange(index, "ana", Number(e.target.value))}
-                  className="bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 p-2 rounded focus:ring-2 focus:ring-green-500"
+                  className="rounded-xl border border-slate-200/90 bg-gradient-to-b from-white to-slate-50/70 p-2.5 text-slate-900 shadow-2xs focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/25 dark:border-teal-700/80 dark:from-[#0b4555] dark:to-[#083846] dark:text-slate-50 dark:placeholder:text-slate-400 dark:[color-scheme:dark] dark:focus:border-emerald-400"
                   onClick={(e) => e.stopPropagation()}
                 >
                   {anaOptions.map((opt, i) => (
-                    <option key={i} value={opt.value}>
+                    <option
+                      key={i}
+                      value={opt.value}
+                      className="bg-white text-slate-900 dark:bg-[#083846] dark:text-slate-50"
+                    >
                       {opt.label}
                     </option>
                   ))}
@@ -338,11 +347,15 @@ export const OwnerForm = ({
                 <select
                   value={owner.gonda}
                   onChange={(e) => onOwnerChange(index, "gonda", Number(e.target.value))}
-                  className="bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 p-2 rounded focus:ring-2 focus:ring-green-500"
+                  className="rounded-xl border border-slate-200/90 bg-gradient-to-b from-white to-slate-50/70 p-2.5 text-slate-900 shadow-2xs focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/25 dark:border-teal-700/80 dark:from-[#0b4555] dark:to-[#083846] dark:text-slate-50 dark:[color-scheme:dark] dark:focus:border-emerald-400"
                   onClick={(e) => e.stopPropagation()}
                 >
                   {gondaOptions.map((opt, i) => (
-                    <option key={i} value={opt.value}>
+                    <option
+                      key={i}
+                      value={opt.value}
+                      className="bg-white text-slate-900 dark:bg-[#083846] dark:text-slate-50"
+                    >
                       {opt.label}
                     </option>
                   ))}
@@ -351,11 +364,15 @@ export const OwnerForm = ({
                 <select
                   value={owner.kora}
                   onChange={(e) => onOwnerChange(index, "kora", Number(e.target.value))}
-                  className="bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 p-2 rounded focus:ring-2 focus:ring-green-500"
+                  className="rounded-xl border border-slate-200/90 bg-gradient-to-b from-white to-slate-50/70 p-2.5 text-slate-900 shadow-2xs focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/25 dark:border-teal-700/80 dark:from-[#0b4555] dark:to-[#083846] dark:text-slate-50 dark:[color-scheme:dark] dark:focus:border-emerald-400"
                   onClick={(e) => e.stopPropagation()}
                 >
                   {koraOptions.map((opt, i) => (
-                    <option key={i} value={opt.value}>
+                    <option
+                      key={i}
+                      value={opt.value}
+                      className="bg-white text-slate-900 dark:bg-[#083846] dark:text-slate-50"
+                    >
                       {opt.label}
                     </option>
                   ))}
@@ -364,11 +381,15 @@ export const OwnerForm = ({
                 <select
                   value={owner.kranti}
                   onChange={(e) => onOwnerChange(index, "kranti", Number(e.target.value))}
-                  className="bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 p-2 rounded focus:ring-2 focus:ring-green-500"
+                  className="rounded-xl border border-slate-200/90 bg-gradient-to-b from-white to-slate-50/70 p-2.5 text-slate-900 shadow-2xs focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/25 dark:border-teal-700/80 dark:from-[#0b4555] dark:to-[#083846] dark:text-slate-50 dark:[color-scheme:dark] dark:focus:border-emerald-400"
                   onClick={(e) => e.stopPropagation()}
                 >
                   {krantiOptions.map((opt, i) => (
-                    <option key={i} value={opt.value}>
+                    <option
+                      key={i}
+                      value={opt.value}
+                      className="bg-white text-slate-900 dark:bg-[#083846] dark:text-slate-50"
+                    >
                       {opt.label}
                     </option>
                   ))}
@@ -377,48 +398,54 @@ export const OwnerForm = ({
                 <select
                   value={owner.til}
                   onChange={(e) => onOwnerChange(index, "til", Number(e.target.value))}
-                  className="bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 p-2 rounded focus:ring-2 focus:ring-green-500"
+                  className="rounded-xl border border-slate-200/90 bg-gradient-to-b from-white to-slate-50/70 p-2.5 text-slate-900 shadow-2xs focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/25 dark:border-teal-700/80 dark:from-[#0b4555] dark:to-[#083846] dark:text-slate-50 dark:[color-scheme:dark] dark:focus:border-emerald-400"
                   onClick={(e) => e.stopPropagation()}
                 >
                   {tilOptions.map((opt, i) => (
-                    <option key={i} value={opt.value}>
+                    <option
+                      key={i}
+                      value={opt.value}
+                      className="bg-white text-slate-900 dark:bg-[#083846] dark:text-slate-50"
+                    >
                       {opt.label}
                     </option>
                   ))}
                 </select>
 
-                <div className="md:col-span-2 lg:col-span-3 xl:col-span-1 flex items-center justify-between gap-2">
+                <div className="flex items-center justify-between gap-1.5 md:col-span-2 lg:col-span-3 xl:col-span-1 xl:justify-end">
                   <button
+                    type="button"
                     onClick={(e) => {
                       e.stopPropagation();
                       resetOwner(index);
                     }}
                     disabled={calculateShareRatio(owner) === 0}
-                    className="bg-yellow-600 text-white p-2 rounded hover:bg-yellow-700 transition flex items-center justify-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="flex items-center justify-center gap-1 rounded-xl border border-amber-300/70 bg-gradient-to-b from-amber-400 to-amber-600 px-3 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:from-amber-400 hover:to-amber-700 disabled:cursor-not-allowed disabled:opacity-50 dark:border-amber-300/25"
                     title="অংশ রিসেট করুন"
                   >
-                    <RotateCcw size={16} /> <span className="hidden sm:inline">রিসেট</span>
+                    <RotateCcw size={15} /> <span className="hidden sm:inline">রিসেট</span>
                   </button>
 
                   <button
+                    type="button"
                     onClick={(e) => {
                       e.stopPropagation();
                       onDelete(index, owner.name || `মালিক ${toBengaliNumber(index + 1)}`);
                     }}
-                    className="bg-red-600 text-white p-2 rounded hover:bg-red-700 transition flex items-center justify-center gap-1"
+                    className="flex items-center justify-center gap-1 rounded-xl border border-red-400/70 bg-gradient-to-b from-red-500 to-red-700 px-3 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:from-red-500 hover:to-red-800 dark:border-red-400/25"
                   >
-                    <Trash2 size={16} /> <span className="hidden sm:inline">মুছুন</span>
+                    <Trash2 size={15} /> <span className="hidden sm:inline">মুছুন</span>
                   </button>
                 </div>
               </div>
 
-              <div className="mt-2 flex min-w-0 flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-                <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-2">
+              <div className="mt-2.5 flex min-w-0 flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+                <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3 sm:gap-y-2">
                   <label
-                    className={`inline-flex w-fit max-w-full min-w-0 cursor-pointer select-none items-center gap-2 whitespace-nowrap rounded-full border px-2 py-1 text-xs font-semibold transition ${
+                    className={`inline-flex w-fit max-w-full min-w-0 cursor-pointer select-none items-center gap-2 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-semibold shadow-2xs transition ${
                       selectedIndexes.has(index)
-                        ? "border-red-500 bg-red-50 text-red-800 dark:border-red-500/70 dark:bg-red-950/30 dark:text-red-300"
-                        : "border-gray-300 bg-white/70 text-gray-700 dark:border-gray-600 dark:bg-gray-800/40 dark:text-gray-200"
+                        ? "border-red-400 bg-gradient-to-r from-red-50 to-rose-50 text-red-800 dark:border-red-500/70 dark:from-red-950/60 dark:to-rose-950/50 dark:text-red-300"
+                        : "border-slate-200/90 bg-white/85 text-slate-700 hover:border-emerald-300 dark:border-teal-700/80 dark:bg-[#0b4251]/70 dark:text-slate-200 dark:hover:border-teal-500/70"
                     }`}
                   >
                     <input
@@ -430,11 +457,12 @@ export const OwnerForm = ({
                     />
                     <span className="min-w-0">মালিক সিলেক্ট করুন</span>
                   </label>
+
                   <label
-                    className={`inline-flex w-fit max-w-full min-w-0 cursor-pointer select-none items-center gap-2 whitespace-nowrap rounded-full border px-2 py-1 text-xs font-semibold transition print-hide ${
+                    className={`print-hide inline-flex w-fit max-w-full min-w-0 cursor-pointer select-none items-center gap-2 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-semibold shadow-2xs transition ${
                       owner.mutated
-                        ? "border-orange-500 bg-orange-50 text-orange-800 dark:border-orange-500/70 dark:bg-orange-950/30 dark:text-orange-300"
-                        : "border-gray-300 bg-white/70 text-gray-700 dark:border-gray-600 dark:bg-gray-800/40 dark:text-gray-200"
+                        ? "border-orange-400 bg-gradient-to-r from-orange-50 to-amber-50 text-orange-800 dark:border-orange-500/70 dark:from-orange-950/60 dark:to-amber-950/50 dark:text-orange-300"
+                        : "border-slate-200/90 bg-white/85 text-slate-700 hover:border-emerald-300 dark:border-teal-700/80 dark:bg-[#0b4251]/70 dark:text-slate-200 dark:hover:border-teal-500/70"
                     }`}
                     onClick={(e) => e.stopPropagation()}
                   >
@@ -449,10 +477,10 @@ export const OwnerForm = ({
                   </label>
 
                   <label
-                    className={`inline-flex w-fit max-w-full min-w-0 cursor-pointer select-none items-center gap-2 whitespace-nowrap rounded-full border px-2 py-1 text-xs font-semibold transition print-hide ${
+                    className={`print-hide inline-flex w-fit max-w-full min-w-0 cursor-pointer select-none items-center gap-2 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-semibold shadow-2xs transition ${
                       owner.deceased
-                        ? "border-violet-500 bg-violet-50 text-violet-800 dark:border-violet-500/70 dark:bg-violet-950/30 dark:text-violet-300"
-                        : "border-gray-300 bg-white/70 text-gray-700 dark:border-gray-600 dark:bg-gray-800/40 dark:text-gray-200"
+                        ? "border-violet-400 bg-gradient-to-r from-violet-50 to-indigo-50 text-violet-800 dark:border-violet-500/70 dark:from-violet-950/60 dark:to-indigo-950/50 dark:text-violet-300"
+                        : "border-slate-200/90 bg-white/85 text-slate-700 hover:border-emerald-300 dark:border-teal-700/80 dark:bg-[#0b4251]/70 dark:text-slate-200 dark:hover:border-teal-500/70"
                     }`}
                     onClick={(e) => e.stopPropagation()}
                   >
@@ -466,31 +494,44 @@ export const OwnerForm = ({
                     <span className="min-w-0">মৃত মালিক (ওয়ারিশ)</span>
                   </label>
                 </div>
-                <span className="shrink-0 self-end text-xs text-gray-500 dark:text-gray-400">
-                  ক্রম: {toBengaliNumber(index + 1)}
-                </span>
               </div>
+
               {/* ─── ওয়ারিশ এডিটর (মৃত মালিকের জন্য) ─── */}
               {owner.deceased && (
-                <div className="mt-2 min-w-0 overflow-x-clip p-3 bg-violet-50 dark:bg-violet-900/30 rounded border border-violet-200 dark:border-violet-700 print-hide">
-                  <div className="mb-2 flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                    <span className="text-sm font-semibold text-violet-800 dark:text-violet-200">ওয়ারিশ তালিকা</span>
+                <div className="print-hide mt-2.5 min-w-0 overflow-x-clip rounded-xl border border-teal-200/90 bg-gradient-to-br from-white/95 via-teal-50/75 to-emerald-50/75 p-3 shadow-inner ring-1 ring-inset ring-white/75 dark:border-teal-700/80 dark:from-[#0f3b4d] dark:via-[#0d3544] dark:to-[#0a2d3a] dark:ring-teal-400/10">
+                  <div className="mb-2.5 flex min-w-0 flex-col gap-2 border-b border-teal-200/70 pb-2 sm:flex-row sm:items-center sm:justify-between dark:border-teal-700/60">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-teal-300/80 bg-gradient-to-b from-teal-500 to-emerald-700 text-white shadow-2xs dark:border-teal-400/35 dark:from-teal-500 dark:to-teal-800">
+                        <Users size={14} strokeWidth={2.2} aria-hidden="true" />
+                      </span>
+                      <span className="truncate text-sm font-bold text-teal-950 dark:text-teal-100">
+                        ওয়ারিশ তালিকা
+                      </span>
+                      {owner.heirs && owner.heirs.length > 0 && (
+                        <span className="inline-flex shrink-0 items-center rounded-full border border-teal-300/80 bg-teal-100/80 px-2 py-0.5 text-[11px] font-semibold text-teal-900 dark:border-teal-600/60 dark:bg-teal-900/70 dark:text-teal-200">
+                          {toBengaliNumber(owner.heirs.length)} জন
+                        </span>
+                      )}
+                    </div>
+
                     <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center">
                       <HeirTemplateDropdown onApply={(heirs) => onApplyHeirTemplate(index, heirs)} />
                       <button
+                        type="button"
                         onClick={(e) => {
                           e.stopPropagation();
                           onAddHeir(index);
                         }}
-                        className="flex w-full items-center justify-center gap-1 rounded bg-violet-600 px-3 py-1 text-xs text-white transition hover:bg-violet-700 sm:w-auto sm:shrink-0"
+                        className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-teal-500/30 bg-gradient-to-b from-teal-600 to-teal-800 px-3 py-2 text-xs font-semibold text-white shadow-xs transition hover:from-teal-500 hover:to-teal-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 sm:w-auto sm:shrink-0 dark:border-teal-400/30 dark:from-teal-500 dark:to-teal-700 dark:hover:from-teal-400 dark:hover:to-teal-600 dark:focus-visible:ring-teal-400"
                       >
-                        <Plus size={14} /> ওয়ারিশ যোগ করুন
+                        <Plus size={14} strokeWidth={2.3} aria-hidden="true" />
+                        <span>ওয়ারিশ যোগ করুন</span>
                       </button>
                     </div>
                   </div>
 
                   {(!owner.heirs || owner.heirs.length === 0) && (
-                    <p className="text-xs text-gray-500 dark:text-gray-400">এখনো কোনো ওয়ারিশ যোগ করা হয়নি</p>
+                    <p className="py-1 text-xs text-slate-500 dark:text-teal-200/70">এখনো কোনো ওয়ারিশ যোগ করা হয়নি</p>
                   )}
 
                   {owner.heirs && owner.heirs.length > 0 && (
@@ -510,7 +551,7 @@ export const OwnerForm = ({
 
       {/* Info message */}
       {owners.length > 1 && (
-        <div className="mt-3 p-2 bg-green-100 dark:bg-green-700 dark:bg-opacity-30 rounded text-xs text-green-800 dark:text-green-100 flex items-center gap-2">
+        <div className="mt-3 flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800 dark:border-teal-800 dark:bg-teal-950/50 dark:text-teal-100">
           <GripVertical size={14} />
           <span>প্রয়োজনে মালিকদের টেনে ক্রম পরিবর্তন করুন</span>
         </div>
@@ -518,7 +559,7 @@ export const OwnerForm = ({
 
       <button
         onClick={onAdd}
-        className="bg-green-600 text-white px-4 py-2 rounded mt-3 hover:bg-green-700 transition flex items-center gap-2 shadow w-full sm:w-auto"
+        className="mt-3 flex w-full sm:w-auto items-center gap-2 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 px-4 py-2.5 font-semibold text-white shadow-md shadow-emerald-900/15 transition hover:from-emerald-300 hover:to-green-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white dark:border-emerald-300/35 dark:from-emerald-500 dark:to-emerald-700 dark:hover:from-emerald-400 dark:hover:to-emerald-600"
       >
         <Plus size={18} /> নতুন মালিক যোগ করুন
       </button>
@@ -599,13 +640,13 @@ const HeirRows = ({
                 value={heir.name}
                 onChange={(e) => onHeirChange(ownerIndex, heir.id, "name", e.target.value)}
                 onClick={(e) => e.stopPropagation()}
-                className="min-w-0 flex-1 rounded border border-gray-300 bg-white p-2 text-sm text-gray-900 placeholder:text-gray-400 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 dark:placeholder:text-gray-400"
+                className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white p-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20 dark:border-teal-700 dark:bg-[#0b4251] dark:text-slate-50 dark:placeholder:text-slate-400"
               />
               <select
                 value={heir.relation}
                 onChange={(e) => onHeirChange(ownerIndex, heir.id, "relation", e.target.value)}
                 onClick={(e) => e.stopPropagation()}
-                className="w-24 min-w-0 shrink-0 rounded border border-gray-300 bg-white p-2 text-sm text-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100"
+                className="w-24 min-w-0 shrink-0 rounded-lg border border-slate-200 bg-white p-2 text-sm text-slate-900 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20 dark:border-teal-700 dark:bg-[#0b4251] dark:text-slate-50"
               >
                 <option value="wife">স্ত্রী</option>
                 <option value="husband">স্বামী</option>
@@ -635,7 +676,7 @@ const HeirRows = ({
               </label>
               <span
                 className={`w-28 shrink-0 whitespace-nowrap text-right text-xs font-semibold ${
-                  isMutated ? "text-gray-400 line-through" : "text-violet-700 dark:text-violet-300"
+                  isMutated ? "text-gray-400 line-through" : "text-teal-800 dark:text-teal-200"
                 }`}
               >
                 {heirShares.hasMutated && !isMutated ? (

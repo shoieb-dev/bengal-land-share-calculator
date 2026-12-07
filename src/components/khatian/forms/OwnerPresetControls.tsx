@@ -144,7 +144,7 @@ export default function OwnerPresetControls({ owners }: { owners: Owner[] }) {
       <button
         type="button"
         onClick={() => setShowModal(true)}
-        className="flex items-center gap-1 rounded bg-gray-700 px-3 py-1 text-sm text-white transition hover:bg-gray-800 dark:bg-gray-600 dark:hover:bg-gray-500"
+        className="flex items-center gap-1 rounded-lg border border-white/80 bg-white/95 px-3 py-2 text-sm font-semibold text-emerald-800 shadow-sm transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white dark:border-teal-300/25 dark:bg-slate-950/30 dark:text-teal-50 dark:hover:bg-teal-950/60"
       >
         <Settings2 size={16} /> প্রিসেট সেটিংস
       </button>
@@ -830,7 +830,7 @@ export function OwnerPresetDropdown({ onApply }: { onApply: (owners: Owner[]) =>
         if (preset) onApply(preset.owners);
       }}
       aria-label="এই রোতে মালিক টেমপ্লেট প্রয়োগ"
-      className="min-w-40 rounded border border-green-300 bg-white px-2 py-1.5 text-xs text-gray-800 dark:border-green-700 dark:bg-gray-700 dark:text-gray-100"
+      className="min-w-40 rounded-lg border border-emerald-200 bg-white px-2 py-1.5 text-xs text-slate-800 shadow-sm dark:border-teal-700 dark:bg-[#0b4251] dark:text-slate-100"
     >
       <option value="">মালিক টেমপ্লেট প্রিসেট</option>
       {presets.map((preset) => (
@@ -862,7 +862,7 @@ export function HeirTemplateDropdown({
           }
         }}
         aria-label="ওয়ারিশ প্রিসেট প্রয়োগ"
-        className="w-full min-w-40 rounded border border-violet-300 bg-white px-2 py-1.5 text-xs text-gray-800 dark:border-violet-700 dark:bg-gray-700 dark:text-gray-100 sm:w-auto"
+        className="w-full min-w-40 rounded-lg border border-indigo-200 bg-white px-2 py-1.5 text-xs text-slate-800 shadow-sm dark:border-teal-700 dark:bg-[#0b4251] dark:text-slate-100 sm:w-auto"
       >
         <option value="">ওয়ারিশ প্রিসেট</option>
         {templates.map((template) => (
