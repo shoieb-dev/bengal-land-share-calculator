@@ -157,7 +157,7 @@ export const OwnerForm = ({
 
   return (
     <div className="mb-6 overflow-x-clip rounded-xl border border-emerald-200 bg-gradient-to-br from-white via-emerald-50/70 to-teal-50/70 p-4 shadow-xl shadow-emerald-950/10 md:p-5 dark:border-teal-700/70 dark:from-[#042f3b] dark:via-[#063947] dark:to-[#082f49] dark:shadow-black/25">
-      <div className="-mx-4 -mt-4 mb-4 flex flex-wrap items-center justify-between gap-3 rounded-t-xl border-b border-emerald-300/60 bg-gradient-to-r from-green-600 via-emerald-500 to-emerald-400 px-4 py-3.5 text-white shadow-sm md:-mx-5 md:-mt-5 md:px-5 dark:border-teal-500/25 dark:from-[#065f46] dark:via-[#064e49] dark:to-[#042f3b]">
+      <div className="-mx-4 -mt-4 mb-4 flex flex-wrap items-center justify-between gap-3 rounded-t-xl border-b border-emerald-300/60 bg-gradient-to-r from-green-600 via-emerald-500 to-emerald-400 px-4 py-3.5 text-white shadow-sm md:-mx-5 md:-mt-5 md:px-5 dark:border-teal-500/25 dark:from-[#02a64f] dark:via-[#016e51] dark:to-[#017739]">
         <div className="flex min-w-0 items-center gap-3">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-white/85 bg-gradient-to-b from-emerald-400 to-green-700 text-white shadow-md dark:border-emerald-300/50 dark:from-emerald-500 dark:to-teal-800">
             <Users size={20} strokeWidth={2.2} aria-hidden="true" />
@@ -282,7 +282,7 @@ export const OwnerForm = ({
               onDragLeave={handleDragLeave}
               onDrop={(e) => handleDrop(e, index)}
               onDragEnd={handleDragEnd}
-              className={`rounded-2xl border bg-gradient-to-br from-white via-emerald-50/45 to-teal-50/50 p-3.5 shadow-md shadow-emerald-950/5 ring-1 ring-inset ring-white/80 transition-all duration-200 md:p-4 dark:from-[#053544] dark:via-[#063f4f] dark:to-[#042c38] dark:shadow-black/25 dark:ring-teal-400/10 ${
+              className={`rounded-2xl border bg-gradient-to-br from-white via-emerald-50/45 to-teal-50/50 p-3.5 shadow-md shadow-emerald-950/5 ring-1 ring-inset ring-white/80 transition-all duration-200 md:p-4 dark:from-[#027534] dark:via-[#044f46] dark:to-[#0a1a29] dark:shadow-black/25 dark:ring-teal-700 ${
                 draggedIndex === index
                   ? "scale-95 border-emerald-500 opacity-55"
                   : dragOverIndex === index
@@ -292,7 +292,7 @@ export const OwnerForm = ({
             >
               <div className="mb-3 flex min-w-0 flex-wrap items-center justify-between gap-2">
                 <div className="flex min-w-0 flex-wrap items-center gap-2.5">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-emerald-300/80 bg-gradient-to-b from-emerald-400 via-emerald-500 to-green-700 text-sm font-bold text-white shadow-sm shadow-emerald-900/20 ring-2 ring-white/75 dark:border-emerald-400/40 dark:from-emerald-500 dark:via-teal-600 dark:to-teal-800 dark:ring-teal-950/60">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-emerald-300/80 bg-gradient-to-b from-emerald-400 via-emerald-500 to-green-700 text-sm font-bold text-white shadow-sm shadow-emerald-900/20 ring-2 ring-white/75 dark:border-emerald-400/40 dark:from-emerald-500 dark:via-teal-600 dark:to-teal-800 dark:ring-teal-300/30">
                     {toBengaliNumber(index + 1)}
                   </span>
 
