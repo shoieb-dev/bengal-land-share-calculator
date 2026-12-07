@@ -962,36 +962,30 @@ export default function KhatiyanCalculator() {
 
           {/* Total Share Indicator */}
           <div
-            className={`p-3 rounded-lg mb-4 ${
+            className={`mb-4 rounded-xl border p-3 shadow-sm ${
               totalShareAnaStatus === "over"
-                ? "bg-red-100 border border-red-300 dark:bg-red-900 dark:border-red-700"
-                : totalShareAnaStatus === "full"
-                  ? "bg-green-100 border border-green-300 dark:bg-green-900 dark:border-green-700"
-                  : "bg-amber-100 border border-amber-300 dark:bg-amber-900 dark:border-amber-700"
+                ? "border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-950/60"
+                : "border-emerald-200 bg-gradient-to-r from-white to-emerald-50 dark:border-teal-700/70 dark:from-[#042f3b] dark:to-[#063947]"
             }`}
           >
             <div className="flex items-center justify-between">
-              <span className="font-semibold text-gray-700 dark:text-gray-200 text-sm md:text-base">মোট মালিকানা:</span>
+              <span className="text-sm font-semibold text-slate-800 dark:text-teal-50 md:text-base">মোট মালিকানা:</span>
               <span
                 className={`text-lg md:text-xl font-bold ${
                   totalShareAnaStatus === "over"
                     ? "text-red-600 dark:text-red-400"
-                    : totalShareAnaStatus === "full"
-                      ? "text-green-600 dark:text-green-400"
-                      : "text-amber-600 dark:text-amber-400"
+                    : "text-emerald-700 dark:text-emerald-300"
                 }`}
               >
                 {toBengaliNumber(totalSharePercentage.toFixed(2))}%
               </span>
             </div>
-            <div className="w-full bg-gray-300 dark:bg-gray-700 rounded-full h-2 mt-2">
+            <div className="mt-2 h-2 w-full rounded-full bg-slate-200 dark:bg-slate-800">
               <div
                 className={`h-2 rounded-full transition-all ${
                   totalShareAnaStatus === "over"
                     ? "bg-red-500"
-                    : totalShareAnaStatus === "full"
-                      ? "bg-green-500"
-                      : "bg-amber-500"
+                    : "bg-gradient-to-r from-emerald-500 to-green-400"
                 }`}
                 style={{ width: `${Math.min(totalSharePercentage, 100)}%` }}
               />
