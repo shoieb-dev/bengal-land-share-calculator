@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react";
-import { Trash2, Plus, Copy, Tag, Zap, GripVertical, XCircle, RotateCcw } from "lucide-react";
+import { Trash2, Plus, Copy, Tag, Zap, GripVertical, XCircle, RotateCcw, MapPin } from "lucide-react";
 import BulkAddDagModal from "../modals/BulkAddDagModal";
 import { anaOptions, gondaOptions, koraOptions, krantiOptions, tilOptions } from "@/lib/constants/options";
 import { Dag, DagGongAllocation, Owner } from "@/lib/types";
 import { toBengaliNumber } from "@/lib/conversions/numberConversion";
 import { useDragAndDrop } from "@/hooks/useDragAndDrop";
-import { INPUT_BASE } from "./formStyles";
 
 const landTypes = [
   "নাল",
@@ -101,9 +100,9 @@ function DagGongFields({
   };
 
   return (
-    <div className="mt-3 space-y-3 rounded-md border border-indigo-200 bg-indigo-50 p-3 dark:border-indigo-800 dark:bg-indigo-950/30">
+    <div className="mt-3 space-y-3 rounded-xl border border-sky-200/80 bg-linear-to-br from-white via-sky-50/60 to-cyan-50/70 p-3 shadow-sm dark:border-blue-700/70 dark:from-[#0b3557] dark:via-[#082c4c] dark:to-[#063047]">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-sm font-bold text-indigo-900 dark:text-indigo-100">
+        <p className="text-sm font-bold text-sky-950 dark:text-sky-100">
           গং/হিস্যা এন্ট্রি {toBengaliNumber(entryNumber)}
         </p>
 
@@ -121,14 +120,12 @@ function DagGongFields({
         )}
       </div>
       <fieldset>
-        <legend className="mb-2 text-sm font-semibold text-indigo-900 dark:text-indigo-100">
-          গং-এর মালিক নির্বাচন করুন
-        </legend>
+        <legend className="mb-2 text-sm font-semibold text-sky-950 dark:text-sky-100">গং-এর মালিক নির্বাচন করুন</legend>
         <div className="grid gap-2 sm:grid-cols-3 lg:grid-cols-5">
           {owners.map((owner, index) => (
             <label
               key={`${owner.name}-${index}`}
-              className="flex items-center gap-2 rounded border border-indigo-100 bg-white px-2 py-1.5 text-sm dark:border-indigo-900 dark:bg-gray-800"
+              className="flex items-center gap-2 rounded-xl border border-sky-200/80 bg-linear-to-b from-white to-sky-50/70 px-2 py-1.5 text-sm text-slate-800 shadow-xs dark:border-blue-600/70 dark:from-[#0d3d63] dark:to-[#0a304e] dark:text-slate-100"
             >
               <input
                 type="checkbox"
@@ -136,7 +133,7 @@ function DagGongFields({
                 disabled={!owner.name.trim()}
                 onChange={(event) => toggleOwner(owner.name, event.target.checked)}
                 onClick={(event) => event.stopPropagation()}
-                className="h-4 w-4 accent-indigo-600"
+                className="h-4 w-4 accent-blue-600"
               />
               <span>{owner.name || `মালিক ${toBengaliNumber(index + 1)}`}</span>
             </label>
@@ -146,7 +143,7 @@ function DagGongFields({
 
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2 my-4">
-          <p className="text-sm font-semibold text-indigo-900 dark:text-indigo-100">দাগের নির্দিষ্ট হিস্যা (ঐচ্ছিক)</p>
+          <p className="text-sm font-semibold text-sky-950 dark:text-sky-100">দাগের নির্দিষ্ট হিস্যা (ঐচ্ছিক)</p>
           <div className="flex flex-wrap items-center gap-2">
             {previousAllocation && (
               <button
@@ -176,18 +173,24 @@ function DagGongFields({
         </div>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
           {gongShareFields.map(({ key, label, options }) => (
-            <label key={key} className="text-xs text-gray-700 dark:text-gray-300">
+            <label key={key} className="text-xs font-medium text-slate-700 dark:text-slate-300">
               <span className="mb-1 block">{label}</span>
               <select
                 aria-label={`গং হিস্যার ${label}`}
                 value={allocation[key] ?? ""}
                 onChange={(event) => updateShare(key, event.target.value)}
                 onClick={(event) => event.stopPropagation()}
-                className={INPUT_BASE}
+                className="w-full rounded-xl border border-slate-200/90 bg-linear-to-b from-white to-slate-50/70 p-2.5 text-sm text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/25 dark:scheme-dark dark:border-blue-600/80 dark:from-[#0d3d63] dark:to-[#0a304e] dark:text-slate-50"
               >
-                <option value="">খালি</option>
+                <option value="" className="bg-white text-slate-900 dark:bg-[#0a304e] dark:text-slate-50">
+                  খালি
+                </option>
                 {options.map((option) => (
-                  <option key={option.value} value={option.value}>
+                  <option
+                    key={option.value}
+                    value={option.value}
+                    className="bg-white text-slate-900 dark:bg-[#0a304e] dark:text-slate-50"
+                  >
                     {option.label}
                   </option>
                 ))}
@@ -195,7 +198,7 @@ function DagGongFields({
             </label>
           ))}
         </div>
-        <p className="mt-2 text-xs text-gray-600 dark:text-gray-400">
+        <p className="mt-2 text-xs text-slate-600 dark:text-slate-400">
           ১৬ আনা ওই দাগের পুরো জমি। পাঁচটি ঘর খালি রাখলে নির্বাচিত মালিকেরা পুরো দাগ পাবেন; হিস্যা দিলে বাকি জমি
           সাধারণ/এজমালী বণ্টনে যাবে।
         </p>
@@ -318,14 +321,17 @@ export default function DagForm({
   };
 
   return (
-    <div className="bg-linear-to-br from-blue-50 to-sky-100 dark:from-blue-900 dark:to-sky-900 p-4 md:p-5 rounded-lg shadow-lg mb-6 border border-blue-200 dark:border-blue-700">
-      <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
-        <h3 className="font-bold text-lg text-blue-800 dark:text-blue-200 flex items-center">
-          <span className="bg-blue-600 dark:bg-blue-700 text-white rounded-full w-8 h-8 flex items-center justify-center mr-2 text-sm">
-            ২
+    <div className="mb-6 overflow-x-clip rounded-xl border border-sky-200/90 bg-linear-to-br from-white via-sky-50/70 to-blue-50/70 p-4 shadow-xl shadow-blue-950/10 md:p-5 dark:border-blue-700/70 dark:from-[#071f3d] dark:via-[#082a50] dark:to-[#063047] dark:shadow-black/25">
+      <div className="-mx-4 -mt-4 mb-4 flex flex-wrap items-center justify-between gap-3 rounded-t-xl border-b border-sky-300/60 bg-linear-to-r from-sky-500 via-blue-500 to-cyan-400 px-4 py-3.5 text-white shadow-sm md:-mx-5 md:-mt-5 md:px-5 dark:border-blue-500/25 dark:from-[#014cae] dark:via-[#234979] dark:to-[#005880]">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-white/85 bg-linear-to-b from-sky-400 to-blue-700 text-white shadow-md shadow-blue-950/20 ring-2 ring-white/25 dark:border-sky-300/50 dark:from-blue-500 dark:to-blue-800 dark:ring-sky-300/20">
+            <MapPin size={20} strokeWidth={2.2} aria-hidden="true" />
           </span>
-          দাগের তালিকা
-        </h3>
+          <div className="min-w-0">
+            <h3 className="text-lg font-bold leading-tight drop-shadow-xs">দাগের তালিকা</h3>
+            <p className="mt-0.5 text-xs text-white/95 sm:text-sm">প্রতিটি দাগের জমির তথ্য দিন</p>
+          </div>
+        </div>
 
         {notice && (
           <div
@@ -343,7 +349,7 @@ export default function DagForm({
         <div className="flex gap-2 flex-wrap">
           <button
             onClick={() => setShowBulkAdd(true)}
-            className="bg-green-600 text-white px-3 py-1 rounded hover:bg-green-700 transition flex items-center gap-1 text-sm"
+            className="flex items-center gap-1.5 rounded-lg border border-white/80 bg-linear-to-b from-violet-500 to-purple-700 px-3.5 py-2 text-sm font-semibold text-white shadow-sm transition hover:from-violet-400 hover:to-purple-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white dark:border-violet-300/35 dark:from-violet-500 dark:to-purple-700"
           >
             <Copy size={16} /> একাধিক যোগ
           </button>
@@ -352,14 +358,14 @@ export default function DagForm({
             <>
               <button
                 onClick={() => setShowQuickFill(!showQuickFill)}
-                className="bg-yellow-600 text-white px-3 py-1 rounded hover:bg-yellow-700 transition flex items-center gap-1 text-sm"
+                className="flex items-center gap-1.5 rounded-lg border border-amber-200/80 bg-linear-to-b from-amber-400 to-amber-600 px-3 py-2 text-sm font-semibold text-white shadow-sm transition hover:from-amber-300 hover:to-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 title="সব দাগে একই পরিমাণ"
               >
                 <Zap size={16} /> দ্রুত পূরণ
               </button>
               <button
                 onClick={handleDeleteAllClick}
-                className="bg-red-700 text-white px-3 py-1 rounded hover:bg-red-800 transition flex items-center gap-1 text-sm"
+                className="flex items-center gap-1.5 rounded-lg border border-white/50 bg-red-600 px-3 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white dark:border-red-400/30"
                 title="সব দাগ মুছে ফেলুন"
               >
                 <XCircle size={16} /> সব মুছুন
@@ -381,20 +387,22 @@ export default function DagForm({
 
       {/* Quick Fill Input */}
       {showQuickFill && (
-        <div className="bg-yellow-900 border border-yellow-700 p-3 rounded-lg mb-3">
-          <label className="block text-yellow-200 text-sm mb-2">সব দাগে একই পরিমাণ জমি যোগ করুন (শতক)</label>
-          <div className="flex gap-2">
+        <div className="mb-3 rounded-xl border border-amber-200/80 bg-linear-to-r from-amber-50 to-sky-50 p-3 shadow-sm dark:border-amber-500/25 dark:from-[#0b3557] dark:to-[#082c4c]">
+          <label className="mb-2 block text-sm font-semibold text-amber-900 dark:text-amber-100">
+            সব দাগে একই পরিমাণ জমি যোগ করুন (শতক)
+          </label>
+          <div className="flex flex-col gap-2 sm:flex-row">
             <input
               type="text"
               value={quickFillAmount}
               onChange={(e) => setQuickFillAmount(e.target.value)}
               placeholder="যেমন: ১০০ বা ১০০.৫০"
-              className="flex-1 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 p-2 rounded focus:ring-2 focus:ring-yellow-500 placeholder:text-gray-400 dark:placeholder:text-gray-400"
+              className="flex-1 rounded-xl border border-sky-200/90 bg-linear-to-b from-white to-sky-50/70 p-2.5 text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/25 dark:scheme-dark dark:border-blue-600/80 dark:from-[#0d3d63] dark:to-[#0a304e] dark:text-slate-50 dark:placeholder:text-slate-400"
               autoFocus
             />
             <button
               onClick={handleQuickFill}
-              className="bg-yellow-600 text-white px-4 py-2 rounded hover:bg-yellow-700 transition"
+              className="rounded-lg border border-amber-300/70 bg-linear-to-b from-amber-500 to-amber-700 px-4 py-2 font-semibold text-white shadow-sm transition hover:from-amber-400 hover:to-amber-700"
             >
               প্রয়োগ করুন
             </button>
@@ -403,7 +411,7 @@ export default function DagForm({
                 setShowQuickFill(false);
                 setQuickFillAmount("");
               }}
-              className="bg-gray-600 text-white px-4 py-2 rounded hover:bg-gray-700 transition"
+              className="rounded-lg border border-slate-300/80 bg-linear-to-b from-white to-slate-100 px-4 py-2 font-semibold text-slate-700 shadow-sm transition hover:from-slate-100 hover:to-slate-200 dark:border-blue-700/70 dark:bg-linear-to-b dark:text-slate-100 dark:hover:from-[#0d3d63] dark:hover:to-[#115e59]"
             >
               বাতিল
             </button>
@@ -412,7 +420,7 @@ export default function DagForm({
       )}
 
       {dags.length === 0 ? (
-        <div className="text-center py-8 text-gray-500 dark:text-gray-400">
+        <div className="rounded-xl border border-dashed border-sky-200/80 bg-white/60 py-8 text-center text-slate-500 dark:border-blue-700/60 dark:bg-[#0b3557]/50 dark:text-slate-300">
           <p className="mb-2">কোনো দাগ যোগ করা হয়নি</p>
           <p className="text-sm">নিচের বাটনে ক্লিক করে দাগ যোগ করুন</p>
         </div>
@@ -433,18 +441,24 @@ export default function DagForm({
                 onDragLeave={handleDragLeave}
                 onDrop={(e) => handleDrop(e, index)}
                 onDragEnd={handleDragEnd}
-                className={`bg-white dark:bg-gray-800 rounded-lg shadow-sm border transition-all ${
+                className={`rounded-2xl border bg-linear-to-br from-white via-sky-50/50 to-cyan-50/50 p-1 shadow-md shadow-blue-950/15 ring-1 ring-inset ring-white/80 transition-all duration-200 dark:from-[#03569a] dark:via-[#255479] dark:to-[#082e4b] dark:shadow-black/25 dark:ring-blue-700 ${
                   draggedIndex === index
-                    ? "border-blue-500 opacity-50 scale-95"
+                    ? "scale-95 border-blue-500 opacity-55"
                     : dragOverIndex === index
-                      ? "border-blue-400 border-dashed scale-105"
-                      : "border-gray-200 dark:border-gray-700"
+                      ? "scale-[1.01] border-dashed border-blue-400"
+                      : "border-sky-200/80 hover:border-sky-300 dark:border-blue-600/75 dark:hover:border-blue-400/70"
                 } cursor-move`}
               >
-                <div className="flex flex-col items-stretch sm:flex-row sm:items-end gap-2 p-3">
+                <div className="flex flex-col items-stretch gap-2 p-3 sm:flex-row sm:items-center">
                   {/* Drag Handle */}
-                  <div className="flex items-center justify-center cursor-grab active:cursor-grabbing sm:w-auto sm:h-[38px]">
-                    <GripVertical size={20} className="text-gray-500" />
+                  <div className="flex h-9 items-center justify-center gap-1.5">
+                    <GripVertical
+                      size={20}
+                      className="cursor-grab text-sky-700 active:cursor-grabbing dark:text-sky-300"
+                    />
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-sky-300/80 bg-linear-to-b from-sky-400 via-blue-500 to-blue-700 text-sm font-bold text-white shadow-sm shadow-blue-900/20 ring-2 ring-white/75 dark:border-sky-400/40 dark:from-sky-500 dark:via-blue-600 dark:to-blue-800 dark:ring-sky-300/30">
+                      {toBengaliNumber(index + 1)}
+                    </span>
                   </div>
 
                   <div className="flex-1 min-w-0">
@@ -453,7 +467,7 @@ export default function DagForm({
                       placeholder="দাগ নং"
                       value={dag.name}
                       onChange={(e) => onDagChange(index, "name", e.target.value)}
-                      className={INPUT_BASE}
+                      className="w-full rounded-xl border border-slate-200/90 bg-linear-to-b from-white to-slate-50/70 p-2.5 text-sm text-slate-900 shadow-md placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/25 dark:scheme-dark dark:border-blue-600/80 dark:from-[#0d3d63] dark:to-[#0a304e] dark:text-slate-50 dark:placeholder:text-slate-400"
                       onClick={(e) => e.stopPropagation()}
                     />
                   </div>
@@ -461,7 +475,7 @@ export default function DagForm({
                     {index > 0 && (
                       <button
                         onClick={() => copyLandTypeFromAbove(index)}
-                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-emerald-300 bg-emerald-50 text-emerald-700 transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-100 hover:shadow-sm active:translate-y-0 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200 dark:hover:bg-emerald-900"
+                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-sky-300 bg-sky-50 text-sky-700 transition-all duration-200 hover:-translate-y-0.5 hover:bg-sky-100 hover:shadow-sm active:translate-y-0 dark:border-sky-600 dark:bg-sky-950/50 dark:text-sky-200 dark:hover:bg-sky-900"
                         title={`উপরের দাগের জমির রকম কপি করুন (${dags[index - 1].landType || "—"})`}
                         aria-label={`উপরের দাগের জমির রকম কপি করুন (${dags[index - 1].landType || "খালি"})`}
                       >
@@ -472,12 +486,18 @@ export default function DagForm({
                       aria-label="জমির রকম"
                       value={dag.landType || ""}
                       onChange={(e) => onDagChange(index, "landType", e.target.value)}
-                      className={`${INPUT_BASE} min-w-0`}
+                      className="min-w-0 w-full rounded-xl border border-slate-200/90 bg-linear-to-b from-white to-slate-50/70 p-2.5 text-sm text-slate-900 shadow-md focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/25 dark:scheme-dark dark:border-blue-600/80 dark:from-[#0d3d63] dark:to-[#0a304e] dark:text-slate-50"
                       onClick={(e) => e.stopPropagation()}
                     >
-                      <option value="">জমির রকম</option>
+                      <option value="" className="bg-white text-slate-900 dark:bg-[#0a304e] dark:text-slate-50">
+                        জমির রকম
+                      </option>
                       {landTypes.map((landType) => (
-                        <option key={landType} value={landType}>
+                        <option
+                          key={landType}
+                          value={landType}
+                          className="bg-white text-slate-900 dark:bg-[#0a304e] dark:text-slate-50"
+                        >
                           {landType}
                         </option>
                       ))}
@@ -499,7 +519,7 @@ export default function DagForm({
                       placeholder="জমি (শতক)"
                       value={dag.land || ""}
                       onChange={(e) => onDagChange(index, "land", e.target.value)}
-                      className={`${INPUT_BASE} min-w-0`}
+                      className="min-w-0 w-full rounded-xl border border-slate-200/90 bg-linear-to-b from-white to-slate-50/70 p-2.5 text-sm text-slate-900 shadow-md placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/25 dark:scheme-dark dark:border-blue-600/80 dark:from-[#0d3d63] dark:to-[#0a304e] dark:text-slate-50 dark:placeholder:text-slate-400"
                       onClick={(e) => e.stopPropagation()}
                     />
                   </div>
@@ -508,14 +528,14 @@ export default function DagForm({
                       e.stopPropagation();
                       onDelete(index, dag.name || `দাগ ${toBengaliNumber(index + 1)}`);
                     }}
-                    className="bg-red-600 text-white px-3 py-2 h-[38px] rounded hover:bg-red-700 transition flex items-center justify-center gap-1"
+                    className="flex h-[42px] items-center justify-center gap-1 rounded-lg border border-red-300/70 bg-linear-to-b from-red-500 to-red-700 px-3 text-sm font-semibold text-white shadow-sm transition hover:from-red-400 hover:to-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
                   >
                     <Trash2 size={16} /> <span className="hidden sm:inline">মুছুন</span>
                   </button>
                 </div>
-                <div className="px-3 pb-3">
+                <div className="px-3">
                   <div className="flex items-center justify-between gap-2 mb-2">
-                    <label className="flex w-fit items-center gap-2 text-sm font-medium text-indigo-900 dark:text-indigo-100">
+                    <label className="flex w-fit cursor-pointer select-none items-center gap-2 rounded-full border border-sky-200/80 bg-white/70 px-3 py-1.5 text-sm font-medium text-sky-950 dark:border-blue-700/70 dark:bg-[#0a304e]/70 dark:text-sky-100">
                       <input
                         type="checkbox"
                         checked={hasGongEntries}
@@ -530,13 +550,10 @@ export default function DagForm({
                           )
                         }
                         onClick={(event) => event.stopPropagation()}
-                        className="h-4 w-4 accent-indigo-600"
+                        className="h-4 w-4 accent-blue-600"
                       />
                       মন্তব্য / গং হিস্যা আছে
                     </label>
-                    <span className="text-xs text-gray-500 dark:text-gray-500">
-                      দাগ ক্রম: {toBengaliNumber(index + 1)}
-                    </span>
                   </div>
 
                   {hasGongEntries && (
@@ -566,7 +583,7 @@ export default function DagForm({
                           event.stopPropagation();
                           onGongChange(index, [...allocationsForDag, { ownerNames: [] }]);
                         }}
-                        className="mt-2 flex items-center gap-1 rounded-md bg-indigo-600 px-3 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+                        className="my-2 flex items-center gap-1.5 rounded-lg border border-sky-200/80 bg-linear-to-b from-sky-500 to-blue-700 px-3.5 py-2 text-sm font-semibold text-white shadow-sm transition hover:from-sky-400 hover:to-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 dark:border-sky-400/30 dark:from-sky-500 dark:to-blue-700"
                       >
                         <Plus size={16} /> আরেকটি গং/হিস্যা যোগ করুন
                       </button>
@@ -581,7 +598,7 @@ export default function DagForm({
 
       {/* Info message */}
       {dags.length > 1 && (
-        <div className="mt-3 p-2 bg-blue-100 dark:bg-blue-700 dark:bg-opacity-30 rounded text-xs text-blue-800 dark:text-blue-100 flex items-center gap-2">
+        <div className="mt-3 flex items-center gap-2 rounded-xl border border-sky-200/80 bg-linear-to-r from-sky-50 to-cyan-50 p-2.5 text-xs text-sky-900 shadow-sm dark:border-blue-700/70 dark:from-[#0b3557] dark:to-[#082c4c] dark:text-sky-100">
           <GripVertical size={14} />
           <span>টিপ: দাগ টেনে ক্রম পরিবর্তন করুন</span>
         </div>
@@ -589,7 +606,7 @@ export default function DagForm({
 
       <button
         onClick={onAdd}
-        className="bg-blue-600 text-white px-4 py-2 rounded mt-3 hover:bg-blue-700 transition flex items-center gap-2 shadow w-full sm:w-auto"
+        className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-sky-500/40 bg-linear-to-r from-sky-600 via-blue-500 to-cyan-500 px-4 py-3 font-semibold text-white shadow-lg shadow-blue-900/15 transition hover:from-sky-500 hover:via-blue-500 hover:to-cyan-400 active:scale-[0.99] sm:w-auto dark:border-sky-400/25 dark:from-[#0c4a78] dark:via-[#086899] dark:to-[#087695]"
       >
         <Plus size={18} /> নতুন দাগ যোগ করুন
       </button>
@@ -598,24 +615,26 @@ export default function DagForm({
       <BulkAddDagModal show={showBulkAdd} onClose={() => setShowBulkAdd(false)} onAdd={handleBulkAdd} />
       {showDeleteAllConfirm && (
         <div className="fixed inset-0 bg-black/50 bg-opacity-70 flex items-center justify-center z-50 p-4">
-          <div className="bg-gray-800 rounded-lg shadow-2xl max-w-md w-full p-6 border border-red-700">
+          <div className="w-full max-w-md rounded-xl border border-red-200 bg-white p-6 text-slate-900 shadow-2xl dark:border-red-700/70 dark:bg-[#0a304e] dark:text-slate-100">
             <div className="flex items-start mb-4">
               <div className="bg-red-900 rounded-full p-2 mr-3">
                 <XCircle className="text-red-400" size={24} />
               </div>
               <div className="flex-1">
-                <h3 className="text-lg font-bold text-gray-100 mb-2">সব দাগ মুছে ফেলবেন?</h3>
-                <p className="text-gray-300">
+                <h3 className="mb-2 text-lg font-bold text-slate-900 dark:text-slate-100">সব দাগ মুছে ফেলবেন?</h3>
+                <p className="text-slate-600 dark:text-slate-300">
                   আপনি কি নিশ্চিত যে সবগুলো ({toBengaliNumber(dags.length)}টি) দাগ মুছে ফেলতে চান?
                 </p>
-                <p className="text-sm text-gray-400 mt-2">এই কাজটি পূর্বাবস্থায় ফেরানো যাবে না।</p>
+                <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+                  এই কাজটি পূর্বাবস্থায় ফেরানো যাবে না।
+                </p>
               </div>
             </div>
 
             <div className="flex gap-3 justify-end">
               <button
                 onClick={() => setShowDeleteAllConfirm(false)}
-                className="px-4 py-2 bg-gray-700 text-gray-200 rounded hover:bg-gray-600 transition"
+                className="rounded-lg border border-slate-300 bg-white px-4 py-2 font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-blue-700 dark:bg-[#0a304e] dark:text-slate-100 dark:hover:bg-[#0d3d63]"
               >
                 বাতিল
               </button>

@@ -983,9 +983,7 @@ export default function KhatiyanCalculator() {
             <div className="mt-2 h-2 w-full rounded-full bg-slate-200 dark:bg-slate-800">
               <div
                 className={`h-2 rounded-full transition-all ${
-                  totalShareAnaStatus === "over"
-                    ? "bg-red-500"
-                    : "bg-gradient-to-r from-emerald-500 to-green-400"
+                  totalShareAnaStatus === "over" ? "bg-red-500" : "bg-gradient-to-r from-emerald-500 to-green-400"
                 }`}
                 style={{ width: `${Math.min(totalSharePercentage, 100)}%` }}
               />
@@ -1049,21 +1047,33 @@ export default function KhatiyanCalculator() {
 
             {/* Calculate Button */}
             <button
+              type="button"
               onClick={calculateResult}
               disabled={isCalculating}
-              className="flex-1 bg-linear-to-r from-purple-600 to-indigo-600 text-white px-6 py-3 rounded-lg font-semibold hover:from-purple-700 hover:to-indigo-700 transition-all duration-150 active:scale-[0.99] disabled:cursor-wait disabled:opacity-80 shadow-lg flex items-center justify-center gap-2 text-base md:text-lg"
+              className="group relative flex flex-1 items-center justify-center gap-2 overflow-hidden rounded-xl border border-emerald bg-linear-to-br from-emerald-500 via-[#0d9488] to-[#0e7490] px-6 py-3 text-base font-bold text-[#ffffff] shadow-[0_12px_28px_-10px_#0d9488,inset_0_1px_0_#a7f3d0] ring-1 ring-inset ring-[#ffffff] transition-all duration-300 hover:-translate-y-0.5 hover:from-emerald-400 hover:via-[#14b8a6] hover:to-[#0891b2] hover:shadow-[0_16px_34px_-10px_#0f766e,inset_0_1px_0_#d1fae5] active:translate-y-0 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 focus-visible:ring-offset-[#ffffff] disabled:cursor-wait disabled:opacity-80 disabled:hover:translate-y-0 md:text-lg dark:border-[#2dd4bf] dark:from-emerald-600 dark:via-[#0f766e] dark:to-[#085c66] dark:text-[#f0fdfa] dark:shadow-[0_14px_32px_-10px_#042f3b,inset_0_1px_0_#5eead4] dark:ring-[#115e59] dark:hover:from-emerald-500 dark:hover:via-[#0d9488] dark:hover:to-[#0e7490] dark:hover:shadow-[0_18px_36px_-10px_#022c36,inset_0_1px_0_#99f6e4] dark:focus-visible:ring-emerald-400 dark:focus-visible:ring-offset-[#042f3b]"
             >
-              {isCalculating ? (
-                <>
-                  <LoaderCircle size={22} className="animate-spin" />
-                  হিসাব হচ্ছে...
-                </>
-              ) : (
-                <>
-                  <Calculator size={22} />
-                  ফলাফল হিসাব করুন
-                </>
-              )}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-[#ffffff] to-transparent opacity-25 transition-opacity duration-300 group-hover:opacity-35 dark:from-[#ccfbf1] dark:opacity-15 dark:group-hover:opacity-25"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -left-1/3 top-0 h-full w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-[#ffffff] to-transparent opacity-0 transition-all duration-500 group-hover:left-[120%] group-hover:opacity-30"
+              />
+
+              <span className="relative z-10 flex items-center justify-center gap-2">
+                {isCalculating ? (
+                  <>
+                    <LoaderCircle size={22} className="animate-spin" aria-hidden="true" />
+                    <span>হিসাব হচ্ছে...</span>
+                  </>
+                ) : (
+                  <>
+                    <Calculator size={22} aria-hidden="true" />
+                    <span>ফলাফল হিসাব করুন</span>
+                  </>
+                )}
+              </span>
             </button>
 
             {/* Reset Button */}
