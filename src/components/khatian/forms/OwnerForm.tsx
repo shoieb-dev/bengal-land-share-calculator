@@ -640,13 +640,13 @@ const HeirRows = ({
                 value={heir.name}
                 onChange={(e) => onHeirChange(ownerIndex, heir.id, "name", e.target.value)}
                 onClick={(e) => e.stopPropagation()}
-                className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white p-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20 dark:border-teal-700 dark:bg-[#0b4251] dark:text-slate-50 dark:placeholder:text-slate-400"
+                className="min-w-0 flex-1 rounded-lg shadow-sm border border-slate-200 bg-white p-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20 dark:border-teal-700 dark:bg-[#0b4251] dark:text-slate-50 dark:placeholder:text-slate-400"
               />
               <select
                 value={heir.relation}
                 onChange={(e) => onHeirChange(ownerIndex, heir.id, "relation", e.target.value)}
                 onClick={(e) => e.stopPropagation()}
-                className="w-24 min-w-0 shrink-0 rounded-lg border border-slate-200 bg-white p-2 text-sm text-slate-900 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20 dark:border-teal-700 dark:bg-[#0b4251] dark:text-slate-50"
+                className="w-24 min-w-0 shrink-0 rounded-lg shadow-sm border border-slate-200 bg-white p-2 text-sm text-slate-900 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20 dark:border-teal-700 dark:bg-[#0b4251] dark:text-slate-50"
               >
                 <option value="wife">স্ত্রী</option>
                 <option value="husband">স্বামী</option>
