@@ -291,6 +291,13 @@ function OwnerPresetManager({
   });
 
   const selectPreset = (id: string) => {
+    if (selectedId === id) {
+      setSelectedId("");
+      setName("");
+      setMembers([]);
+      return;
+    }
+
     setSelectedId(id);
     const preset = presets.find((item) => item.id === id);
     setName(preset?.name ?? "");
@@ -325,10 +332,9 @@ function OwnerPresetManager({
     try {
       saveOwnerPresets(next);
       broadcastPresetsUpdated();
-      if (!updateSelected || !selectedId) {
-        const addedPreset = next[next.length - 1];
-        setSelectedId(addedPreset.id);
-      }
+      setSelectedId("");
+      setName("");
+      setMembers([]);
       showToast(updateSelected ? "মালিক টেমপ্লেট আপডেট হয়েছে।" : "মালিক টেমপ্লেট সংরক্ষণ হয়েছে।", "success");
     } catch (error) {
       console.error("Error saving owner group preset:", error);
@@ -615,6 +621,13 @@ function HeirTemplateManager({ templates, searchTerm }: { templates: HeirTemplat
   });
 
   const selectTemplate = (id: string) => {
+    if (selectedId === id) {
+      setSelectedId("");
+      setName("");
+      setHeirs([]);
+      return;
+    }
+
     setSelectedId(id);
     const template = templates.find((item) => item.id === id);
     setName(template?.name ?? "");
@@ -645,7 +658,9 @@ function HeirTemplateManager({ templates, searchTerm }: { templates: HeirTemplat
     try {
       saveHeirTemplates(next);
       broadcastPresetsUpdated();
-      if (!updateSelected || !selectedId) setSelectedId(next[next.length - 1].id);
+      setSelectedId("");
+      setName("");
+      setHeirs([]);
       showToast(updateSelected ? "ওয়ারিশ টেমপ্লেট আপডেট হয়েছে।" : "ওয়ারিশ টেমপ্লেট সংরক্ষণ হয়েছে।", "success");
     } catch (error) {
       console.error("Error saving heir template:", error);
