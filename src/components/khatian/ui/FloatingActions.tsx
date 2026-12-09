@@ -32,10 +32,8 @@ export default function FloatingActions({
   const anaFillPercentage = Math.min(Math.max((totalShareAna / 16) * 100, 0), 100);
   const anaColorClasses =
     totalShareAnaStatus === "over"
-      ? { text: "text-red-300", fill: "bg-red-400" }
-      : totalShareAnaStatus === "full"
-        ? { text: "text-emerald-300", fill: "bg-emerald-400" }
-        : { text: "text-cyan-300", fill: "bg-cyan-400" };
+      ? { text: "text-red-700 dark:text-red-300", fill: "bg-red-500 dark:bg-red-400" }
+      : { text: "text-emerald-700 dark:text-emerald-300", fill: "bg-emerald-500 dark:bg-emerald-400" };
 
   useEffect(() => {
     const updateVisibility = () => setShowBackToTop(window.scrollY > 300);
@@ -52,15 +50,25 @@ export default function FloatingActions({
         aria-label={totalShareTooltip}
         tabIndex={0}
         title={totalShareTooltip}
-        className="floating-share-scale print-hide print:hidden fixed right-4 top-[42%] z-20 hidden h-64 w-14 -translate-y-1/2 flex-col items-center rounded-2xl border border-white/15 bg-slate-900/90 p-2 shadow-xl shadow-black/20 backdrop-blur-md sm:h-72 sm:w-16 xl:flex xl:w-14"
+        className={`floating-share-scale print-hide print:hidden fixed right-4 top-[42%] z-20 hidden h-64 w-14 -translate-y-1/2 flex-col items-center rounded-2xl p-2 backdrop-blur-xl transition-colors duration-300 sm:h-72 sm:w-16 xl:flex xl:w-14 ${
+          isDark
+            ? "border border-teal-300/25 bg-gradient-to-b from-[#082f49]/95 via-[#061b32]/95 to-slate-950/95 text-slate-100 shadow-xl shadow-teal-950/40 ring-1 ring-white/5"
+            : "border border-emerald-200 bg-gradient-to-b from-white via-white to-emerald-50/90 text-slate-800 shadow-xl shadow-emerald-950/15 ring-1 ring-white/80"
+        }`}
       >
         <span className={`text-sm font-bold leading-tight sm:text-base ${anaColorClasses.text}`}>
           {toBengaliNumber(totalShareAna.toFixed(2))}
         </span>
-        <span className="text-xs leading-tight text-slate-300 sm:text-sm">আনা</span>
+        <span className={`text-xs leading-tight sm:text-sm ${isDark ? "text-slate-300" : "text-slate-500"}`}>আনা</span>
 
         <div className="relative mt-3 w-full flex-1">
-          <div className="absolute inset-y-0 right-0 w-3 overflow-hidden rounded-full bg-slate-700/80">
+          <div
+            className={`absolute inset-y-0 right-0 w-3 overflow-hidden rounded-full ${
+              isDark
+                ? "bg-slate-700/90 shadow-inner shadow-black/40"
+                : "bg-slate-200 shadow-inner shadow-slate-400/30"
+            }`}
+          >
             <div
               className={`absolute bottom-0 left-0 w-full rounded-full ${anaColorClasses.fill} transition-[height] duration-300`}
               style={{ height: `${anaFillPercentage}%` }}
@@ -77,10 +85,14 @@ export default function FloatingActions({
                 className={`absolute right-2 z-10 flex w-full ${verticalAlignment}`}
                 style={{ top: `${position}%` }}
               >
-                <span className="w-6 text-right text-[11px] font-medium leading-none text-slate-300 sm:text-xs">
+                <span
+                  className={`w-6 text-right text-[11px] font-medium leading-none sm:text-xs ${
+                    isDark ? "text-slate-300" : "text-slate-600"
+                  }`}
+                >
                   {toBengaliNumber(String(mark))}
                 </span>
-                <span className="w-3 border-t border-white/45" />
+                <span className={`w-3 border-t ${isDark ? "border-slate-400/60" : "border-slate-400/70"}`} />
               </div>
             );
           })}
