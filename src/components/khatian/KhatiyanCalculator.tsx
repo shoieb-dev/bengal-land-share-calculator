@@ -845,7 +845,7 @@ export default function KhatiyanCalculator() {
     }
   };
 
-  // ─── Wire keyboard-shortcut actions (Alt+N / Alt+Shift+N / Ctrl+S / Ctrl+O / Ctrl+Enter / Esc) ───
+  // ─── Wire keyboard-shortcut actions ───
   useEffect(() => {
     shortcutActionRef.current = (action: string) => {
       if (action === "new-owner") {
@@ -864,6 +864,8 @@ export default function KhatiyanCalculator() {
         handleUndo();
       } else if (action === "redo") {
         handleRedo();
+      } else if (action === "toggle-theme") {
+        toggleTheme();
       } else if (action === "close-modals") {
         setShowErrorModal(false);
         setShowLibraryModal(false);
