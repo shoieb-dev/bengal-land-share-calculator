@@ -184,13 +184,13 @@ const complexTemplates: ComplexTemplate[] = [
       },
     ],
     owners: [
-      { name: "আইয়ুব আলী চৌধুরী", ana: 5, gonda: 6, kora: 2, kranti: 0, til: 0 }, // 33.33%
-      { name: "মহিউদ্দিন", ana: 1, gonda: 15, kora: 3, kranti: 1, til: 0 }, // 11.11%
-      { name: "নিরু ফাতেমা", ana: 0, gonda: 17, kora: 2, kranti: 1, til: 0 }, // 5.56%
-      { name: "জাহাঙ্গীর", ana: 1, gonda: 1, kora: 2, kranti: 0, til: 0 }, // 6.67%
-      { name: "আলমগীর", ana: 1, gonda: 1, kora: 2, kranti: 0, til: 0 }, // 6.67%
-      { name: "হাসিনা সুলতানা", ana: 0, gonda: 10, kora: 2, kranti: 1, til: 0 }, // 3.33%
-      { name: "আবদুস সবুর চৌধুরী", ana: 5, gonda: 6, kora: 2, kranti: 0, til: 0 }, // 33.33%
+      { name: "আইয়ুব আলী চৌধুরী", ana: 5, gonda: 6, kora: 2, kranti: 2, til: 0 }, // 33.33%
+      { name: "মহিউদ্দিন", ana: 1, gonda: 15, kora: 2, kranti: 0, til: 13 }, // 11.11%
+      { name: "নিরু ফাতেমা", ana: 0, gonda: 17, kora: 3, kranti: 0, til: 7 }, // 5.56%
+      { name: "জাহাঙ্গীর", ana: 1, gonda: 1, kora: 1, kranti: 1, til: 0 }, // 6.67%
+      { name: "আলমগীর", ana: 1, gonda: 1, kora: 1, kranti: 1, til: 0 }, // 6.67%
+      { name: "হাসিনা সুলতানা", ana: 0, gonda: 10, kora: 2, kranti: 2, til: 0 }, // 3.33%
+      { name: "আবদুস সবুর চৌধুরী", ana: 5, gonda: 6, kora: 2, kranti: 2, til: 0 }, // 33.33%
     ],
   },
   {

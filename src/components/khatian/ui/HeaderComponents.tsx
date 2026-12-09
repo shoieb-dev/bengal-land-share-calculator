@@ -186,7 +186,7 @@ export function Dropdown({
           onClick={(event) => {
             if ((event.target as HTMLElement).closest('[role="menuitem"]')) setOpen(false);
           }}
-          className={`header-dropdown-enter absolute z-50 rounded-xl border border-gray-200 bg-white p-1.5 text-gray-900 shadow-2xl shadow-slate-900/15 dark:border-white/10 dark:bg-gray-900 dark:text-white dark:shadow-black/40 ${menuClassName}`}
+          className={`header-dropdown-enter absolute z-10 rounded-xl border border-gray-200 bg-white p-1.5 text-gray-900 shadow-2xl shadow-slate-900/15 dark:border-white/10 dark:bg-gray-900 dark:text-white dark:shadow-black/40 ${menuClassName}`}
         >
           {children}
         </div>
