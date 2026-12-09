@@ -17,7 +17,7 @@ import { toBengaliNumber } from "@/lib/conversions/numberConversion";
 
 const PRESETS_UPDATED_EVENT = "khatiyan-presets-updated";
 const controlClass =
-  "bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 p-2 rounded text-sm";
+  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-500 hover:border-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/25 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-400 dark:hover:border-slate-500 dark:focus:border-indigo-400 dark:focus:ring-indigo-400/25";
 
 const createId = () =>
   typeof crypto !== "undefined" && "randomUUID" in crypto
@@ -160,7 +160,7 @@ export default function OwnerPresetControls({ owners }: { owners: Owner[] }) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="preset-settings-title"
-            className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-xl border border-indigo-300 bg-white shadow-2xl shadow-indigo-500/25 ring-1 ring-indigo-400/40 dark:border-indigo-500 dark:bg-gray-800 dark:shadow-indigo-400/30 dark:ring-indigo-400/50"
+            className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-xl border border-indigo-300 bg-white text-slate-900 shadow-2xl shadow-indigo-500/25 ring-1 ring-indigo-400/40 dark:border-indigo-500 dark:bg-gray-800 dark:text-slate-100 dark:shadow-indigo-400/30 dark:ring-indigo-400/50"
           >
             <header className="sticky top-0 z-10 flex items-center justify-between border-b border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
               <div>
@@ -218,7 +218,7 @@ export default function OwnerPresetControls({ owners }: { owners: Owner[] }) {
                   onChange={(event) => setSearchTerm(event.target.value)}
                   placeholder="প্রিসেট খুঁজুন..."
                   aria-label="প্রিসেট খুঁজুন"
-                  className={`${controlClass} w-full pl-10`}
+                  className={`${controlClass} pl-10`}
                 />
               </label>
 
@@ -430,13 +430,16 @@ function OwnerPresetManager({
               className={`${controlClass} w-full`}
             />
             {members.length > 0 && (
-              <div className="space-y-3 rounded-lg border border-gray-200 p-3 dark:border-gray-700">
+              <div className="space-y-3 rounded-lg border border-slate-200 bg-slate-50/80 p-3 dark:border-slate-700 dark:bg-slate-900/50">
                 <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">
                   টেমপ্লেটের সদস্য ({toBengaliNumber(members.length)})
                 </p>
 
                 {members.map((member, index) => (
-                  <div key={index} className="rounded-md border border-gray-200 p-3 dark:border-gray-700">
+                  <div
+                    key={index}
+                    className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-700 dark:bg-slate-800"
+                  >
                     <div className="mb-2 flex items-center justify-between gap-2">
                       <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">
                         সদস্য {toBengaliNumber(index + 1)}
@@ -595,7 +598,7 @@ function ShareSelect({
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}
         aria-label={label}
-        className={`${controlClass} mt-1 w-full !px-1.5 !py-1.5 text-xs`}
+        className={`${controlClass} mt-1 !px-2 !py-1.5 text-xs`}
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>
@@ -746,21 +749,14 @@ function HeirTemplateManager({ templates, searchTerm }: { templates: HeirTemplat
               className={`${controlClass} w-full`}
             />
             {heirs.length > 0 && (
-              <div className="space-y-2 rounded-lg border border-gray-200 p-3 dark:border-gray-700">
+              <div className="space-y-2 rounded-lg border border-slate-200 bg-slate-50/80 p-3 dark:border-slate-700 dark:bg-slate-900/50">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">
                     ওয়ারিশ তালিকা ({toBengaliNumber(heirs.length)})
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => setHeirs((previous) => [...previous, { name: "", relation: "son" }])}
-                    className="flex items-center gap-1 rounded bg-violet-700 px-2.5 py-1.5 text-xs text-white hover:bg-violet-800"
-                  >
-                    <Plus size={13} /> ওয়ারিশ যোগ
-                  </button>
                 </div>
                 {heirs.map((heir, index) => (
-                  <div key={index} className="flex flex-wrap items-center gap-2">
+                  <div key={index} className="grid grid-cols-[minmax(0,1fr)_minmax(7rem,auto)_auto] items-center gap-2">
                     <input
                       value={heir.name}
                       onChange={(event) =>
@@ -772,7 +768,7 @@ function HeirTemplateManager({ templates, searchTerm }: { templates: HeirTemplat
                       }
                       placeholder={`ওয়ারিশ ${toBengaliNumber(index + 1)} এর নাম`}
                       aria-label={`ওয়ারিশ ${toBengaliNumber(index + 1)} এর নাম`}
-                      className={`${controlClass} min-w-40 flex-1`}
+                      className={controlClass}
                     />
                     <select
                       value={heir.relation}
@@ -803,6 +799,13 @@ function HeirTemplateManager({ templates, searchTerm }: { templates: HeirTemplat
                     </button>
                   </div>
                 ))}
+                <button
+                  type="button"
+                  onClick={() => setHeirs((previous) => [...previous, { name: "", relation: "son" }])}
+                  className="flex items-center gap-1 rounded bg-violet-700 px-2.5 py-1.5 text-xs text-white hover:bg-violet-800"
+                >
+                  <Plus size={13} /> ওয়ারিশ যোগ
+                </button>
               </div>
             )}
           </>
@@ -845,7 +848,7 @@ export function OwnerPresetDropdown({ onApply }: { onApply: (owners: Owner[]) =>
         if (preset) onApply(preset.owners);
       }}
       aria-label="এই রোতে মালিক টেমপ্লেট প্রয়োগ"
-      className="min-w-40 rounded-lg border border-emerald-200 bg-white px-2 py-1.5 text-xs text-slate-800 shadow-sm dark:border-teal-700 dark:bg-[#0b4251] dark:text-slate-100"
+      className="min-w-40 rounded-lg border border-emerald-300 bg-white px-2.5 py-2 text-xs font-medium text-slate-900 shadow-sm outline-none transition hover:border-emerald-500 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/25 dark:border-teal-700 dark:bg-[#0b4251] dark:text-slate-100"
     >
       <option value="">মালিক টেমপ্লেট প্রিসেট</option>
       {presets.map((preset) => (
@@ -877,7 +880,7 @@ export function HeirTemplateDropdown({
           }
         }}
         aria-label="ওয়ারিশ প্রিসেট প্রয়োগ"
-        className="w-full min-w-40 rounded-lg border border-indigo-200 bg-white px-2 py-1.5 text-xs text-slate-800 shadow-sm dark:border-teal-700 dark:bg-[#0b4251] dark:text-slate-100 sm:w-auto"
+        className="w-full min-w-40 rounded-lg border border-indigo-300 bg-white px-2.5 py-2 text-xs font-medium text-slate-900 shadow-sm outline-none transition hover:border-indigo-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/25 dark:border-teal-700 dark:bg-[#0b4251] dark:text-slate-100 sm:w-auto"
       >
         <option value="">ওয়ারিশ প্রিসেট</option>
         {templates.map((template) => (
