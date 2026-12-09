@@ -162,7 +162,7 @@ export default function OwnerPresetControls({ owners }: { owners: Owner[] }) {
             aria-labelledby="preset-settings-title"
             className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-xl border border-indigo-300 bg-white text-slate-900 shadow-2xl shadow-indigo-500/25 ring-1 ring-indigo-400/40 dark:border-indigo-500 dark:bg-gray-800 dark:text-slate-100 dark:shadow-indigo-400/30 dark:ring-indigo-400/50"
           >
-            <header className="sticky top-0 z-10 flex items-center justify-between border-b border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
+            <header className="z-10 flex shrink-0 items-center justify-between border-b border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
               <div>
                 <h2 id="preset-settings-title" className="text-lg font-bold text-gray-900 dark:text-gray-100">
                   প্রিসেট সেটিংস
@@ -207,7 +207,7 @@ export default function OwnerPresetControls({ owners }: { owners: Owner[] }) {
               </div>
             </header>
 
-            <div className="space-y-4 overflow-y-auto p-4">
+            <div className="shrink-0 space-y-4 px-4 pt-4">
               <label className="relative block">
                 <Search
                   size={18}
@@ -255,7 +255,9 @@ export default function OwnerPresetControls({ owners }: { owners: Owner[] }) {
                   ওয়ারিশ টেমপ্লেট
                 </button>
               </div>
+            </div>
 
+            <div className="min-h-0 flex-1 overflow-y-auto p-4 pt-3">
               {activeTab === "owners" ? (
                 <OwnerPresetManager owners={owners} presets={ownerPresets} searchTerm={searchTerm} />
               ) : (
