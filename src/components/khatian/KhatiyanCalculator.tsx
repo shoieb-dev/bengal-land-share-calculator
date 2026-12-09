@@ -54,7 +54,7 @@ import {
 import { CLOUD_LIBRARY_UPDATED_EVENT, importFirestoreKhatiyans } from "@/lib/utils/cloudSyncData";
 import { readSyncTombstones } from "@/lib/utils/syncMetadata";
 import { KhatiyanTemplate } from "@/lib/constants/templates";
-import { Archive, Calculator, LoaderCircle, RotateCcw, Save } from "lucide-react";
+import { Calculator, LibraryBig, LoaderCircle, RotateCcw, Save } from "lucide-react";
 import ComplexTemplateModal from "./modals/ComplexTemplateModal";
 
 // Main Component
@@ -1042,7 +1042,7 @@ export default function KhatiyanCalculator() {
               onClick={handleSaveToLibrary}
               className="sm:w-auto border border-amber-600/60 bg-transparent px-5 py-3 font-semibold text-amber-700 transition hover:bg-amber-50 dark:text-amber-300 dark:hover:bg-amber-950/40 rounded-lg flex items-center justify-center gap-2"
             >
-              <Archive size={20} /> লাইব্রেরিতে সংরক্ষণ
+              <LibraryBig size={20} /> লাইব্রেরিতে সংরক্ষণ
             </button>
 
             {/* Calculate Button */}

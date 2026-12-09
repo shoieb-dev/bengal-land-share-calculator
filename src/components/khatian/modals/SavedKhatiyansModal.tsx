@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Archive, ChevronDown, Download, Search, Upload, X } from "lucide-react";
+import { ChevronDown, Download, LibraryBig, Search, Upload, X } from "lucide-react";
 import { SavedKhatiyanEntry } from "@/lib/utils/khatiyanLibrary";
 import { toBengaliNumber as toBn } from "@/lib/conversions/numberConversion";
 import { showToast } from "@/lib/utils/toast";
@@ -138,10 +138,12 @@ export default function SavedKhatiyansModal(props: SavedKhatiyansModalProps) {
         <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
           <div className="flex items-center gap-3">
             <div className="bg-amber-100 dark:bg-amber-900 rounded-full p-2">
-              <Archive className="text-amber-600 dark:text-amber-400" size={24} />
+              <LibraryBig className="text-amber-600 dark:text-amber-400" size={24} />
             </div>
             <div>
-              <h3 id="saved-khatiyans-title" className="text-xl font-bold text-gray-800 dark:text-gray-100">সংরক্ষিত খতিয়ান</h3>
+              <h3 id="saved-khatiyans-title" className="text-xl font-bold text-gray-800 dark:text-gray-100">
+                সংরক্ষিত খতিয়ান
+              </h3>
               <p className="text-gray-500 dark:text-gray-400 text-sm">
                 {entries.length > 0
                   ? `${toBn(String(entries.length))}টি হিসাব সংরক্ষিত আছে`
@@ -254,10 +256,7 @@ export default function SavedKhatiyansModal(props: SavedKhatiyansModalProps) {
                       <span className="font-bold text-gray-800 dark:text-gray-100">{group.label}</span>
                       <span className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
                         {toBn(String(group.entries.length))}টি হিসাব
-                        <ChevronDown
-                          size={18}
-                          className={`transition-transform ${isExpanded ? "rotate-180" : ""}`}
-                        />
+                        <ChevronDown size={18} className={`transition-transform ${isExpanded ? "rotate-180" : ""}`} />
                       </span>
                     </button>
                     {isExpanded && (
