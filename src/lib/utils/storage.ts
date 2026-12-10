@@ -54,7 +54,10 @@ export const loadFromLocalStorage = (): StoredData | null => {
     };
 
     return {
-      owners: JSON.parse(ownersStr),
+      owners: (JSON.parse(ownersStr) as Owner[]).map((owner) => ({
+        ...owner,
+        noPossession: owner.noPossession ?? false,
+      })),
       dags: JSON.parse(dagsStr),
       header: headerStr ? JSON.parse(headerStr) : defaultHeader,
       timestamp: timestampStr ? parseInt(timestampStr) : Date.now(),

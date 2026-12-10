@@ -600,13 +600,13 @@ export default function KhatiyanCalculator() {
   };
   const addOwner = () => {
     commitHistory();
-    setOwners((prev) => [...prev, { name: "", ana: 0, gonda: 0, kora: 0, kranti: 0, til: 0 }]);
+    setOwners((prev) => [...prev, { name: "", ana: 0, gonda: 0, kora: 0, kranti: 0, til: 0, noPossession: false }]);
   };
   const handleBulkAddOwners = (names: string[]) => {
     commitHistory();
     setOwners((prev) => [
       ...prev,
-      ...names.map((name): Owner => ({ name, ana: 0, gonda: 0, kora: 0, kranti: 0, til: 0 })),
+      ...names.map((name): Owner => ({ name, ana: 0, gonda: 0, kora: 0, kranti: 0, til: 0, noPossession: false })),
     ]);
   };
 
@@ -647,7 +647,7 @@ export default function KhatiyanCalculator() {
     const newOwners = [...owners];
     if (field === "name") {
       newOwners[index][field] = value as string;
-    } else if (field === "mutated" || field === "deceased") {
+    } else if (field === "mutated" || field === "deceased" || field === "noPossession") {
       newOwners[index][field] = value as boolean;
     } else if (field in newOwners[index]) {
       (newOwners[index] as any)[field] = Number(value);
@@ -782,11 +782,13 @@ export default function KhatiyanCalculator() {
       const dagAllocations = allocateDagLand(
         owners,
         dags,
-        normalized.map(({ originalShare }) => originalShare),
+        normalized.map(({ effectiveShare }) => effectiveShare),
       );
 
       const ownersWithTotalLand = normalized.map(({ owner, originalShare, effectiveShare }, ownerIndex) => {
-        const total = dagAllocations.reduce((sum, dagAllocation) => sum + dagAllocation[ownerIndex], 0);
+        const total = owner.noPossession
+          ? 0
+          : dagAllocations.reduce((sum, dagAllocation) => sum + dagAllocation[ownerIndex], 0);
         return {
           ...owner,
           totalLand: parseFloat(total.toFixed(4)),
@@ -798,7 +800,9 @@ export default function KhatiyanCalculator() {
 
       dags.forEach((dag, dagIndex) => {
         ownersWithTotalLand.forEach((owner, ownerIndex) => {
-          const land = parseFloat(dagAllocations[dagIndex][ownerIndex].toFixed(4));
+          const land = owner.noPossession
+            ? 0
+            : parseFloat(dagAllocations[dagIndex][ownerIndex].toFixed(4));
 
           // মালিকের মূল রো (মৃত হলে muted + [মৃত] ট্যাগ দিয়ে দেখানো হবে)
           newResult.push({
@@ -845,7 +849,7 @@ export default function KhatiyanCalculator() {
     }
   };
 
-  // ─── Wire keyboard-shortcut actions (Alt+N / Alt+Shift+N / Ctrl+S / Ctrl+O / Ctrl+Enter / Esc) ───
+  // ─── Wire keyboard-shortcut actions ───
   useEffect(() => {
     shortcutActionRef.current = (action: string) => {
       if (action === "new-owner") {
@@ -864,6 +868,8 @@ export default function KhatiyanCalculator() {
         handleUndo();
       } else if (action === "redo") {
         handleRedo();
+      } else if (action === "toggle-theme") {
+        toggleTheme();
       } else if (action === "close-modals") {
         setShowErrorModal(false);
         setShowLibraryModal(false);

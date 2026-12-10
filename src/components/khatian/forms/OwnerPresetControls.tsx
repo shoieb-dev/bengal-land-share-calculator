@@ -24,7 +24,7 @@ const createId = () =>
     ? crypto.randomUUID()
     : `preset_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
 
-const createBlankOwner = (): Owner => ({ name: "", ana: 0, gonda: 0, kora: 0, kranti: 0, til: 0 });
+const createBlankOwner = (): Owner => ({ name: "", ana: 0, gonda: 0, kora: 0, kranti: 0, til: 0, noPossession: false });
 
 const makePresetOwners = (owners: Owner[]) =>
   owners.map((owner) => ({
@@ -34,6 +34,7 @@ const makePresetOwners = (owners: Owner[]) =>
     kora: owner.kora,
     kranti: owner.kranti,
     til: owner.til,
+    noPossession: owner.noPossession ?? false,
     mutated: owner.mutated,
     deceased: owner.deceased,
     heirs: owner.heirs?.map(({ name, relation, mutated }) => ({

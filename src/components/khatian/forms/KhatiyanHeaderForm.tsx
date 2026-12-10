@@ -2,13 +2,14 @@ import { KhatiyanHeader } from "@/lib/types";
 import {
   ClipboardList,
   Eye,
+  FileDigit,
   FileText,
   House,
   Lightbulb,
+  Map,
   MapPin,
   MessageSquare,
   Search,
-  UsersRound,
 } from "lucide-react";
 import { bangladeshDistricts, surveyTypes } from "@/lib/constants/options";
 import { toBengaliNumber } from "@/lib/conversions/numberConversion";
@@ -82,7 +83,7 @@ export default function KhatiyanHeaderForm({ header, onChange }: KhatiyanHeaderF
         <div>
           <label className={LABEL_BASE}>জেলা</label>
           <div className="relative">
-            <MapPin size={16} className={FIELD_ICON_CLASS} aria-hidden="true" />
+            <Map size={16} className={FIELD_ICON_CLASS} aria-hidden="true" />
             <select
               value={header.district}
               onChange={(e) => onChange("district", e.target.value)}
@@ -168,7 +169,7 @@ export default function KhatiyanHeaderForm({ header, onChange }: KhatiyanHeaderF
         <div>
           <label className={LABEL_BASE}>রে: সা: নংঃ</label>
           <div className="relative">
-            <UsersRound size={16} className={FIELD_ICON_CLASS} aria-hidden="true" />
+            <FileDigit size={16} className={FIELD_ICON_CLASS} aria-hidden="true" />
             <input
               type="text"
               value={header.reSaNo ?? ""}

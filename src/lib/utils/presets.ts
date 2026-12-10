@@ -135,6 +135,7 @@ const normalizeOwnerPreset = (value: OwnerPreset): OwnerPreset => ({
   owners: value.owners.map((owner) => ({
     ...owner,
     name: owner.name.trim(),
+    noPossession: owner.noPossession ?? false,
     heirs: owner.heirs?.map((heir) => ({
       ...heir,
       id: typeof heir.id === "string" && heir.id.trim() ? heir.id : createPresetId(),

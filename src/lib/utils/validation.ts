@@ -70,6 +70,7 @@ export const normalizeShares = (owners: Owner[]): NormalizedOwnerShare[] => {
   // কার্যকর অংশ: নামজারিকৃত মালিক বাদ + মৃত মালিকের নামজারিকৃত ওয়ারিশের অংশও বাদ
   // (ওয়ারিশের নামজারিতে মালিকের লাইন থেকেও জমি কমে)
   const activePortions = owners.map((owner, i) => {
+    if (owner.noPossession) return 0;
     if (owner.mutated) return 0;
     let portion = originalShares[i];
     if (owner.deceased && owner.heirs && owner.heirs.length > 0) {

@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { Keyboard } from "lucide-react";
 
 const HINTS: { keys: string; label: string }[] = [
+  { keys: "Alt + L", label: "লাইট / ডার্ক মোড" },
   { keys: "Alt + N", label: "নতুন মালিক" },
   { keys: "Alt + Shift + N", label: "নতুন খতিয়ান" },
   { keys: "Ctrl + S", label: "সংরক্ষণ" },
@@ -14,11 +15,7 @@ const HINTS: { keys: string; label: string }[] = [
   { keys: "Esc", label: "পপআপ বন্ধ" },
 ];
 
-export function ShortcutHints({
-  compact = false,
-}: {
-  compact?: boolean;
-}) {
+export function ShortcutHints({ compact = false }: { compact?: boolean }) {
   const [open, setOpen] = useState(false);
   const [popoverPosition, setPopoverPosition] = useState<{ top: number; left: number; maxHeight: number } | null>(null);
   const ref = useRef<HTMLDivElement>(null);
@@ -134,4 +131,3 @@ export function ShortcutHints({
     </div>
   );
 }
-

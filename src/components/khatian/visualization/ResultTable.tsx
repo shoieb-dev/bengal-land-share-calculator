@@ -107,7 +107,7 @@ export const ResultTable = ({
 
   // মোট জমি: নামজারিকৃত মালিক বাদ + মৃত মালিকের নামজারিকৃত ওয়ারিশের অংশও বাদ
   const totalActiveLand = normalizedOwners.reduce((sum, n) => {
-    if (n.mutated) return sum;
+    if (n.mutated || n.owner.noPossession) return sum;
     let land = n.owner.totalLand || 0;
     if (n.owner.deceased && n.owner.heirs && n.owner.heirs.length > 0) {
       land *= 1 - computeHeirShares(n.owner.heirs).totalMutatedShare;
