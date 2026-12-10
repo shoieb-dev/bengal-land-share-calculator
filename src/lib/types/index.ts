@@ -15,6 +15,8 @@ export type Owner = {
   kora: number;
   kranti: number;
   til: number;
+  /** true হলে মালিকের দখল নেই; হিস্যা অপরিবর্তিত থাকবে, তবে ফলাফলে জমি শূন্য হবে */
+  noPossession?: boolean;
   /** true হলে মালিক নামজারিকৃত (খারিজ) — মূল খতিয়ানের হিসাবে গণ্য হবে না */
   mutated?: boolean;
   totalLand?: number;

@@ -493,6 +493,24 @@ export const OwnerForm = ({
                     />
                     <span className="min-w-0">মৃত মালিক (ওয়ারিশ)</span>
                   </label>
+
+                  <label
+                    className={`print-hide inline-flex w-fit max-w-full min-w-0 cursor-pointer select-none items-center gap-2 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-semibold shadow-2xs transition ${
+                      owner.noPossession
+                        ? "border-sky-400 bg-linear-to-r from-sky-50 to-cyan-50 text-sky-800 dark:border-sky-500/70 dark:from-sky-950/60 dark:to-cyan-950/50 dark:text-sky-300"
+                        : "border-slate-200/90 bg-white/85 text-slate-700 hover:border-emerald-300 dark:border-teal-700/80 dark:bg-[#0b4251]/70 dark:text-slate-200 dark:hover:border-teal-500/70"
+                    }`}
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={!!owner.noPossession}
+                      onChange={(e) => onOwnerChange(index, "noPossession", e.target.checked)}
+                      onClick={(e) => e.stopPropagation()}
+                      className="h-4 w-4 shrink-0 cursor-pointer rounded accent-sky-600"
+                    />
+                    <span className="min-w-0">দখল নেই</span>
+                  </label>
                 </div>
               </div>
 
