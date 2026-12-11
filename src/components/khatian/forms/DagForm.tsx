@@ -411,7 +411,7 @@ export default function DagForm({
                 setShowQuickFill(false);
                 setQuickFillAmount("");
               }}
-              className="rounded-lg border border-slate-300/80 bg-linear-to-b from-white to-slate-100 px-4 py-2 font-semibold text-slate-700 shadow-sm transition hover:from-slate-100 hover:to-slate-200 dark:border-blue-700/70 dark:bg-linear-to-b dark:text-slate-100 dark:hover:from-[#0d3d63] dark:hover:to-[#115e59]"
+              className="rounded-lg border border-slate-300/80 bg-linear-to-b from-white to-slate-100 px-4 py-2 font-semibold text-slate-700 shadow-sm transition hover:from-slate-100 hover:to-slate-200 dark:border-blue-700/70 dark:bg-linear-to-b dark:from-[#0d3d63] dark:to-[#082c4c] dark:text-slate-100 dark:hover:from-[#0d3d63] dark:hover:to-[#115e59]"
             >
               বাতিল
             </button>
