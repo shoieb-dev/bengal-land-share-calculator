@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { X, Plus } from "lucide-react";
+import { TriangleAlert, Check, X, Plus } from "lucide-react";
 import { parseNumber, toBengaliNumber } from "@/lib/conversions/numberConversion";
 import { showToast } from "@/lib/utils/toast";
 
@@ -98,20 +98,68 @@ export default function BulkAddDagModal({ show, onClose, onAdd }: BulkAddDagModa
           </div>
 
           {/* Preview */}
-          {dagNumbers && landAmount && (
-            <div className="bg-blue-900 border border-blue-700 p-3 rounded text-sm">
-              <p className="text-blue-200 mb-1">প্রিভিউ:</p>
-              <p className="text-gray-300">
-                {toBengaliNumber(numbers.length)} টি দাগ
-                {landAmounts.length === 1
-                  ? `, প্রতিটিতে ${landAmounts[0]} শতক`
-                  : landAmounts.length === numbers.length
-                    ? `: ${numbers.map((number, index) => `${number} দাগে ${landAmounts[index]} শতক`).join(", ")}`
-                    : `; ${toBengaliNumber(landAmounts.length)} টি জমির পরিমাণ দেওয়া হয়েছে, দাগের সংখ্যার সঙ্গে মিলতে হবে`}
-              </p>
-              <p className="text-blue-100 font-semibold mt-1">মোট জমি: {toBengaliNumber(totalLand.toFixed(2))} শতক</p>
-            </div>
-          )}
+          {dagNumbers &&
+            landAmount &&
+            (() => {
+              const isMatched =
+                numbers.length > 0 && (landAmounts.length === 1 || numbers.length === landAmounts.length);
+
+              return (
+                <div
+                  className={`rounded-xl border p-3.5 text-sm shadow-xs ring-1 ring-inset transition-all duration-200 ${
+                    isMatched
+                      ? "border-emerald-400 bg-linear-to-br from-emerald-50 via-[#f0fdfa] to-[#ccfbf1] text-emerald-900 ring-[#ffffff] dark:border-[#2dd4bf] dark:from-[#063f4f] dark:via-[#053544] dark:to-[#042c38] dark:text-[#ccfbf1] dark:ring-[#5eead4]/20"
+                      : "border-[#f59e0b] bg-linear-to-br from-[#fffbeb] via-yellow-50 to-[#fef3c7] text-[#78350f] ring-[#ffffff] dark:border-[#fbbf24]/70 dark:from-[#3b2608] dark:via-[#2e1e07] dark:to-[#241705] dark:text-[#fde68a] dark:ring-[#fbbf24]/15"
+                  }`}
+                >
+                  <div className="mb-2 flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold tracking-wide uppercase opacity-90">প্রিভিউ</span>
+
+                    {isMatched ? (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:border-emerald-400/40 dark:bg-emerald-500/20 dark:text-emerald-300">
+                        <Check size={16} aria-hidden="true" /> মিলে গেছে ({toBengaliNumber(numbers.length)} দাগ)
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-[#f59e0b]/40 bg-[#f59e0b]/15 px-2.5 py-0.5 text-xs font-semibold text-[#b45309] dark:border-[#fbbf24]/40 dark:bg-[#f59e0b]/20 dark:text-[#fcd34d]">
+                        <TriangleAlert size={16} aria-hidden="true" /> সংখ্যা মেলেনি
+                      </span>
+                    )}
+                  </div>
+
+                  {landAmounts.length === 1 && numbers.length > 0 ? (
+                    <p className="text-xs leading-relaxed text-emerald-700 dark:text-[#99f6e4]">
+                      {toBengaliNumber(numbers.length)} টি দাগ, প্রতিটিতে{" "}
+                      <span className="font-semibold">{toBengaliNumber(landAmounts[0])}</span> শতক
+                    </p>
+                  ) : numbers.length === landAmounts.length && numbers.length > 0 ? (
+                    <div className="flex flex-wrap gap-1.5">
+                      {numbers.map((number, index) => (
+                        <span
+                          key={index}
+                          className="inline-flex items-center rounded-lg border border-emerald-500/30 bg-[#ffffff]/80 px-2 py-0.5 text-xs font-medium text-emerald-900 dark:border-[#2dd4bf]/30 dark:bg-[#0b4555]/80 dark:text-[#e6fffb]"
+                        >
+                          {toBengaliNumber(number)} দাগ:{" "}
+                          <strong className="ml-1 font-bold">{toBengaliNumber(landAmounts[index])}</strong>
+                          <span className="ms-1">শতক</span>
+                        </span>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-xs leading-relaxed">
+                      {toBengaliNumber(numbers.length)} টি দাগ এবং {toBengaliNumber(landAmounts.length)} টি জমির পরিমাণ
+                      দেওয়া হয়েছে—দাগের সংখ্যার সঙ্গে মিলতে হবে।
+                    </p>
+                  )}
+
+                  <div className="mt-2.5 flex items-center justify-between border-t border-emerald-500/20 pt-2 dark:border-[#2dd4bf]/20">
+                    <span className="text-xs font-medium opacity-85">মোট জমি</span>
+                    <span className="text-sm font-bold text-emerald-700 dark:text-[#5eead4]">
+                      {toBengaliNumber(totalLand.toFixed(2))} শতক
+                    </span>
+                  </div>
+                </div>
+              );
+            })()}
         </div>
 
         <div className="flex gap-3 justify-end mt-6">
