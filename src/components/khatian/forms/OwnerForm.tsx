@@ -107,7 +107,7 @@ export const OwnerForm = ({
   const confirmResetOwner = () => {
     if (pendingReset === null) return;
 
-    const ownerName = owners[pendingReset].name || `মালিক #${pendingReset + 1}`;
+    const ownerName = owners[pendingReset].name || `${toBengaliNumber(pendingReset + 1)} নং মালিক`;
     onOwnerChange(pendingReset, "ana", 0);
     onOwnerChange(pendingReset, "gonda", 0);
     onOwnerChange(pendingReset, "kora", 0);
