@@ -6,7 +6,7 @@ import { Copy, EllipsisVertical, GripVertical, Plus, RotateCcw, Trash2, Users } 
 import { useDragAndDrop } from "@/hooks/useDragAndDrop";
 import { showToast } from "@/lib/utils/toast";
 import { computeHeirShares } from "@/lib/utils/heirShare";
-import { calculateShareRatio } from "@/lib/utils/validation";
+import { calculateShareRatio, ratioToAnaGonda } from "@/lib/utils/validation";
 import ConfirmDialog from "@/components/common/ConfirmDialog";
 import BulkAddOwnerModal from "../modals/BulkAddOwnerModal";
 import OwnerPresetControls, { HeirTemplateDropdown, OwnerPresetDropdown } from "./OwnerPresetControls";
@@ -129,6 +129,15 @@ export const OwnerForm = ({
     onOwnerChange(index, "kora", previousOwner.kora);
     onOwnerChange(index, "kranti", previousOwner.kranti);
     onOwnerChange(index, "til", previousOwner.til);
+  };
+
+  const setOwnerShare = (index: number, ratio: number) => {
+    const share = ratioToAnaGonda(ratio);
+    onOwnerChange(index, "ana", share.ana);
+    onOwnerChange(index, "gonda", share.gonda);
+    onOwnerChange(index, "kora", share.kora);
+    onOwnerChange(index, "kranti", share.kranti);
+    onOwnerChange(index, "til", share.til);
   };
 
   const toggleOwnerSelection = (index: number) => {
@@ -311,9 +320,62 @@ export const OwnerForm = ({
                 </div>
 
                 <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2">
-                  <span className="inline-flex max-w-full items-center rounded-full border border-emerald-300/90 bg-linear-to-r from-emerald-50 to-teal-50 px-3 py-1 text-sm font-bold text-emerald-900 shadow-2xs dark:border-emerald-500/40 dark:from-emerald-950/80 dark:to-teal-950/80 dark:text-emerald-200">
-                    মালিকানা: {toBengaliNumber((calculateShareRatio(owner) * 100).toFixed(2))}%
-                  </span>
+                  {(() => {
+                    const otherOwnersShare = owners.reduce(
+                      (sum, otherOwner, otherIndex) =>
+                        otherIndex === index ? sum : sum + calculateShareRatio(otherOwner),
+                      0,
+                    );
+                    const remainingRatio = Math.max(0, 1 - otherOwnersShare);
+                    const remainingShare = ratioToAnaGonda(remainingRatio);
+
+                    return (
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="mr-0.5 text-xs font-semibold text-emerald-800 dark:text-emerald-100">
+                          দ্রুত অংশ:
+                        </span>
+                        {[2, 3, 4, 8].map((denominator) => (
+                          <button
+                            key={denominator}
+                            type="button"
+                            draggable={false}
+                            onPointerDown={(event) => event.stopPropagation()}
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              setOwnerShare(index, 1 / denominator);
+                            }}
+                            className="rounded-full border border-emerald-300/80 bg-linear-to-b from-white to-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800 shadow-xs transition hover:-translate-y-px hover:from-emerald-50 hover:to-teal-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:border-teal-500/60 dark:from-teal-900/80 dark:to-emerald-950/90 dark:text-emerald-100 dark:hover:from-teal-800/80 dark:hover:to-emerald-900/80"
+                            title={`${toBengaliNumber(denominator)} ভাগের ১ অংশ দিন`}
+                          >
+                            {toBengaliNumber(1)}/{toBengaliNumber(denominator)}
+                          </button>
+                        ))}
+                        <button
+                          type="button"
+                          draggable={false}
+                          disabled={remainingRatio === 0}
+                          onPointerDown={(event) => event.stopPropagation()}
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            setOwnerShare(index, remainingRatio);
+                          }}
+                          className="rounded-full border border-teal-300/80 bg-linear-to-b from-teal-100 to-emerald-100 px-2.5 py-1 text-xs font-semibold text-teal-900 shadow-xs transition hover:-translate-y-px hover:from-teal-200 hover:to-emerald-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-teal-500/60 dark:from-teal-900/90 dark:to-emerald-950/90 dark:text-emerald-100 dark:hover:from-teal-800/90 dark:hover:to-emerald-900/90"
+                          title={`অবশিষ্ট অংশ দিন (${toBengaliNumber(remainingShare.ana)} আনা)`}
+                        >
+                          বাকি অংশ দিন
+                        </button>
+                      </div>
+                    );
+                  })()}
+                  <div className="flex items-center gap-2">
+                    <span
+                      aria-hidden="true"
+                      className="hidden h-6 w-px shrink-0 bg-emerald-300/80 sm:block dark:bg-teal-500/60"
+                    />
+                    <span className="inline-flex max-w-full items-center rounded-full border border-emerald-300/90 bg-linear-to-r from-emerald-50 to-teal-50 px-3 py-1 text-sm font-bold text-emerald-900 shadow-2xs dark:border-emerald-500/40 dark:from-emerald-950/80 dark:to-teal-950/80 dark:text-emerald-200">
+                      মালিকানা: {toBengaliNumber((calculateShareRatio(owner) * 100).toFixed(2))}%
+                    </span>
+                  </div>
                 </div>
               </div>
 
