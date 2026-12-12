@@ -284,6 +284,8 @@ function OwnerPresetManager({
   const [selectedId, setSelectedId] = useState("");
   const [name, setName] = useState("");
   const [members, setMembers] = useState<Owner[]>([]);
+  const [focusNameOnNextRender, setFocusNameOnNextRender] = useState(false);
+  const nameInputRef = useRef<HTMLInputElement>(null);
   const filteredPresets = presets.filter((preset) => {
     const query = searchTerm.trim().toLocaleLowerCase();
     return (
@@ -293,7 +295,14 @@ function OwnerPresetManager({
     );
   });
 
+  useEffect(() => {
+    if (!focusNameOnNextRender) return;
+    nameInputRef.current?.focus();
+    setFocusNameOnNextRender(false);
+  }, [focusNameOnNextRender]);
+
   const selectPreset = (id: string) => {
+    setFocusNameOnNextRender(false);
     if (selectedId === id) {
       setSelectedId("");
       setName("");
@@ -311,6 +320,7 @@ function OwnerPresetManager({
     setSelectedId("");
     setName("");
     setMembers([createBlankOwner()]);
+    setFocusNameOnNextRender(true);
   };
 
   const loadCurrentOwners = () => {
@@ -426,6 +436,7 @@ function OwnerPresetManager({
         {(selectedId || members.length > 0) && (
           <>
             <input
+              ref={nameInputRef}
               value={name}
               onChange={(event) => setName(event.target.value)}
               placeholder="টেমপ্লেটের নাম"
@@ -617,6 +628,8 @@ function HeirTemplateManager({ templates, searchTerm }: { templates: HeirTemplat
   const [selectedId, setSelectedId] = useState("");
   const [name, setName] = useState("");
   const [heirs, setHeirs] = useState<Array<Pick<Heir, "name" | "relation" | "mutated">>>([]);
+  const [focusNameOnNextRender, setFocusNameOnNextRender] = useState(false);
+  const nameInputRef = useRef<HTMLInputElement>(null);
   const filteredTemplates = templates.filter((template) => {
     const query = searchTerm.trim().toLocaleLowerCase();
     return (
@@ -626,7 +639,14 @@ function HeirTemplateManager({ templates, searchTerm }: { templates: HeirTemplat
     );
   });
 
+  useEffect(() => {
+    if (!focusNameOnNextRender) return;
+    nameInputRef.current?.focus();
+    setFocusNameOnNextRender(false);
+  }, [focusNameOnNextRender]);
+
   const selectTemplate = (id: string) => {
+    setFocusNameOnNextRender(false);
     if (selectedId === id) {
       setSelectedId("");
       setName("");
@@ -644,6 +664,7 @@ function HeirTemplateManager({ templates, searchTerm }: { templates: HeirTemplat
     setSelectedId("");
     setName("");
     setHeirs([{ name: "", relation: "son" }]);
+    setFocusNameOnNextRender(true);
   };
 
   const save = (updateSelected: boolean) => {
@@ -745,6 +766,7 @@ function HeirTemplateManager({ templates, searchTerm }: { templates: HeirTemplat
         {(selectedId || heirs.length > 0) && (
           <>
             <input
+              ref={nameInputRef}
               value={name}
               onChange={(event) => setName(event.target.value)}
               placeholder="টেমপ্লেটের নাম"
