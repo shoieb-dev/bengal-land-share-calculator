@@ -420,7 +420,7 @@ export default function DagForm({
       )}
 
       {dags.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-sky-200/80 bg-white/60 py-8 text-center text-slate-500 dark:border-blue-700/60 dark:bg-[#0b3557]/50 dark:text-slate-300">
+        <div className="rounded-xl py-8 text-center text-slate-500 dark:text-slate-300">
           <p className="mb-2">কোনো দাগ যোগ করা হয়নি</p>
           <p className="text-sm">নিচের বাটনে ক্লিক করে দাগ যোগ করুন</p>
         </div>
