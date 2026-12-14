@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { anaOptions, gondaOptions, koraOptions, krantiOptions, tilOptions } from "@/lib/constants/options";
 import { Heir, Owner } from "@/lib/types";
 import { toBengaliNumber } from "@/lib/conversions/numberConversion";
-import { Copy, EllipsisVertical, GripVertical, Plus, RotateCcw, Trash2, Users } from "lucide-react";
+import { Copy, EllipsisVertical, GripVertical, Plus, RotateCcw, Trash2, Users, UserGroup } from "lucide-react";
 import { useDragAndDrop } from "@/hooks/useDragAndDrop";
 import { showToast } from "@/lib/utils/toast";
 import { computeHeirShares } from "@/lib/utils/heirShare";
@@ -582,7 +582,7 @@ export const OwnerForm = ({
                   <div className="mb-2.5 flex min-w-0 flex-col gap-2 border-b border-teal-200/70 pb-2 sm:flex-row sm:items-center sm:justify-between dark:border-teal-700/60">
                     <div className="flex min-w-0 items-center gap-2">
                       <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-teal-300/80 bg-linear-to-b from-teal-500 to-emerald-700 text-white shadow-2xs dark:border-teal-400/35 dark:from-teal-500 dark:to-teal-800">
-                        <Users size={14} strokeWidth={2.2} aria-hidden="true" />
+                        <UserGroup size={14} strokeWidth={2.2} aria-hidden="true" />
                       </span>
                       <span className="truncate text-sm font-bold text-teal-950 dark:text-teal-100">
                         ওয়ারিশ তালিকা
