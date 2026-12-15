@@ -1,18 +1,8 @@
 "use client";
 
+import Image from "next/image";
 import { ReactNode, useEffect, useState } from "react";
-import {
-  FilePlus2,
-  FileText,
-  ChevronDown,
-  Layout,
-  LibraryBig,
-  Menu,
-  Redo2,
-  Scale,
-  ScrollText,
-  Undo2,
-} from "lucide-react";
+import { FilePlus2, FileText, ChevronDown, Layout, LibraryBig, Menu, Redo2, Scale, Undo2 } from "lucide-react";
 import { toBengaliNumber } from "@/lib/conversions/numberConversion";
 import { ShortcutHints } from "../ShortcutHints";
 import CloudSyncPanel from "./CloudSyncPanel";
@@ -113,33 +103,30 @@ export default function Header({
     >
       <div className="relative flex min-h-10 items-center gap-2">
         <div
-          className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl border border-slate-300/80 bg-white/85 px-3 py-1.5 text-slate-900 shadow-md shadow-slate-900/10 backdrop-blur-md transition-all duration-200 md:flex-none dark:border-white/15 dark:bg-slate-900/75 dark:text-slate-50 dark:shadow-black/20"
+          className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden rounded-xl border border-slate-300/80 bg-white/85 px-2 py-1 text-slate-900 shadow-md shadow-slate-900/10 backdrop-blur-md transition-all duration-200 sm:px-3 md:flex-none dark:border-white/15 dark:bg-slate-900/75 dark:text-slate-50 dark:shadow-black/20"
           aria-label="খতিয়ান হিসাব"
         >
-          <span
-            className={`flex shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-sky-500 to-teal-600 text-white shadow-md shadow-teal-950/30 transition-all duration-200 ${
-              isCompact ? "h-8 w-8" : "h-11 w-11"
+          <Image
+            src="/logo.png"
+            alt="logo"
+            width={384}
+            height={256}
+            priority
+            aria-hidden="true"
+            className={`shrink-0 w-auto object-contain object-left transition-all duration-200 ${
+              isCompact ? "h-8 sm:h-9" : "h-11 sm:h-12"
             }`}
-          >
-            <ScrollText size={isCompact ? 17 : 22} />
-          </span>
-          <span className="min-w-0">
-            <span
-              className={`block truncate font-bold leading-tight transition-all duration-200 ${
-                isCompact ? "text-sm" : "text-base sm:text-lg"
-              }`}
-            >
-              খতিয়ান হিসাব
-            </span>
-            <span
-              aria-hidden={isCompact}
-              className={`block overflow-hidden whitespace-normal text-xs leading-tight text-gray-600 transition-all duration-200 dark:text-gray-400 md:whitespace-nowrap ${
-                isCompact ? "mt-0 max-h-0 opacity-0" : "mt-0.5 max-h-8 opacity-100"
-              }`}
-            >
-              জমির মালিকানা ও বণ্টন হিসাব
-            </span>
-          </span>
+          />
+          <Image
+            src="/logotext.png"
+            alt="Khatian Pro"
+            width={384}
+            height={256}
+            priority
+            className={`min-w-0 rounded-lg w-auto object-contain object-left transition-all duration-200 ${
+              isCompact ? "h-8 sm:h-9" : "h-11 sm:h-12"
+            }`}
+          />
         </div>
 
         <span aria-hidden="true" className="hidden h-6 w-px bg-gray-200 dark:bg-white/10 md:block" />
