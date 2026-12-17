@@ -1,96 +1,102 @@
 # 🧮 Khatiyan Calculator
 
-A React-based web application to calculate **land ownership shares** from Bangladeshi **Khatiyan (খতিয়ান)** records.  
-It helps convert **Ana, Gonda, Kora, Kranti, and Til** units into **decimal (শতক)** and distribute shares across multiple owners and plots automatically.
+A React & Next.js web application to calculate **land ownership shares** from Bangladeshi **Khatiyan (খতিয়ান)** records.  
+It converts **Ana, Gonda, Kora, Kranti, and Til (আনা–গন্ডা–কড়া–ক্রান্তি–তিল)** into **decimal (শতক)** and distributes shares across multiple owners, heirs, and plots (**দাগ**).
 
 ---
 
 ## 🚀 Features
 
-### ✅ Khatiyan & Basic Input
+### ✅ Khatiyan & Plot (`দাগ`) Input
+
 - 🏷️ Input Khatiyan number (optional)
 - 📏 Input total land in **শতক (decimal)**
-- 📚 Add multiple **plots (দাগ)** with individual land amounts
-- 🔤 RTL Bengali UI (Noto Sans Bengali font)
+- 📚 Add single or multiple **plots (`দাগ`)** with individual or shared land amounts and live preview validation
+- 🏷️ Optional dag-level multi-entry **`গং`** allocation to add separate owner groups and Ana–Gonda–Kora–Kranti–Til shares for a plot, allocating remaining entitlement from general/`এজমালী` land
+- 🔤 RTL Bengali UI (`Noto Sans Bengali`) with Light and Dark theme support
 
-### 👤 Owner Management
-- 👤 Add multiple **owners** with their share in **Ana–Gonda–Kora–Kranti–Til**
-- 👨‍👩‍👧‍👦 **Heir calculations**: support for deceased owners and automatic heir inheritance
-- 👥 Owner groups (সম্পত্তির মালিকানা দলের রূপরেখা)
+### 👤 Owner & Heir Management
+
+- 👤 Add single or multiple **owners** with shares in **Ana–Gonda–Kora–Kranti–Til**
+- ⚡ **Quick Share (`দ্রুত অংশ`)** presets (`১/২`, `১/৩`, `১/৪`, `১/৮`), copy from above, and **remaining share (`বাকি অংশ দিন`)** helper for faster entry
+- 🚫 **No Possession (`দখল নেই`)** support to keep share records accurate while zeroing out possessed land where applicable
+- 👨‍👩‍👧‍👦 **Heir calculations**: support for deceased owners (`মৃত মালিক (ওয়ারিশ)`) and automatic heir distribution
+- 👥 Owner groups (`সম্পত্তির মালিকানা দলের রূপরেখা`) & mutation (`নামজারি`) tracking
 
 ### 📐 Logic & Validation
-- 🔁 Automatic conversion to decimal (শতক)
-- 🧮 Precise land-share mathematics using `heirShare.ts` and family-tree rules
-- ❌ Form-level validation (`validation.ts`) — catches invalid dags, missing ratios, broken heir chains before computation
-- ⚡ Lazy evaluation to avoid recalculating the whole result when only one field changes
-- 🏷️ Optional dag-level multi-entry `গং` allocation lets users add separate owner groups and Ana–Gonda–Kora–Kranti–Til shares for one dag; remaining entitlement is allocated from general/`এজমালী` land
 
-### 📊 Result Views
-- 📈 **ResultCharts** — visual charts of shares per owner and per plot
-- 📋 **ResultTable** — printable result table with per-owner and per-plot breakdown
-- 🗂️ `EffectiveAnaCell`, `GondaKoraCell`, `GondaKoraText` — reusable share-rendering components
+- 🔁 Automatic conversion between fractional shares and decimal (`শতক`) / `গন্ডা-কড়া`
+- 🧮 Precise land-share mathematics via `heirShare.ts` and family-tree rules
+- ❌ Form-level validation (`validation.ts`) catching invalid dags, ratios, or heir chains before calculation
+- ⚡ Lazy evaluation to avoid unnecessary full recalculations on single-field edits
 
-### 💾 Persistence & Templates
-- 💾 LocalStorage-based storage (`storage.ts`) with manual + automatic save
-- 🗂️ Saved Khatiyan library (`khatiyanLibrary.ts`, `SavedKhatiyansModal`)
-- 📋 Template system (`TemplateModal`, `ComplexTemplateModal`) — save/load a khatiyan as a template
-- 🆕 EntryList & EntryRow — list + add/edit of saved khatiyan records
+### 📊 Result Views & Export
 
-### 📤 Export & Sharing
-- 📄 Printable & exportable result table / PDF (`pdfExport.ts`)
+- 📈 **ResultCharts** — visual breakdown of shares per owner and per plot
+- 📋 **ResultTable** — detailed and printable breakdown per owner and per plot
+- 🗂️ Reusable share-rendering cells (`EffectiveAnaCell`, `GondaKoraCell`, `GondaKoraText`)
+- 📄 Printable layout & PDF export (`pdfExport.ts`)
 - 🖼️ PNG image export (`imageExportDom.ts`, `exportStyles.ts`)
-- 🔗 Shareable khatiyan records across the application
 
-### 📱 UI / Device
-- 📱 Fully mobile-responsive design (optimized for small screens)
-- 🎨 Clean Tailwind styling with warning/error states (`ErrorModal`)
-- 🍞 Toast notifications (`toast.ts`)
-- 🧭 Dark/light theme hooks (`useTheme.ts`)
-- ⌨️ Keyboard shortcuts (`useKeyboardShortcuts*`, `ShortcutHints`) — fast navigation without the mouse
-- ↩️ Undo/Redo (`useWorkspaceHistory`) — 50-step workspace history (Ctrl+Z / Ctrl+Y)
+### 💾 Persistence, Templates & Cloud Sync
 
-### ⌨️ Keyboard Shortcuts
-| Keys | Action |
-| ---- | ------ |
-| `Alt + N` | নতুন মালিক যোগ করুন (new owner) |
-| `Alt + Shift + N` | নতুন খতিয়ান শুরু করুন (snapshot current work first) |
-| `Ctrl + S` | সংরক্ষণ করুন (manual save) |
-| `Ctrl + O` | লাইব্রেরি খুলুন (saved khatiyans) |
-| `Ctrl + Enter` | ফলাফল হিসাব করুন (calculate) |
-| `Ctrl + Z` / `Ctrl + Y` | আগে / পরে (undo / redo, ৫০ ধাপ) |
-| `Esc` | সব পপআপ/মোডাল বন্ধ করুন |
+- 💾 LocalStorage persistence (`storage.ts`) with manual and automatic saving, plus JSON backup/import
+- 🗂️ Saved Khatiyan library (`khatiyanLibrary.ts`, `SavedKhatiyansModal`) and record list/row management (`EntryList`, `EntryRow`)
+- 📋 Template system (`TemplateModal`, `ComplexTemplateModal`, `templates.ts`) for saving and reusing khatiyan and owner presets
+- ↩️ **Undo / Redo** (`useWorkspaceHistory`) with up to 50 workspace steps (`Ctrl + Z` / `Ctrl + Y`)
+
+### ⌨️ Productivity & UX
+
+- 📱 Responsive layout designed for desktop, tablet, and mobile screens
+- 🧭 Light and Dark mode support (`useTheme.ts`)
+- 🎨 Warning/error modals (`ErrorModal`) and toast notifications (`toast.ts`)
+- ⌨️ Keyboard shortcuts (`useKeyboardShortcuts*`, `ShortcutHints`)
+
+---
+
+## ⌨️ Keyboard Shortcuts
+
+| Keys                    | Action                                               |
+| ----------------------- | ---------------------------------------------------- |
+| `Alt + N`               | নতুন মালিক যোগ করুন (New owner)                      |
+| `Alt + Shift + N`       | নতুন খতিয়ান শুরু করুন (Snapshot current work first) |
+| `Ctrl + S`              | সংরক্ষণ করুন (Manual save)                           |
+| `Ctrl + O`              | লাইব্রেরি খুলুন (Saved khatiyans)                    |
+| `Ctrl + Enter`          | ফলাফল হিসাব করুন (Calculate)                         |
+| `Ctrl + Z` / `Ctrl + Y` | আগে / পরে (Undo / Redo, up to 50 steps)              |
+| `Esc`                   | সব পপআপ/মোডাল বন্ধ করুন (Close modals/popups)        |
 
 ---
 
 ## 🧱 Tech Stack
 
-- ⚛️ React (Next.js)
-- 🎨 Tailwind CSS (`tailwind.config`)
-- 💾 Local state management with React Hooks (`useState`, `useReducer` where applicable)
-- 🈺 Noto Sans Bengali (Google Fonts)
-- 📖 TypeScript (strict types in `src/lib/types/index.ts`)
-- 🗄️ LocalStorage persistence
-- 📤 Export: PDF + PNG
+- ⚛️ **Framework:** React / Next.js (TypeScript)
+- 🎨 **Styling:** Tailwind CSS
+- 🔤 **Typography:** Noto Sans Bengali (Google Fonts)
+- 💾 **Local Persistence & State:** React Hooks, LocalStorage, JSON backup/import
+- ☁️ **Cloud Sync (Optional):** Firebase Authentication & Cloud Firestore
+- 📤 **Exports:** PDF & PNG (`pdfExport.ts`, `imageExportDom.ts`)
 
 ---
 
 ## 📁 Project Structure
 
-```
+````text
 src/
-  app/            # Next.js pages & layout
+  app/                  # Next.js pages, layout, and global styles
   components/
     khatian/
-      forms/          # KhatiyanHeaderForm, OwnerForm
-      modals/         # SavedKhatiyans, Template, EntryList/Row, PDFOptions
-      visualization/  # ResultCharts, ResultTable (+ shared cells)
-    common/             # ErrorModal
+      forms/            # KhatiyanHeaderForm, OwnerForm, DagForm, presets
+      modals/           # SavedKhatiyans, Template, EntryList/Row, PDFOptions, Bulk Add
+      visualization/    # ResultCharts, ResultTable, shared share-rendering cells
+    common/               # ErrorModal, ConfirmDialog, shared UI components
+  hooks/                  # useTheme, useDragAndDrop, useWorkspaceHistory, keyboard shortcuts
   lib/
-    constants/     # templates.ts
-    exports/       # pdf, png, image export utilities
-    types/         # shared TypeScript types
-    utils/         # heirShare, validation, khatiyanLibrary, storage, toasts
-```
+    constants/            # templates.ts and unit/option constants
+    exports/              # pdfExport.ts, imageExportDom.ts, exportStyles.ts
+    firebase/             # Firebase client init & Firestore sync helpers
+    types/                # Shared TypeScript interfaces and types
+    utils/                # heirShare.ts, validation.ts, khatiyanLibrary.ts, storage.ts, toast.ts
 
 ---
 
@@ -103,19 +109,22 @@ src/
 ### Install
 ```bash
 npm install
-```
+````
 
 ### Run dev server
+
 ```bash
 npm run dev
 ```
 
 ### Build (production)
+
 ```bash
 npm run build
 ```
 
 ### Lint
+
 ```bash
 npm run lint
 ```
