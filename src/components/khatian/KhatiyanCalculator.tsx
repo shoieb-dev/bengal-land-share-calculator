@@ -800,9 +800,7 @@ export default function KhatiyanCalculator() {
 
       dags.forEach((dag, dagIndex) => {
         ownersWithTotalLand.forEach((owner, ownerIndex) => {
-          const land = owner.noPossession
-            ? 0
-            : parseFloat(dagAllocations[dagIndex][ownerIndex].toFixed(4));
+          const land = owner.noPossession ? 0 : parseFloat(dagAllocations[dagIndex][ownerIndex].toFixed(4));
 
           // মালিকের মূল রো (মৃত হলে muted + [মৃত] ট্যাগ দিয়ে দেখানো হবে)
           newResult.push({
