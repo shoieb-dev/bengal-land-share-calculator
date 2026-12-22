@@ -20,9 +20,9 @@ import {
   saveToLocalStorage,
   setAutoSaveEnabled as setStorageAutoSave,
 } from "@/lib/utils/storage";
-import { normalizeShares } from "@/lib/utils/validation";
+import { getGongShareRatio } from "@/lib/utils/plotAllocation";
+import { calculateKhatianResult } from "@/lib/utils/calculateKhatianResult";
 import { computeHeirShares } from "@/lib/utils/heirShare";
-import { allocateDagLand, getGongShareRatio } from "@/lib/utils/plotAllocation";
 import { showToast } from "@/lib/utils/toast";
 import { useWorkspaceHistory } from "@/hooks/useWorkspaceHistory";
 import { useTheme } from "@/hooks/useTheme";
@@ -56,11 +56,25 @@ import { readSyncTombstones } from "@/lib/utils/syncMetadata";
 import { KhatiyanTemplate } from "@/lib/constants/templates";
 import { Calculator, LibraryBig, LoaderCircle, RotateCcw, Save } from "lucide-react";
 import ComplexTemplateModal from "./modals/ComplexTemplateModal";
+import DagAnalysis from "./visualization/DagAnalysis";
+import NavigationSidebar, { DagSubview, KhatianSubview, MainSection, ReportSubview } from "./ui/NavigationSidebar";
+import { ResultCharts } from "./visualization/ResultCharts";
+import { downloadPDF } from "@/lib/exports/pdfExport";
+import { downloadImage } from "@/lib/exports/imageExportDom";
 
 // Main Component
 export default function KhatiyanCalculator() {
   const { theme, toggleTheme, mounted } = useTheme();
   const { status: authStatus, user } = useAuth();
+  const [activeSection, setActiveSection] = useState<MainSection>(() => {
+    if (typeof window === "undefined") return "khatian";
+    const section = window.location.hash.match(/^#(khatian|dag-analysis|reports)(?:\/|$)/)?.[1];
+    return (section as MainSection) || "khatian";
+  });
+  const [khatianSubview, setKhatianSubview] = useState<KhatianSubview>("new");
+  const [dagSubview, setDagSubview] = useState<DagSubview>("plot-allocation");
+  const [reportSubview, setReportSubview] = useState<ReportSubview>("summary");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [dags, setDags] = useState<Dag[]>([]);
   const [owners, setOwners] = useState<Owner[]>([]);
   const [result, setResult] = useState<ResultRow[]>([]);
@@ -131,6 +145,28 @@ export default function KhatiyanCalculator() {
   const cloudLibraryLoaded = useRef(false);
   const [activeEntryId, setActiveEntryId] = useState<string | null>(null);
   const [autoSaveEnabled, setAutoSaveEnabled] = useState(true);
+  const [selectedReportId, setSelectedReportId] = useState<string>("workspace");
+
+  useEffect(() => {
+    const readHash = () => {
+      const match = window.location.hash.match(/^#(khatian|dag-analysis|reports)(?:\/([^/?]+))?/);
+      if (!match) return;
+      setActiveSection(match[1] as MainSection);
+      if (match[1] === "khatian") setKhatianSubview((match[2] as KhatianSubview) || "new");
+      if (match[1] === "dag-analysis") setDagSubview((match[2] as DagSubview) || "plot-allocation");
+      if (match[1] === "reports") setReportSubview((match[2] as ReportSubview) || "summary");
+    };
+    readHash();
+    window.addEventListener("hashchange", readHash);
+    return () => window.removeEventListener("hashchange", readHash);
+  }, []);
+
+  const updateNavigation = (section: MainSection, subview?: string) => {
+    setActiveSection(section);
+    setSidebarOpen(false);
+    const hash = subview ? `#${section}/${subview}` : `#${section}`;
+    window.history.replaceState(null, "", hash);
+  };
 
   // ─── Undo/Redo (coarse workspace snapshots on discrete actions) ───
   const history = useWorkspaceHistory();
@@ -403,6 +439,8 @@ export default function KhatiyanCalculator() {
     setErrors([]);
     setActiveEntryId(entry.id);
     setShowLibraryModal(false);
+    setKhatianSubview("new");
+    updateNavigation("khatian", "new");
     showToast(`“${entry.name}” খোলা হয়েছে`, "success");
   };
 
@@ -775,66 +813,12 @@ export default function KhatiyanCalculator() {
         return;
       }
 
-      const newResult: ResultRow[] = [];
-
-      // ─── Mutation: দ্বৈত মডেল ───
-      const normalized = normalizeShares(owners);
-      const dagAllocations = allocateDagLand(
-        owners,
-        dags,
-        normalized.map(({ effectiveShare }) => effectiveShare),
-      );
-
-      const ownersWithTotalLand = normalized.map(({ owner, originalShare, effectiveShare }, ownerIndex) => {
-        const total = owner.noPossession
-          ? 0
-          : dagAllocations.reduce((sum, dagAllocation) => sum + dagAllocation[ownerIndex], 0);
-        return {
-          ...owner,
-          totalLand: parseFloat(total.toFixed(4)),
-          shareRatio: effectiveShare,
-          originalShare,
-          effectiveShare,
-        };
-      });
-
-      dags.forEach((dag, dagIndex) => {
-        ownersWithTotalLand.forEach((owner, ownerIndex) => {
-          const land = owner.noPossession ? 0 : parseFloat(dagAllocations[dagIndex][ownerIndex].toFixed(4));
-
-          // মালিকের মূল রো (মৃত হলে muted + [মৃত] ট্যাগ দিয়ে দেখানো হবে)
-          newResult.push({
-            dagName: dag.name,
-            landType: dag.landType || "নাল",
-            ownerName: owner.name,
-            land,
-            isDeceased: owner.deceased,
-          });
-
-          // ─── ওয়ারিশ বণ্টন: মৃত মালিকের জমি তার ওয়ারিশদের মধ্যে ভাগ ───
-          if (owner.deceased && owner.heirs && owner.heirs.length > 0) {
-            const heirShares = computeHeirShares(owner.heirs);
-            owner.heirs.forEach((heir) => {
-              const share = heirShares.shares[heir.id] ?? 0;
-              newResult.push({
-                dagName: dag.name,
-                landType: dag.landType || "নাল",
-                ownerName: heir.name,
-                land: parseFloat((land * share).toFixed(4)),
-                isHeir: true,
-                isHeirMutated: heir.mutated,
-                parentOwner: owner.name,
-                relation: heir.relation,
-              });
-            });
-          }
-        });
-      });
-
-      setResult(newResult);
-      setOwners(ownersWithTotalLand);
+      const calculation = calculateKhatianResult(owners, dags);
+      setResult(calculation.result);
+      setOwners(calculation.owners);
       setShowResult(true);
       setErrors([]);
+      setSelectedReportId("workspace");
 
       window.requestAnimationFrame(() => {
         window.requestAnimationFrame(() => {
@@ -874,6 +858,8 @@ export default function KhatiyanCalculator() {
         setShowTemplateModal(false);
         setShowComplexTemplateModal(false);
         setShowLoadModal(false);
+        setShowReverseModal(false);
+        setSidebarOpen(false);
       }
     };
   });
@@ -884,6 +870,25 @@ export default function KhatiyanCalculator() {
   const totalShareAna = (totalSharePercentage / 100) * 16;
   const anaDifference = totalShareAna - 16;
   const totalShareAnaStatus = anaDifference > 1e-10 ? "over" : anaDifference < -1e-10 ? "under" : "full";
+  const analysisSources = useMemo(
+    () => [
+      {
+        id: "workspace",
+        name: `${header.surveyType || "খতিয়ান"} ${header.khatiyanNo || ""} — ${header.mouja || "বর্তমান খতিয়ান"}`.trim(),
+        header,
+        owners,
+        dags,
+      },
+      ...libraryEntries.map((entry) => ({
+        id: `library:${entry.id}`,
+        name: entry.name,
+        header: entry.header,
+        owners: entry.owners,
+        dags: entry.dags,
+      })),
+    ],
+    [dags, header, libraryEntries, owners],
+  );
 
   // ─── Mutation-aware totals: সক্রিয়দের মূল অংশ ও খারিজ অংশ (ওয়ারিশের নামজারিসহ) ───
   const { activeSharePercentage, mutatedSharePercentage, hasMutatedOwners } = useMemo(() => {
@@ -936,11 +941,43 @@ export default function KhatiyanCalculator() {
     setOwners((previous) => previous.filter((_, index) => !indexes.includes(index)));
   };
 
+  const selectedReportEntry =
+    selectedReportId === "workspace" ? null : (libraryEntries.find((entry) => entry.id === selectedReportId) ?? null);
+  const selectedReportHeader = selectedReportEntry?.header ?? header;
+  const selectedReportOwners = selectedReportEntry?.owners ?? owners;
+  const selectedReportDags = selectedReportEntry?.dags ?? dags;
+  const selectedReportName =
+    selectedReportEntry?.name ||
+    (header.surveyType || header.khatiyanNo
+      ? `${header.surveyType || ""} ${header.khatiyanNo || ""} — ${header.mouja || "বর্তমান খতিয়ান"}`.trim()
+      : "বর্তমান খতিয়ান");
+  const selectedReportCalculation = useMemo(
+    () => calculateKhatianResult(selectedReportOwners, selectedReportDags),
+    [selectedReportOwners, selectedReportDags],
+  );
+  const selectedReportResult = selectedReportCalculation.result;
+  const selectedReportSharePercentage = useMemo(
+    () => selectedReportOwners.reduce((sum, owner) => sum + calculateShareRatio(owner) * 100, 0),
+    [selectedReportOwners],
+  );
+  const isKhatianSection = activeSection === "khatian";
+  const isDagAnalysisSection = activeSection === "dag-analysis";
+  const isReportsSection = activeSection === "reports";
+
   return (
     <div style={{ fontFamily: "'Kalpurush', 'Noto Sans Bengali', 'SolaimanLipi', sans-serif" }}>
       <div className="app-scenic-panel mx-auto w-full">
         <Header
           libraryCount={libraryEntries.length}
+          activeSection={activeSection}
+          theme={theme === "dark" ? "dark" : "light"}
+          onSectionChange={(section) => {
+            if (section === "khatian") updateNavigation("khatian", khatianSubview);
+            if (section === "dag-analysis") updateNavigation("dag-analysis", dagSubview);
+            if (section === "reports") updateNavigation("reports", reportSubview);
+          }}
+          onToggleSidebar={() => setSidebarOpen((open) => !open)}
+          onToggleTheme={toggleTheme}
           canUndo={history.canUndo}
           canRedo={history.canRedo}
           onUndo={handleUndo}
@@ -953,155 +990,374 @@ export default function KhatiyanCalculator() {
             refreshLibrary();
             setShowLibraryModal(true);
           }}
+          onOpenDagAnalysis={() => {
+            window.requestAnimationFrame(() => {
+              document.getElementById("dag-analysis")?.scrollIntoView({ behavior: "smooth", block: "start" });
+            });
+          }}
           lastSaved={lastSavedTime}
           isSaving={isSaving}
           autoSaveEnabled={autoSaveEnabled}
           onToggleAutoSave={handleToggleAutoSave}
         />
-        <div className="rounded-2xl border border-white/80 p-4 shadow-2xl shadow-slate-900/10 md:pr-20 mb-6 dark:border-white/10 dark:shadow-black/30 print-hide">
-          <h1 className="sr-only">খতিয়ান হিসাব</h1>
+        <div className="flex items-start gap-3 px-2 md:px-3">
+          <NavigationSidebar
+            activeSection={activeSection}
+            khatianSubview={khatianSubview}
+            dagSubview={dagSubview}
+            reportSubview={reportSubview}
+            libraryCount={libraryEntries.length}
+            open={sidebarOpen}
+            onClose={() => setSidebarOpen(false)}
+            onKhatianSubview={(view) => {
+              setKhatianSubview(view);
+              updateNavigation("khatian", view);
+              if (view === "template-simple") setShowTemplateModal(true);
+              if (view === "template-complex") setShowComplexTemplateModal(true);
+              if (view === "library") {
+                refreshLibrary();
+                setShowLibraryModal(true);
+              }
+              if (view === "reverse") setShowReverseModal(true);
+              if (view === "new") handleNewWorkspace();
+            }}
+            onDagSubview={(view) => {
+              setDagSubview(view);
+              updateNavigation("dag-analysis", view);
+              window.requestAnimationFrame(() =>
+                document.getElementById("dag-analysis")?.scrollIntoView({ behavior: "smooth", block: "start" }),
+              );
+            }}
+            onReportSubview={(view) => {
+              setReportSubview(view);
+              updateNavigation("reports", view);
+              if (view === "library") {
+                refreshLibrary();
+                setShowLibraryModal(true);
+              }
+              if (view === "summary" || view === "charts" || view === "export") {
+                window.requestAnimationFrame(() =>
+                  document.getElementById("report-canvas")?.scrollIntoView({ behavior: "smooth", block: "start" }),
+                );
+              }
+            }}
+          />
+          <div className="min-w-0 flex-1">
+            {isKhatianSection && (
+              <>
+                <div className="mb-6 rounded-2xl border border-white/80 p-3 shadow-2xl shadow-slate-900/10 md:p-4 dark:border-white/10 dark:shadow-black/30 print-hide">
+                  <h1 className="sr-only">খতিয়ান হিসাব</h1>
 
-          {/* Khatian Header Form */}
-          <KhatiyanHeaderForm header={header} onChange={handleHeaderChange} />
+                  {/* Khatian Header Form */}
+                  <KhatiyanHeaderForm header={header} onChange={handleHeaderChange} />
 
-          {/* Total Share Indicator */}
-          <div
-            className={`mb-4 rounded-xl border p-3 shadow-sm ${
-              totalShareAnaStatus === "over"
-                ? "border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-950/60"
-                : "border-emerald-200 bg-gradient-to-r from-white to-emerald-50 dark:border-teal-700/70 dark:from-[#042f3b] dark:to-[#063947]"
-            }`}
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-semibold text-slate-800 dark:text-teal-50 md:text-base">মোট মালিকানা:</span>
-              <span
-                className={`text-lg md:text-xl font-bold ${
-                  totalShareAnaStatus === "over"
-                    ? "text-red-600 dark:text-red-400"
-                    : "text-emerald-700 dark:text-emerald-300"
-                }`}
-              >
-                {toBengaliNumber(totalSharePercentage.toFixed(2))}%
-              </span>
-            </div>
-            <div className="mt-2 h-2 w-full rounded-full bg-slate-200 dark:bg-slate-800">
-              <div
-                className={`h-2 rounded-full transition-all ${
-                  totalShareAnaStatus === "over" ? "bg-red-500" : "bg-gradient-to-r from-emerald-500 to-green-400"
-                }`}
-                style={{ width: `${Math.min(totalSharePercentage, 100)}%` }}
-              />
-            </div>
-            {hasMutatedOwners && (
-              <p className="mt-2 text-xs md:text-sm text-orange-700 dark:text-orange-300 font-semibold">
-                নামজারিকৃত: {toBengaliNumber(mutatedSharePercentage.toFixed(2))}% বাদ — অবশিষ্ট{" "}
-                {toBengaliNumber(activeSharePercentage.toFixed(2))}% সক্রিয় মালিকদের মধ্যে ১০০% ধরে পুনর্বণ্টন হবে
-              </p>
+                  {/* Total Share Indicator */}
+                  <div
+                    className={`mb-4 rounded-xl border p-3 shadow-sm ${
+                      totalShareAnaStatus === "over"
+                        ? "border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-950/60"
+                        : "border-emerald-200 bg-gradient-to-r from-white to-emerald-50 dark:border-teal-700/70 dark:from-[#042f3b] dark:to-[#063947]"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-semibold text-slate-800 dark:text-teal-50 md:text-base">
+                        মোট মালিকানা:
+                      </span>
+                      <span
+                        className={`text-lg md:text-xl font-bold ${
+                          totalShareAnaStatus === "over"
+                            ? "text-red-600 dark:text-red-400"
+                            : "text-emerald-700 dark:text-emerald-300"
+                        }`}
+                      >
+                        {toBengaliNumber(totalSharePercentage.toFixed(2))}%
+                      </span>
+                    </div>
+                    <div className="mt-2 h-2 w-full rounded-full bg-slate-200 dark:bg-slate-800">
+                      <div
+                        className={`h-2 rounded-full transition-all ${
+                          totalShareAnaStatus === "over"
+                            ? "bg-red-500"
+                            : "bg-gradient-to-r from-emerald-500 to-green-400"
+                        }`}
+                        style={{ width: `${Math.min(totalSharePercentage, 100)}%` }}
+                      />
+                    </div>
+                    {hasMutatedOwners && (
+                      <p className="mt-2 text-xs md:text-sm text-orange-700 dark:text-orange-300 font-semibold">
+                        নামজারিকৃত: {toBengaliNumber(mutatedSharePercentage.toFixed(2))}% বাদ — অবশিষ্ট{" "}
+                        {toBengaliNumber(activeSharePercentage.toFixed(2))}% সক্রিয় মালিকদের মধ্যে ১০০% ধরে পুনর্বণ্টন
+                        হবে
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Owner Form */}
+                  <OwnerForm
+                    owners={owners}
+                    onOwnerChange={handleOwnerChange}
+                    onDelete={(index, name) => openDeleteModal("owner", index, name)}
+                    onAdd={addOwner}
+                    onBulkAdd={handleBulkAddOwners}
+                    calculateShareRatio={calculateShareRatio}
+                    onReorder={handleReorderOwners}
+                    onAddHeir={handleAddHeir}
+                    onHeirChange={handleHeirChange}
+                    onDeleteHeir={handleDeleteHeir}
+                    onApplyOwnerPreset={handleApplyOwnerPreset}
+                    onApplyHeirTemplate={handleApplyHeirTemplate}
+                    onDeleteAll={handleDeleteAllOwners}
+                    onDeleteSelected={handleDeleteSelectedOwners}
+                  />
+
+                  {/* Dag Form */}
+                  <DagForm
+                    dags={dags}
+                    owners={owners}
+                    onDagChange={handleDagChange}
+                    onGongChange={handleDagGongChange}
+                    onDelete={(index, name) => openDeleteModal("dag", index, name)}
+                    onAdd={addDag}
+                    onBulkAdd={handleBulkAddDags}
+                    onReorder={handleReorderDags}
+                    onDeleteAll={handleDeleteAllDags}
+                  />
+
+                  <div className="flex flex-col sm:flex-row gap-3 mb-4">
+                    {/* Manual Save Button */}
+                    <button
+                      onClick={handleManualSave}
+                      disabled={isSaving}
+                      className="sm:w-auto border border-green-600/60 bg-transparent px-5 py-3 font-semibold text-green-700 transition hover:bg-green-50 disabled:opacity-50 dark:text-green-300 dark:hover:bg-green-950/40 rounded-lg flex items-center justify-center gap-2"
+                    >
+                      <Save size={20} /> {isSaving ? "সংরক্ষণ হচ্ছে..." : "সংরক্ষণ করুন"}
+                    </button>
+
+                    {/* Save to Library Button */}
+                    <button
+                      onClick={handleSaveToLibrary}
+                      className="sm:w-auto border border-amber-600/60 bg-transparent px-5 py-3 font-semibold text-amber-700 transition hover:bg-amber-50 dark:text-amber-300 dark:hover:bg-amber-950/40 rounded-lg flex items-center justify-center gap-2"
+                    >
+                      <LibraryBig size={20} /> লাইব্রেরিতে সংরক্ষণ
+                    </button>
+
+                    {/* Calculate Button */}
+                    <button
+                      type="button"
+                      onClick={calculateResult}
+                      disabled={isCalculating}
+                      className="group relative flex flex-1 items-center justify-center gap-2 overflow-hidden rounded-xl border border-emerald bg-linear-to-br from-emerald-500 via-[#0d9488] to-[#0e7490] px-6 py-3 text-base font-bold text-[#ffffff] shadow-[0_12px_28px_-10px_#0d9488,inset_0_1px_0_#a7f3d0] ring-1 ring-inset ring-[#ffffff] transition-all duration-300 hover:-translate-y-0.5 hover:from-emerald-400 hover:via-[#14b8a6] hover:to-[#0891b2] hover:shadow-[0_16px_34px_-10px_#0f766e,inset_0_1px_0_#d1fae5] active:translate-y-0 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 focus-visible:ring-offset-[#ffffff] disabled:cursor-wait disabled:opacity-80 disabled:hover:translate-y-0 md:text-lg dark:border-[#2dd4bf] dark:from-emerald-600 dark:via-[#0f766e] dark:to-[#085c66] dark:text-[#f0fdfa] dark:shadow-[0_14px_32px_-10px_#042f3b,inset_0_1px_0_#5eead4] dark:ring-[#115e59] dark:hover:from-emerald-500 dark:hover:via-[#0d9488] dark:hover:to-[#0e7490] dark:hover:shadow-[0_18px_36px_-10px_#022c36,inset_0_1px_0_#99f6e4] dark:focus-visible:ring-emerald-400 dark:focus-visible:ring-offset-[#042f3b]"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-[#ffffff] to-transparent opacity-25 transition-opacity duration-300 group-hover:opacity-35 dark:from-[#ccfbf1] dark:opacity-15 dark:group-hover:opacity-25"
+                      />
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -left-1/3 top-0 h-full w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-[#ffffff] to-transparent opacity-0 transition-all duration-500 group-hover:left-[120%] group-hover:opacity-30"
+                      />
+
+                      <span className="relative z-10 flex items-center justify-center gap-2">
+                        {isCalculating ? (
+                          <>
+                            <LoaderCircle size={22} className="animate-spin" aria-hidden="true" />
+                            <span>হিসাব হচ্ছে...</span>
+                          </>
+                        ) : (
+                          <>
+                            <Calculator size={22} aria-hidden="true" />
+                            <span>ফলাফল হিসাব করুন</span>
+                          </>
+                        )}
+                      </span>
+                    </button>
+
+                    {/* Reset Button */}
+                    <button
+                      onClick={handleReset}
+                      className="sm:w-auto border border-slate-400/60 bg-transparent px-5 py-3 font-semibold text-slate-600 transition hover:bg-slate-100 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700 rounded-lg flex items-center justify-center gap-2"
+                    >
+                      <RotateCcw size={20} /> রিসেট করুন
+                    </button>
+                  </div>
+                </div>
+                {showResult && result.length > 0 && (
+                  <div ref={resultRef} className="mt-4 min-w-0">
+                    <ResultTable
+                      header={header}
+                      dags={dags}
+                      result={result}
+                      owners={owners}
+                      calculateShareRatio={calculateShareRatio}
+                      totalSharePercentage={totalSharePercentage}
+                    />
+                  </div>
+                )}
+              </>
+            )}
+
+            {isDagAnalysisSection && (
+              <div id="dag-analysis-canvas" className="mb-6 min-w-0">
+                {dagSubview === "total-match" && (
+                  <section className="m-4 rounded-2xl border border-emerald-200 bg-white/95 p-4 shadow-xl dark:border-teal-700/60 dark:bg-slate-950/90">
+                    <h2 className="text-lg font-bold text-slate-800 dark:text-teal-50">মোট জমির মিল যাচাই</h2>
+                    <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                      <div className="rounded-xl border border-sky-200 bg-sky-50 p-3 dark:border-sky-800 dark:bg-sky-950/30">
+                        <p className="text-xs text-slate-600 dark:text-slate-300">খতিয়ানের মোট জমি</p>
+                        <p className="mt-1 text-xl font-bold">
+                          {toBengaliNumber(dags.reduce((sum, dag) => sum + dag.land, 0).toFixed(4))} শতক
+                        </p>
+                      </div>
+                      <div className="rounded-xl border border-violet-200 bg-violet-50 p-3 dark:border-violet-800 dark:bg-violet-950/30">
+                        <p className="text-xs text-slate-600 dark:text-slate-300">দাগের যোগফল</p>
+                        <p className="mt-1 text-xl font-bold">
+                          {toBengaliNumber(dags.reduce((sum, dag) => sum + dag.land, 0).toFixed(4))} শতক
+                        </p>
+                      </div>
+                      <div
+                        className={`rounded-xl border p-3 ${dags.length > 0 ? "border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-300" : "border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-700 dark:bg-amber-950/30 dark:text-amber-300"}`}
+                      >
+                        <p className="text-xs opacity-80">মিলের অবস্থা</p>
+                        <p className="mt-1 font-bold">
+                          {dags.length > 0 ? "দাগভিত্তিক তথ্য প্রস্তুত" : "দাগ যোগ করুন"}
+                        </p>
+                      </div>
+                    </div>
+                  </section>
+                )}
+                <DagAnalysis sources={analysisSources} />
+              </div>
+            )}
+
+            {isReportsSection && (
+              <div id="report-canvas" className="mb-6 min-w-0">
+                {(reportSubview === "summary" || reportSubview === "library") && (
+                  <div className="m-4 space-y-4">
+                    <section className="rounded-2xl border border-emerald-200 bg-white/95 p-4 shadow-xl dark:border-teal-700/60 dark:bg-slate-950/90">
+                      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                          <h2 className="text-lg font-bold text-slate-800 dark:text-teal-50">রিপোর্ট ওভারভিউ</h2>
+                          <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                            সংরক্ষিত খতিয়ানের সংখ্যা {toBengaliNumber(String(libraryEntries.length))}টি
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            refreshLibrary();
+                            setShowLibraryModal(true);
+                          }}
+                          className="rounded-xl bg-[#0f766e] px-4 py-2.5 text-sm font-bold text-white"
+                        >
+                          লাইব্রেরি খুলুন
+                        </button>
+                      </div>
+
+                      <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedReportId("workspace")}
+                          className={`rounded-xl border p-3 text-left transition ${selectedReportId === "workspace" ? "border-emerald-500 bg-emerald-50 dark:border-teal-400 dark:bg-teal-950/40" : "border-slate-200 bg-white hover:border-emerald-300 dark:border-slate-700 dark:bg-slate-900"}`}
+                        >
+                          <span className="block text-xs text-slate-500 dark:text-slate-400">বর্তমান</span>
+                          <span className="mt-1 block truncate font-bold text-slate-800 dark:text-slate-100">
+                            {selectedReportId === "workspace" ? selectedReportName : "বর্তমান খতিয়ান"}
+                          </span>
+                        </button>
+                        {libraryEntries.map((entry) => (
+                          <button
+                            key={entry.id}
+                            type="button"
+                            onClick={() => setSelectedReportId(entry.id)}
+                            className={`rounded-xl border p-3 text-left transition ${selectedReportId === entry.id ? "border-emerald-500 bg-emerald-50 dark:border-teal-400 dark:bg-teal-950/40" : "border-slate-200 bg-white hover:border-emerald-300 dark:border-slate-700 dark:bg-slate-900"}`}
+                          >
+                            <span className="block text-xs text-slate-500 dark:text-slate-400">
+                              {toBengaliNumber(String(entry.owners.length))} মালিক ·{" "}
+                              {toBengaliNumber(String(entry.dags.length))} দাগ
+                            </span>
+                            <span className="mt-1 block truncate font-bold text-slate-800 dark:text-slate-100">
+                              {entry.name}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </section>
+
+                    {selectedReportResult.length > 0 ? (
+                      <ResultTable
+                        header={selectedReportHeader}
+                        dags={selectedReportDags}
+                        result={selectedReportResult}
+                        owners={selectedReportOwners}
+                        calculateShareRatio={calculateShareRatio}
+                        totalSharePercentage={selectedReportSharePercentage}
+                      />
+                    ) : (
+                      <section className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-900 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
+                        “{selectedReportName}” রিপোর্টের জন্য মালিক বা দাগ তথ্য নেই।
+                      </section>
+                    )}
+                  </div>
+                )}
+                {reportSubview === "charts" && selectedReportResult.length > 0 && (
+                  <div className="m-4 rounded-2xl border border-emerald-200 bg-white p-4 dark:border-teal-700/60 dark:bg-slate-950">
+                    <h2 className="mb-3 text-lg font-bold text-slate-800 dark:text-teal-50">{selectedReportName}</h2>
+                    <ResultCharts
+                      owners={selectedReportOwners}
+                      dags={selectedReportDags}
+                      result={selectedReportResult}
+                      calculateShareRatio={calculateShareRatio}
+                    />
+                  </div>
+                )}
+                {reportSubview === "export" && selectedReportResult.length > 0 && (
+                  <section className="m-4 rounded-2xl border border-emerald-200 bg-white/95 p-5 shadow-xl dark:border-teal-700/60 dark:bg-slate-950/90">
+                    <h2 className="text-lg font-bold">PDF / PNG এক্সপোর্ট</h2>
+                    <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                      নির্বাচিত রিপোর্ট: {selectedReportName}
+                    </p>
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => void downloadPDF("Khatian-Result", "printable-area")}
+                        className="rounded-xl bg-red-600 px-4 py-2.5 font-bold text-white"
+                      >
+                        PDF ডাউনলোড
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void downloadImage("png", "Khatian-Result")}
+                        className="rounded-xl bg-sky-600 px-4 py-2.5 font-bold text-white"
+                      >
+                        PNG ডাউনলোড
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => window.print()}
+                        className="rounded-xl bg-emerald-700 px-4 py-2.5 font-bold text-white"
+                      >
+                        প্রিন্ট
+                      </button>
+                    </div>
+                    <ResultTable
+                      header={selectedReportHeader}
+                      dags={selectedReportDags}
+                      result={selectedReportResult}
+                      owners={selectedReportOwners}
+                      calculateShareRatio={calculateShareRatio}
+                      totalSharePercentage={selectedReportSharePercentage}
+                    />
+                  </section>
+                )}
+                {selectedReportResult.length === 0 && reportSubview !== "summary" && reportSubview !== "library" && (
+                  <section className="m-4 rounded-2xl border border-amber-200 bg-amber-50 p-6 text-amber-900 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
+                    নির্বাচিত খতিয়ানের রিপোর্ট তৈরি করতে আগে মালিক ও দাগ তথ্য দিন।
+                  </section>
+                )}
+              </div>
             )}
           </div>
-
-          {/* Owner Form */}
-          <OwnerForm
-            owners={owners}
-            onOwnerChange={handleOwnerChange}
-            onDelete={(index, name) => openDeleteModal("owner", index, name)}
-            onAdd={addOwner}
-            onBulkAdd={handleBulkAddOwners}
-            calculateShareRatio={calculateShareRatio}
-            onReorder={handleReorderOwners}
-            onAddHeir={handleAddHeir}
-            onHeirChange={handleHeirChange}
-            onDeleteHeir={handleDeleteHeir}
-            onApplyOwnerPreset={handleApplyOwnerPreset}
-            onApplyHeirTemplate={handleApplyHeirTemplate}
-            onDeleteAll={handleDeleteAllOwners}
-            onDeleteSelected={handleDeleteSelectedOwners}
-          />
-
-          {/* Dag Form */}
-          <DagForm
-            dags={dags}
-            owners={owners}
-            onDagChange={handleDagChange}
-            onGongChange={handleDagGongChange}
-            onDelete={(index, name) => openDeleteModal("dag", index, name)}
-            onAdd={addDag}
-            onBulkAdd={handleBulkAddDags}
-            onReorder={handleReorderDags}
-            onDeleteAll={handleDeleteAllDags}
-          />
-
-          <div className="flex flex-col sm:flex-row gap-3 mb-4">
-            {/* Manual Save Button */}
-            <button
-              onClick={handleManualSave}
-              disabled={isSaving}
-              className="sm:w-auto border border-green-600/60 bg-transparent px-5 py-3 font-semibold text-green-700 transition hover:bg-green-50 disabled:opacity-50 dark:text-green-300 dark:hover:bg-green-950/40 rounded-lg flex items-center justify-center gap-2"
-            >
-              <Save size={20} /> {isSaving ? "সংরক্ষণ হচ্ছে..." : "সংরক্ষণ করুন"}
-            </button>
-
-            {/* Save to Library Button */}
-            <button
-              onClick={handleSaveToLibrary}
-              className="sm:w-auto border border-amber-600/60 bg-transparent px-5 py-3 font-semibold text-amber-700 transition hover:bg-amber-50 dark:text-amber-300 dark:hover:bg-amber-950/40 rounded-lg flex items-center justify-center gap-2"
-            >
-              <LibraryBig size={20} /> লাইব্রেরিতে সংরক্ষণ
-            </button>
-
-            {/* Calculate Button */}
-            <button
-              type="button"
-              onClick={calculateResult}
-              disabled={isCalculating}
-              className="group relative flex flex-1 items-center justify-center gap-2 overflow-hidden rounded-xl border border-emerald bg-linear-to-br from-emerald-500 via-[#0d9488] to-[#0e7490] px-6 py-3 text-base font-bold text-[#ffffff] shadow-[0_12px_28px_-10px_#0d9488,inset_0_1px_0_#a7f3d0] ring-1 ring-inset ring-[#ffffff] transition-all duration-300 hover:-translate-y-0.5 hover:from-emerald-400 hover:via-[#14b8a6] hover:to-[#0891b2] hover:shadow-[0_16px_34px_-10px_#0f766e,inset_0_1px_0_#d1fae5] active:translate-y-0 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 focus-visible:ring-offset-[#ffffff] disabled:cursor-wait disabled:opacity-80 disabled:hover:translate-y-0 md:text-lg dark:border-[#2dd4bf] dark:from-emerald-600 dark:via-[#0f766e] dark:to-[#085c66] dark:text-[#f0fdfa] dark:shadow-[0_14px_32px_-10px_#042f3b,inset_0_1px_0_#5eead4] dark:ring-[#115e59] dark:hover:from-emerald-500 dark:hover:via-[#0d9488] dark:hover:to-[#0e7490] dark:hover:shadow-[0_18px_36px_-10px_#022c36,inset_0_1px_0_#99f6e4] dark:focus-visible:ring-emerald-400 dark:focus-visible:ring-offset-[#042f3b]"
-            >
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-[#ffffff] to-transparent opacity-25 transition-opacity duration-300 group-hover:opacity-35 dark:from-[#ccfbf1] dark:opacity-15 dark:group-hover:opacity-25"
-              />
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute -left-1/3 top-0 h-full w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-[#ffffff] to-transparent opacity-0 transition-all duration-500 group-hover:left-[120%] group-hover:opacity-30"
-              />
-
-              <span className="relative z-10 flex items-center justify-center gap-2">
-                {isCalculating ? (
-                  <>
-                    <LoaderCircle size={22} className="animate-spin" aria-hidden="true" />
-                    <span>হিসাব হচ্ছে...</span>
-                  </>
-                ) : (
-                  <>
-                    <Calculator size={22} aria-hidden="true" />
-                    <span>ফলাফল হিসাব করুন</span>
-                  </>
-                )}
-              </span>
-            </button>
-
-            {/* Reset Button */}
-            <button
-              onClick={handleReset}
-              className="sm:w-auto border border-slate-400/60 bg-transparent px-5 py-3 font-semibold text-slate-600 transition hover:bg-slate-100 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700 rounded-lg flex items-center justify-center gap-2"
-            >
-              <RotateCcw size={20} /> রিসেট করুন
-            </button>
-          </div>
         </div>
-        {/* Result Section */}
-        {showResult && result.length > 0 && (
-          <div className="m-4" ref={resultRef}>
-            <ResultTable
-              header={header}
-              dags={dags}
-              result={result}
-              owners={owners}
-              calculateShareRatio={calculateShareRatio}
-              totalSharePercentage={totalSharePercentage}
-            />
-          </div>
-        )}
       </div>
 
       <FloatingActions
@@ -1143,6 +1399,8 @@ export default function KhatiyanCalculator() {
       {/* ─── Saved Khatiyans Library ─── */}
       <SavedKhatiyansModal
         show={showLibraryModal}
+        contextTitle={activeSection === "reports" ? "রিপোর্ট লাইব্রেরি" : "সংরক্ষিত খতিয়ান"}
+        contextSubtitle={activeSection === "reports" ? "রিপোর্টিংয়ের জন্য একই সংরক্ষিত খতিয়ান ডেটা" : undefined}
         entries={libraryEntries}
         activeEntryId={activeEntryId}
         onClose={() => setShowLibraryModal(false)}

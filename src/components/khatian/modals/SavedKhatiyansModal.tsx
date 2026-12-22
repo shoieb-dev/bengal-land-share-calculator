@@ -8,6 +8,8 @@ import EntryList from "./EntryList";
 
 export interface SavedKhatiyansModalProps {
   show: boolean;
+  contextTitle?: string;
+  contextSubtitle?: string;
   entries: SavedKhatiyanEntry[];
   activeEntryId: string | null;
   onClose: () => void;
@@ -19,7 +21,7 @@ export interface SavedKhatiyansModalProps {
 }
 
 export default function SavedKhatiyansModal(props: SavedKhatiyansModalProps) {
-  const { show, entries, onClose, onExport, onImport } = props;
+  const { show, entries, onClose, onExport, onImport, contextTitle, contextSubtitle } = props;
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedArea, setSelectedArea] = useState("all");
   const [expandedAreas, setExpandedAreas] = useState<Set<string>>(new Set());
@@ -142,12 +144,12 @@ export default function SavedKhatiyansModal(props: SavedKhatiyansModalProps) {
             </div>
             <div>
               <h3 id="saved-khatiyans-title" className="text-xl font-bold text-gray-800 dark:text-gray-100">
-                সংরক্ষিত খতিয়ান
+                {contextTitle || "সংরক্ষিত খতিয়ান"}
               </h3>
               <p className="text-gray-500 dark:text-gray-400 text-sm">
-                {entries.length > 0
+                {contextSubtitle || (entries.length > 0
                   ? `${toBn(String(entries.length))}টি হিসাব সংরক্ষিত আছে`
-                  : "এখনো কোনো হিসাব সংরক্ষণ করা হয়নি"}
+                  : "এখনো কোনো হিসাব সংরক্ষণ করা হয়নি")}
               </p>
             </div>
           </div>
