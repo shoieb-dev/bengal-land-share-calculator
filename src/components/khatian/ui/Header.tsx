@@ -1,9 +1,8 @@
 "use client";
 
+import { Calculator, FileChartColumn, Map, Menu, Moon, Redo2, Sun, Undo2 } from "lucide-react";
 import Image from "next/image";
 import { ReactNode, useEffect, useState } from "react";
-import { FilePlus2, FileText, ChevronDown, Layout, LibraryBig, Map, Menu, Moon, Redo2, Scale, Sun, Undo2, Calculator, FileChartColumn } from "lucide-react";
-import { toBengaliNumber } from "@/lib/conversions/numberConversion";
 import { ShortcutHints } from "../ShortcutHints";
 import CloudSyncPanel from "./CloudSyncPanel";
 import { Dropdown, HeaderButton, IconButton } from "./HeaderComponents";
@@ -56,7 +55,6 @@ function MenuAction({ label, icon, onClick, disabled = false, badge }: MenuActio
 }
 
 export default function Header({
-  libraryCount,
   activeSection,
   theme,
   onSectionChange,
@@ -66,12 +64,6 @@ export default function Header({
   canRedo,
   onUndo,
   onRedo,
-  onOpenTemplate,
-  onOpenComplexTemplate,
-  onOpenReverseConverter,
-  onNewWorkspace,
-  onOpenLibrary,
-  onOpenDagAnalysis,
   lastSaved,
   isSaving,
   autoSaveEnabled,
@@ -90,18 +82,6 @@ export default function Header({
     window.addEventListener("scroll", updateScroll, { passive: true });
     return () => window.removeEventListener("scroll", updateScroll);
   }, []);
-
-  const templateActions = (
-    <>
-      <div role="none" className="divide-y divide-gray-200 dark:divide-white/15">
-        <MenuAction label="সাধারণ টেমপ্লেট" icon={<Layout size={16} />} onClick={onOpenTemplate} />
-        <MenuAction label="জটিল টেমপ্লেট" icon={<FileText size={16} />} onClick={onOpenComplexTemplate} />
-        <MenuAction label="রিভার্স কনভার্টার" icon={<Scale size={16} />} onClick={onOpenReverseConverter} />
-      </div>
-      <div role="separator" className="my-1 border-t border-gray-300 dark:border-white/20" />
-      <MenuAction label="নতুন খতিয়ান" icon={<FilePlus2 size={16} />} onClick={onNewWorkspace} />
-    </>
-  );
 
   return (
     <header
@@ -157,11 +137,13 @@ export default function Header({
           aria-label="প্রধান নেভিগেশন"
           className="hidden min-w-0 items-center gap-1 rounded-xl border border-slate-300/80 bg-white/80 p-1.5 text-slate-900 shadow-md shadow-slate-900/10 backdrop-blur-md transition-all duration-200 md:flex dark:border-white/15 dark:bg-slate-900/75 dark:text-slate-50 dark:shadow-black/20"
         >
-          {([
-            ["khatian", "খতিয়ান হিসাব", <Calculator size={17} />],
-            ["dag-analysis", "দাগ বিশ্লেষণ", <Map size={17} />],
-            ["reports", "রিপোর্ট", <FileChartColumn size={17} />],
-          ] as const).map(([section, label, icon]) => {
+          {(
+            [
+              ["khatian", "খতিয়ান হিসাব", <Calculator size={17} />],
+              ["dag-analysis", "দাগ বিশ্লেষণ", <Map size={17} />],
+              ["reports", "রিপোর্ট", <FileChartColumn size={17} />],
+            ] as const
+          ).map(([section, label, icon]) => {
             const active = activeSection === section;
             return (
               <button
@@ -169,13 +151,18 @@ export default function Header({
                 type="button"
                 aria-current={active ? "page" : undefined}
                 onClick={() => onSectionChange(section)}
-                className={`inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg px-3 text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14b8a6] ${
+                className={`inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg px-3 text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 ${
                   active
-                    ? "bg-gradient-to-r from-[#10b981] to-[#0f766e] text-white shadow-lg shadow-[#0f766e]/25 ring-1 ring-[#5eead4]/50"
-                    : "text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/10"
+                    ? section === "khatian"
+                      ? "bg-linear-to-r from-emerald-500 to-[#0f766e] text-white shadow-lg shadow-[#0f766e]/25 ring-1 ring-[#5eead4]/50 focus-visible:ring-emerald-400"
+                      : section === "dag-analysis"
+                        ? "bg-linear-to-r from-sky-500 to-[#0369a1] text-white shadow-lg shadow-sky-700/25 ring-1 ring-sky-300/50 focus-visible:ring-sky-400"
+                        : "bg-linear-to-r from-amber-500 to-[#b45309] text-white shadow-lg shadow-amber-700/25 ring-1 ring-amber-300/50 focus-visible:ring-amber-400"
+                    : "text-slate-700 hover:bg-slate-100 focus-visible:ring-[#14b8a6] dark:text-slate-200 dark:hover:bg-white/10"
                 }`}
               >
-                {icon}<span className="whitespace-nowrap">{label}</span>
+                {icon}
+                <span className="whitespace-nowrap">{label}</span>
               </button>
             );
           })}
@@ -216,9 +203,21 @@ export default function Header({
               menuClassName="left-0 right-0 top-full mt-2 max-h-[calc(100vh-5rem)] w-auto overflow-y-auto"
             >
               <div role="none" className="space-y-0.5">
-                <MenuAction label="খতিয়ান হিসাব" icon={<Calculator size={16} />} onClick={() => onSectionChange("khatian")} />
-                <MenuAction label="দাগ বিশ্লেষণ" icon={<Map size={16} />} onClick={() => onSectionChange("dag-analysis")} />
-                <MenuAction label="রিপোর্ট" icon={<FileChartColumn size={16} />} onClick={() => onSectionChange("reports")} />
+                <MenuAction
+                  label="খতিয়ান হিসাব"
+                  icon={<Calculator size={16} />}
+                  onClick={() => onSectionChange("khatian")}
+                />
+                <MenuAction
+                  label="দাগ বিশ্লেষণ"
+                  icon={<Map size={16} />}
+                  onClick={() => onSectionChange("dag-analysis")}
+                />
+                <MenuAction
+                  label="রিপোর্ট"
+                  icon={<FileChartColumn size={16} />}
+                  onClick={() => onSectionChange("reports")}
+                />
                 <div role="separator" className="my-1 border-t border-gray-200 dark:border-white/10" />
                 <MenuAction
                   label="আগের অবস্থায় ফিরুন (Ctrl+Z)"
