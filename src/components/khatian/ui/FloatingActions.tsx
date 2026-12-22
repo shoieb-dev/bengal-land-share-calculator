@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowDown, ArrowUp, Moon, Printer, Sun } from "lucide-react";
+import { ArrowDown, ArrowUp, Printer } from "lucide-react";
 import type { Theme } from "@/hooks/useTheme";
 import { toBengaliNumber } from "@/lib/conversions/numberConversion";
 
@@ -64,9 +64,7 @@ export default function FloatingActions({
         <div className="relative mt-3 w-full flex-1">
           <div
             className={`absolute inset-y-0 right-0 w-3 overflow-hidden rounded-full ${
-              isDark
-                ? "bg-slate-700/90 shadow-inner shadow-black/40"
-                : "bg-slate-200 shadow-inner shadow-slate-400/30"
+              isDark ? "bg-slate-700/90 shadow-inner shadow-black/40" : "bg-slate-200 shadow-inner shadow-slate-400/30"
             }`}
           >
             <div
@@ -110,16 +108,6 @@ export default function FloatingActions({
             <Printer size={20} />
           </button>
         )}
-        <button
-          type="button"
-          onClick={onToggleTheme}
-          title={themeTitle}
-          aria-label={themeTitle}
-          className="flex h-11 w-11 items-center justify-center rounded-full border border-gray-300 bg-white/90 text-gray-700 shadow-lg backdrop-blur transition hover:bg-gray-100 active:scale-95 dark:border-gray-600 dark:bg-gray-800/90 dark:text-yellow-300 dark:hover:bg-gray-700 md:h-12 md:w-12"
-        >
-          {isDark ? <Sun size={20} /> : <Moon size={20} />}
-          <span className="sr-only">{themeLabel}</span>
-        </button>
         <button
           type="button"
           onClick={() =>
