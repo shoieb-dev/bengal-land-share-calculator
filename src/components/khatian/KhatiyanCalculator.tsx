@@ -1197,7 +1197,7 @@ export default function KhatiyanCalculator() {
             )}
 
             {isDagAnalysisSection && (
-              <div id="dag-analysis-canvas" className="mb-6 min-w-0">
+              <div id="dag-analysis-canvas" className="mb-6 min-w-0 md:mr-[60px] xl:mr-[70px]">
                 {dagSubview === "total-match" && (
                   <section className="m-4 rounded-2xl border border-emerald-200 bg-white/95 p-4 shadow-xl dark:border-teal-700/60 dark:bg-slate-950/90">
                     <h2 className="text-lg font-bold text-slate-800 dark:text-teal-50">মোট জমির মিল যাচাই</h2>
@@ -1230,7 +1230,7 @@ export default function KhatiyanCalculator() {
             )}
 
             {isReportsSection && (
-              <div id="report-canvas" className="mb-6 min-w-0">
+              <div id="report-canvas" className="mb-6 min-w-0 md:mr-[60px] xl:mr-[70px]">
                 {(reportSubview === "summary" || reportSubview === "library") && (
                   <div className="m-4 space-y-4">
                     <section className="rounded-2xl border border-emerald-200 bg-white/95 p-4 shadow-xl dark:border-teal-700/60 dark:bg-slate-950/90">
@@ -1291,6 +1291,7 @@ export default function KhatiyanCalculator() {
                         owners={selectedReportOwners}
                         calculateShareRatio={calculateShareRatio}
                         totalSharePercentage={selectedReportSharePercentage}
+                        reserveRightGutter={false}
                       />
                     ) : (
                       <section className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-900 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
@@ -1346,6 +1347,7 @@ export default function KhatiyanCalculator() {
                       owners={selectedReportOwners}
                       calculateShareRatio={calculateShareRatio}
                       totalSharePercentage={selectedReportSharePercentage}
+                      reserveRightGutter={false}
                     />
                   </section>
                 )}
