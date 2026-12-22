@@ -20,6 +20,7 @@ interface ResultTableProps {
   owners: Owner[];
   totalSharePercentage: number;
   calculateShareRatio: (owner: Owner) => number;
+  reserveRightGutter?: boolean;
 }
 
 const DOWNLOAD_OPTIONS = [
@@ -35,6 +36,7 @@ export const ResultTable = ({
   owners,
   totalSharePercentage,
   calculateShareRatio,
+  reserveRightGutter = true,
 }: ResultTableProps) => {
   const [isExporting, setIsExporting] = useState(false);
   const [isDownloadMenuOpen, setIsDownloadMenuOpen] = useState(false);
@@ -236,7 +238,9 @@ export const ResultTable = ({
 
   return (
     <div
-      className="bg-white text-black rounded-lg shadow-xl p-4 md:p-6 md:mr-20 border border-[#374151]"
+      className={`bg-white text-black rounded-lg shadow-xl p-4 md:p-6 border border-[#374151] ${
+        reserveRightGutter ? "md:mr-[60px] xl:mr-[70px]" : ""
+      }`}
       id="printable-area"
     >
       {header &&
