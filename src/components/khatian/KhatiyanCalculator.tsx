@@ -1231,10 +1231,10 @@ export default function KhatiyanCalculator() {
               <div id="report-canvas" className="mb-6 min-w-0 md:mr-[60px] xl:mr-[70px]">
                 {(reportSubview === "summary" || reportSubview === "library") && (
                   <div className="space-y-4">
-                    <section className="rounded-2xl border border-emerald-200 bg-white/95 p-4 shadow-xl dark:border-teal-700/60 dark:bg-slate-950/90">
+                    <section className="rounded-2xl border border-amber-200 bg-white/95 p-4 shadow-xl dark:border-amber-700/60 dark:bg-slate-950/90">
                       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <div>
-                          <h2 className="text-lg font-bold text-slate-800 dark:text-teal-50">রিপোর্ট ওভারভিউ</h2>
+                          <h2 className="text-lg font-bold text-slate-800 dark:text-amber-50">রিপোর্ট ওভারভিউ</h2>
                           <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
                             সংরক্ষিত খতিয়ানের সংখ্যা {toBengaliNumber(String(libraryEntries.length))}টি
                           </p>
@@ -1245,7 +1245,7 @@ export default function KhatiyanCalculator() {
                             refreshLibrary();
                             setShowLibraryModal(true);
                           }}
-                          className="rounded-xl bg-[#0f766e] px-4 py-2.5 text-sm font-bold text-white"
+                          className="rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-amber-600 dark:bg-amber-400 dark:text-slate-900 dark:hover:bg-amber-300"
                         >
                           লাইব্রেরি খুলুন
                         </button>
@@ -1255,7 +1255,7 @@ export default function KhatiyanCalculator() {
                         <button
                           type="button"
                           onClick={() => setSelectedReportId("workspace")}
-                          className={`rounded-xl border p-3 text-left transition ${selectedReportId === "workspace" ? "border-emerald-500 bg-emerald-50 dark:border-teal-400 dark:bg-teal-950/40" : "border-slate-200 bg-white hover:border-emerald-300 dark:border-slate-700 dark:bg-slate-900"}`}
+                          className={`rounded-xl border p-3 text-left transition ${selectedReportId === "workspace" ? "border-amber-500 bg-amber-50 dark:border-amber dark:bg-teal-950/40" : "border-slate-200 bg-white hover:border-amber-300 dark:border-slate-700 dark:bg-slate-900"}`}
                         >
                           <span className="block text-xs text-slate-500 dark:text-slate-400">বর্তমান</span>
                           <span className="mt-1 block truncate font-bold text-slate-800 dark:text-slate-100">
@@ -1267,7 +1267,7 @@ export default function KhatiyanCalculator() {
                             key={entry.id}
                             type="button"
                             onClick={() => setSelectedReportId(entry.id)}
-                            className={`rounded-xl border p-3 text-left transition ${selectedReportId === entry.id ? "border-emerald-500 bg-emerald-50 dark:border-teal-400 dark:bg-teal-950/40" : "border-slate-200 bg-white hover:border-emerald-300 dark:border-slate-700 dark:bg-slate-900"}`}
+                            className={`rounded-xl border p-3 text-left transition ${selectedReportId === entry.id ? "border-amber-500 bg-amber-50 dark:border-amber-300 dark:bg-amber-950/40" : "border-slate-200 bg-white hover:border-amber-300 dark:border-slate-700 dark:bg-slate-900"}`}
                           >
                             <span className="block text-xs text-slate-500 dark:text-slate-400">
                               {toBengaliNumber(String(entry.owners.length))} মালিক ·{" "}
@@ -1299,8 +1299,8 @@ export default function KhatiyanCalculator() {
                   </div>
                 )}
                 {reportSubview === "charts" && selectedReportResult.length > 0 && (
-                  <div className="m-4 rounded-2xl border border-emerald-200 bg-white p-4 dark:border-teal-700/60 dark:bg-slate-950">
-                    <h2 className="mb-3 text-lg font-bold text-slate-800 dark:text-teal-50">{selectedReportName}</h2>
+                  <div className="m-4 rounded-2xl border border-amber-200 bg-white p-4 dark:border-amber-700/60 dark:bg-slate-950/90">
+                    <h2 className="mb-3 text-lg font-bold text-slate-800 dark:text-amber-50">{selectedReportName}</h2>
                     <ResultCharts
                       owners={selectedReportOwners}
                       dags={selectedReportDags}
@@ -1310,7 +1310,7 @@ export default function KhatiyanCalculator() {
                   </div>
                 )}
                 {reportSubview === "export" && selectedReportResult.length > 0 && (
-                  <section className="m-4 rounded-2xl border border-emerald-200 bg-white/95 p-5 shadow-xl dark:border-teal-700/60 dark:bg-slate-950/90">
+                  <section className="m-4 rounded-2xl border border-amber-200 bg-white/95 p-5 shadow-xl dark:border-amber-700/60 dark:bg-slate-950/90">
                     <h2 className="text-lg font-bold">PDF / PNG এক্সপোর্ট</h2>
                     <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
                       নির্বাচিত রিপোর্ট: {selectedReportName}
