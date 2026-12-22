@@ -709,14 +709,14 @@ export default function DagAnalysis({ sources }: DagAnalysisProps) {
                     </span>
                   </div>
                   <div className="overflow-x-auto">
-                    <table className="w-full min-w-[780px] border-collapse text-sm">
+                    <table className="w-full border-collapse text-sm">
                       <thead className="bg-slate-100 text-left dark:bg-slate-900">
                         <tr>
                           <th className="border-b border-slate-200 p-2.5 dark:border-slate-800">খতিয়ান / দাগ</th>
                           <th className="border-b border-slate-200 p-2.5 dark:border-slate-800">মালিক / ওয়ারিশ</th>
                           <th className="border-b border-slate-200 p-2.5">খতিয়ানী হিস্যা</th>
                           <th className="border-b border-slate-200 p-2.5">দাগের অংশ</th>
-                          <th className="border-b border-slate-200 p-2.5 text-right">জমি</th>
+                          <th className="whitespace-nowrap border-b border-slate-200 p-2.5 text-right">জমি</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -780,7 +780,7 @@ export default function DagAnalysis({ sources }: DagAnalysisProps) {
                                 />
                               </div>
                             </td>
-                            <td className="border-b border-slate-100 p-2.5 text-right font-bold dark:border-slate-800">
+                            <td className="whitespace-nowrap border-b border-slate-100 p-2.5 text-right font-bold dark:border-slate-800">
                               {toBengaliNumber(row.land.toFixed(4))} শতক
                             </td>
                           </tr>
@@ -791,7 +791,9 @@ export default function DagAnalysis({ sources }: DagAnalysisProps) {
                           <td colSpan={4} className="p-3 text-right">
                             নির্বাচিত জমির মোট
                           </td>
-                          <td className="p-3 text-right">{toBengaliNumber(overview.allocatedLand.toFixed(4))} শতক</td>
+                          <td className="whitespace-nowrap p-3 text-right">
+                            {toBengaliNumber(overview.allocatedLand.toFixed(4))} শতক
+                          </td>
                         </tr>
                       </tfoot>
                     </table>
