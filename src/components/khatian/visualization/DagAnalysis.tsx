@@ -462,7 +462,7 @@ export default function DagAnalysis({ sources }: DagAnalysisProps) {
   return (
     <section
       id="dag-analysis"
-      className="m-4 scroll-mt-24 overflow-hidden rounded-2xl border border-sky-200 bg-white/95 shadow-xl dark:border-white/10 dark:bg-slate-950/90"
+      className="scroll-mt-24 overflow-hidden rounded-2xl border border-sky-200 bg-white/95 shadow-xl dark:border-white/10 dark:bg-slate-950/90"
     >
       <header className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-sky-300/60 bg-linear-to-r from-sky-500 via-blue-500 to-cyan-400 px-5 py-3.5 text-white shadow-sm dark:border-blue-500/25 dark:from-[#014cae] dark:via-[#234979] dark:to-[#005880] md:px-7">
         <div className="flex min-w-0 items-center gap-3">

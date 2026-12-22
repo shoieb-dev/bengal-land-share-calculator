@@ -1045,7 +1045,7 @@ export default function KhatiyanCalculator() {
           <div className="min-w-0 flex-1">
             {isKhatianSection && (
               <>
-                <div className="mb-6 rounded-2xl border border-white/80 p-3 shadow-2xl shadow-slate-900/10 md:p-4 md:mr-[60px] xl:mr-[70px] dark:border-white/10 dark:shadow-black/30 print-hide">
+                <div className="mb-6 rounded-2xl border border-white/80 p-3 shadow-2xl shadow-slate-900/10 md:mr-[60px] xl:mr-[70px] dark:border-white/10 dark:shadow-black/30 print-hide">
                   <h1 className="sr-only">খতিয়ান হিসাব</h1>
 
                   {/* Khatian Header Form */}
@@ -1076,9 +1076,7 @@ export default function KhatiyanCalculator() {
                     <div className="mt-2 h-2 w-full rounded-full bg-slate-200 dark:bg-slate-800">
                       <div
                         className={`h-2 rounded-full transition-all ${
-                          totalShareAnaStatus === "over"
-                            ? "bg-red-500"
-                            : "bg-gradient-to-r from-emerald-500 to-green-400"
+                          totalShareAnaStatus === "over" ? "bg-red-500" : "bg-linear-to-r from-emerald-500 to-green-400"
                         }`}
                         style={{ width: `${Math.min(totalSharePercentage, 100)}%` }}
                       />
@@ -1232,7 +1230,7 @@ export default function KhatiyanCalculator() {
             {isReportsSection && (
               <div id="report-canvas" className="mb-6 min-w-0 md:mr-[60px] xl:mr-[70px]">
                 {(reportSubview === "summary" || reportSubview === "library") && (
-                  <div className="m-4 space-y-4">
+                  <div className="space-y-4">
                     <section className="rounded-2xl border border-emerald-200 bg-white/95 p-4 shadow-xl dark:border-teal-700/60 dark:bg-slate-950/90">
                       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <div>
