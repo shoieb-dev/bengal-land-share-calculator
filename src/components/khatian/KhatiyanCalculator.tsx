@@ -1045,7 +1045,7 @@ export default function KhatiyanCalculator() {
           <div className="min-w-0 flex-1">
             {isKhatianSection && (
               <>
-                <div className="mb-6 rounded-2xl border border-white/80 p-3 shadow-2xl shadow-slate-900/10 md:p-4 dark:border-white/10 dark:shadow-black/30 print-hide">
+                <div className="mb-6 rounded-2xl border border-white/80 p-3 shadow-2xl shadow-slate-900/10 md:p-4 md:mr-[60px] xl:mr-[70px] dark:border-white/10 dark:shadow-black/30 print-hide">
                   <h1 className="sr-only">খতিয়ান হিসাব</h1>
 
                   {/* Khatian Header Form */}
