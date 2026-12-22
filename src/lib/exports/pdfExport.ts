@@ -267,10 +267,13 @@ function buildPageRoot(rootTemplate: HTMLElement, pageItems: PlanItem[]): HTMLEl
  * at row boundaries — so a table's <thead> repeats on every page it spans,
  * and pages don't end up mostly blank because a slice cut through whitespace.
  */
-export async function downloadPDF(fileName: string = `Khatian_${Date.now()}`): Promise<void> {
-  const element = document.getElementById(targetElementId);
+export async function downloadPDF(
+  fileName: string = `Khatian_${Date.now()}`,
+  elementId: string = targetElementId,
+): Promise<void> {
+  const element = document.getElementById(elementId);
   if (!element) {
-    console.error(`Element with ID '${targetElementId}' not found.`);
+    console.error(`Element with ID '${elementId}' not found.`);
     showToast("PDF তৈরি করতে সমস্যা হয়েছে", "error");
     return;
   }
@@ -285,6 +288,7 @@ export async function downloadPDF(fileName: string = `Khatian_${Date.now()}`): P
   measureRoot.style.width = `${exportWidth}px`;
   measureRoot.style.minWidth = `${exportWidth}px`;
   measureRoot.style.boxSizing = "border-box";
+  measureRoot.style.visibility = "visible";
   prepareExportClone(measureRoot);
   document.body.appendChild(measureRoot);
 

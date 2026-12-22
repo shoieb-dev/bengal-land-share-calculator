@@ -32,8 +32,8 @@ export function KeyboardShortcutsLayer() {
       {
         altKey: true,
         key: "N",
-        description: "নতুন মালিক (New Owner)",
-        action: () => dispatchShortcut("new-owner"),
+        description: "নতুন খতিয়ান (New Khatiyan)",
+        action: () => dispatchShortcut("new-khatiyan"),
       },
       {
         altKey: true,

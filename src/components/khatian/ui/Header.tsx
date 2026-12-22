@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { ReactNode, useEffect, useState } from "react";
-import { FilePlus2, FileText, ChevronDown, Layout, LibraryBig, Menu, Redo2, Scale, Undo2 } from "lucide-react";
+import { FilePlus2, FileText, ChevronDown, Layout, LibraryBig, Map, Menu, Moon, Redo2, Scale, Sun, Undo2, Calculator, FileChartColumn } from "lucide-react";
 import { toBengaliNumber } from "@/lib/conversions/numberConversion";
 import { ShortcutHints } from "../ShortcutHints";
 import CloudSyncPanel from "./CloudSyncPanel";
@@ -10,6 +10,11 @@ import { Dropdown, HeaderButton, IconButton } from "./HeaderComponents";
 
 interface HeaderProps {
   libraryCount: number;
+  activeSection: "khatian" | "dag-analysis" | "reports";
+  theme: "light" | "dark";
+  onSectionChange: (section: "khatian" | "dag-analysis" | "reports") => void;
+  onToggleSidebar: () => void;
+  onToggleTheme: () => void;
   canUndo: boolean;
   canRedo: boolean;
   onUndo: () => void;
@@ -19,6 +24,7 @@ interface HeaderProps {
   onOpenReverseConverter: () => void;
   onNewWorkspace: () => void;
   onOpenLibrary: () => void;
+  onOpenDagAnalysis: () => void;
   lastSaved: Date | null;
   isSaving: boolean;
   autoSaveEnabled: boolean;
@@ -51,6 +57,11 @@ function MenuAction({ label, icon, onClick, disabled = false, badge }: MenuActio
 
 export default function Header({
   libraryCount,
+  activeSection,
+  theme,
+  onSectionChange,
+  onToggleSidebar,
+  onToggleTheme,
   canUndo,
   canRedo,
   onUndo,
@@ -60,6 +71,7 @@ export default function Header({
   onOpenReverseConverter,
   onNewWorkspace,
   onOpenLibrary,
+  onOpenDagAnalysis,
   lastSaved,
   isSaving,
   autoSaveEnabled,
@@ -131,45 +143,42 @@ export default function Header({
 
         <span aria-hidden="true" className="hidden h-6 w-px bg-gray-200 dark:bg-white/10 md:block" />
 
+        <button
+          type="button"
+          onClick={onToggleSidebar}
+          title="সাব-মেনু খুলুন"
+          aria-label="সাব-মেনু খুলুন"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-300/80 bg-white/80 text-slate-700 shadow-sm md:hidden dark:border-white/10 dark:bg-slate-900/75 dark:text-slate-200"
+        >
+          <Menu size={19} />
+        </button>
+
         <nav
           aria-label="প্রধান নেভিগেশন"
-          className="hidden items-center gap-1 rounded-xl border border-slate-300/80 bg-white/80 px-2 py-1.5 text-slate-900 shadow-md shadow-slate-900/10 backdrop-blur-md transition-all duration-200 md:flex dark:border-white/15 dark:bg-slate-900/75 dark:text-slate-50 dark:shadow-black/20"
+          className="hidden min-w-0 items-center gap-1 rounded-xl border border-slate-300/80 bg-white/80 p-1.5 text-slate-900 shadow-md shadow-slate-900/10 backdrop-blur-md transition-all duration-200 md:flex dark:border-white/15 dark:bg-slate-900/75 dark:text-slate-50 dark:shadow-black/20"
         >
-          <Dropdown
-            ariaLabel="টেমপ্লেট মেনু"
-            triggerTitle="টেমপ্লেট"
-            trigger={
-              <>
-                <Layout size={17} />
-                <span className="hidden lg:inline">টেমপ্লেট</span>
-                <ChevronDown
-                  size={14}
-                  className="hidden text-gray-500 dark:text-gray-400 lg:inline"
-                  aria-hidden="true"
-                />
-              </>
-            }
-            triggerClassName="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-gray-300 bg-white/60 px-3 text-sm font-medium text-gray-700 transition hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 dark:border-white/10 dark:bg-white/5 dark:text-gray-200 dark:hover:bg-white/10"
-            menuClassName="left-0 top-full mt-2 w-60"
-          >
-            {templateActions}
-          </Dropdown>
-          <HeaderButton
-            icon={<LibraryBig size={17} />}
-            onClick={onOpenLibrary}
-            title="সংরক্ষিত খতিয়ান লাইব্রেরি"
-            ariaLabel="লাইব্রেরি খুলুন"
-            className="border border-gray-300 bg-white/60 hover:bg-gray-100 dark:border-white/10 dark:bg-white/5 dark:hover:bg-white/10"
-            badge={
-              libraryCount > 0 ? (
-                <span className="rounded-full bg-teal-500/10 px-2 py-0.5 text-[11px] font-semibold leading-relaxed text-teal-800 dark:bg-teal-500/20 dark:text-teal-300">
-                  {toBengaliNumber(String(libraryCount))}
-                </span>
-              ) : null
-            }
-          >
-            লাইব্রেরি
-          </HeaderButton>
+          {([
+            ["khatian", "খতিয়ান হিসাব", <Calculator size={17} />],
+            ["dag-analysis", "দাগ বিশ্লেষণ", <Map size={17} />],
+            ["reports", "রিপোর্ট", <FileChartColumn size={17} />],
+          ] as const).map(([section, label, icon]) => {
+            const active = activeSection === section;
+            return (
+              <button
+                key={section}
+                type="button"
+                aria-current={active ? "page" : undefined}
+                onClick={() => onSectionChange(section)}
+                className={`inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg px-3 text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14b8a6] ${
+                  active
+                    ? "bg-gradient-to-r from-[#10b981] to-[#0f766e] text-white shadow-lg shadow-[#0f766e]/25 ring-1 ring-[#5eead4]/50"
+                    : "text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/10"
+                }`}
+              >
+                {icon}<span className="whitespace-nowrap">{label}</span>
+              </button>
+            );
+          })}
         </nav>
 
         <div className="ml-auto hidden items-center gap-1 rounded-xl border border-slate-300/80 bg-white/80 px-2 py-1.5 text-slate-900 shadow-md shadow-slate-900/10 backdrop-blur-md transition-all duration-200 md:flex dark:border-white/15 dark:bg-slate-900/75 dark:text-slate-50 dark:shadow-black/20">
@@ -191,6 +200,12 @@ export default function Header({
         <span aria-hidden="true" className="hidden h-6 w-px bg-gray-200 dark:bg-white/10 md:block" />
 
         <div className="ml-auto flex items-center gap-2 md:ml-0">
+          <IconButton
+            icon={theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+            label={theme === "dark" ? "লাইট মোডে যান" : "ডার্ক মোডে যান"}
+            onClick={onToggleTheme}
+            className="border border-slate-300/80 bg-white/80 dark:border-white/10 dark:bg-slate-900/75"
+          />
           <div className="md:hidden">
             <Dropdown
               ariaLabel="প্রধান মেনু"
@@ -201,20 +216,9 @@ export default function Header({
               menuClassName="left-0 right-0 top-full mt-2 max-h-[calc(100vh-5rem)] w-auto overflow-y-auto"
             >
               <div role="none" className="space-y-0.5">
-                {templateActions}
-                <div role="separator" className="my-1 border-t border-gray-200 dark:border-white/10" />
-                <MenuAction
-                  label="লাইব্রেরি"
-                  icon={<LibraryBig size={16} />}
-                  onClick={onOpenLibrary}
-                  badge={
-                    libraryCount > 0 ? (
-                      <span className="rounded-full bg-teal-500/10 px-2 py-0.5 text-[11px] font-semibold leading-relaxed text-teal-800 dark:bg-teal-500/20 dark:text-teal-300">
-                        {toBengaliNumber(String(libraryCount))}
-                      </span>
-                    ) : null
-                  }
-                />
+                <MenuAction label="খতিয়ান হিসাব" icon={<Calculator size={16} />} onClick={() => onSectionChange("khatian")} />
+                <MenuAction label="দাগ বিশ্লেষণ" icon={<Map size={16} />} onClick={() => onSectionChange("dag-analysis")} />
+                <MenuAction label="রিপোর্ট" icon={<FileChartColumn size={16} />} onClick={() => onSectionChange("reports")} />
                 <div role="separator" className="my-1 border-t border-gray-200 dark:border-white/10" />
                 <MenuAction
                   label="আগের অবস্থায় ফিরুন (Ctrl+Z)"
