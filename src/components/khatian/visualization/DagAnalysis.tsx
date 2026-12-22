@@ -124,11 +124,10 @@ const makeReportText = (matches: DagMatch[]) =>
     .map(({ source, dag }) => {
       const { result } = calculateKhatianResult(source.owners, source.dags);
       const ownersInDag = result.filter((row) => row.dagName === dag.name && !row.isDeceased);
-      const allocated = ownersInDag
-        .filter((row) => !row.isHeirMutated)
-        .reduce((sum, row) => sum + row.land, 0);
+      const allocated = ownersInDag.filter((row) => !row.isHeirMutated).reduce((sum, row) => sum + row.land, 0);
       const ownerLines = ownersInDag.map(
-        (row) => `- ${row.ownerName}: ${row.land.toFixed(4)} শতক | হিস্যা ${formatShare(getShareForResultRow(row, source.owners))}`,
+        (row) =>
+          `- ${row.ownerName}: ${row.land.toFixed(4)} শতক | হিস্যা ${formatShare(getShareForResultRow(row, source.owners))}`,
       );
       return [
         `${source.header.surveyType || ""} খতিয়ান ${source.header.khatiyanNo || ""}`,
@@ -200,8 +199,7 @@ export default function DagAnalysis({ sources }: DagAnalysisProps) {
     return matchingSources.flatMap((source) =>
       source.dags.flatMap((dag, index) => {
         const matchesDagQuery =
-          dagQueries.length === 0 ||
-          dagQueries.some((query) => normalizeDagSearch(dag.name).includes(query));
+          dagQueries.length === 0 || dagQueries.some((query) => normalizeDagSearch(dag.name).includes(query));
         if (!matchesDagQuery) return [];
         return [{ key: `${source.id}:${index}`, source, dag, index }];
       }),
@@ -359,7 +357,21 @@ export default function DagAnalysis({ sources }: DagAnalysisProps) {
   const exportExcel = () => {
     if (analysisRows.length === 0) return;
     const rows = [
-      ["জরিপ", "জেলা", "উপজেলা/থানা", "মৌজা", "জে.এল.", "খতিয়ান", "দাগ", "জমির শ্রেণি", "মালিক/ওয়ারিশ", "খতিয়ানী হিস্যা", "দাগের অংশ (%)", "জমি (শতক)", "স্ট্যাটাস"],
+      [
+        "জরিপ",
+        "জেলা",
+        "উপজেলা/থানা",
+        "মৌজা",
+        "জে.এল.",
+        "খতিয়ান",
+        "দাগ",
+        "জমির শ্রেণি",
+        "মালিক/ওয়ারিশ",
+        "খতিয়ানী হিস্যা",
+        "দাগের অংশ (%)",
+        "জমি (শতক)",
+        "স্ট্যাটাস",
+      ],
       ...analysisRows.map(({ match, row, shareRatio }) => [
         match.source.header.surveyType || "",
         match.source.header.district || "",
@@ -377,10 +389,7 @@ export default function DagAnalysis({ sources }: DagAnalysisProps) {
       ]),
     ];
     const csv =
-      "\uFEFF" +
-      rows
-        .map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(","))
-        .join("\r\n");
+      "\uFEFF" + rows.map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(",")).join("\r\n");
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
     const link = document.createElement("a");
     link.href = url;
@@ -403,11 +412,9 @@ export default function DagAnalysis({ sources }: DagAnalysisProps) {
 
   const printReport = () => {
     document.body.classList.add("dag-analysis-print-mode");
-    window.addEventListener(
-      "afterprint",
-      () => document.body.classList.remove("dag-analysis-print-mode"),
-      { once: true },
-    );
+    window.addEventListener("afterprint", () => document.body.classList.remove("dag-analysis-print-mode"), {
+      once: true,
+    });
     window.print();
   };
 
@@ -431,12 +438,10 @@ export default function DagAnalysis({ sources }: DagAnalysisProps) {
         (owner) => owner.name === (selectedOwner.row.parentOwner ?? selectedOwner.row.ownerName),
       )
     : undefined;
-  const selectedOwnerShare = selectedOwner
-    ? getShareForResultRow(selectedOwner.row, selectedOwner.source.owners)
-    : 0;
+  const selectedOwnerShare = selectedOwner ? getShareForResultRow(selectedOwner.row, selectedOwner.source.owners) : 0;
   const selectedOwnerTotalLand = selectedOwner
-    ? calculateKhatianResult(selectedOwner.source.owners, selectedOwner.source.dags).result
-        .filter((row) =>
+    ? calculateKhatianResult(selectedOwner.source.owners, selectedOwner.source.dags)
+        .result.filter((row) =>
           selectedOwner.row.isHeir
             ? row.isHeir &&
               row.ownerName === selectedOwner.row.ownerName &&
@@ -459,32 +464,46 @@ export default function DagAnalysis({ sources }: DagAnalysisProps) {
       id="dag-analysis"
       className="m-4 scroll-mt-24 overflow-hidden rounded-2xl border border-sky-200 bg-white/95 shadow-xl dark:border-white/10 dark:bg-slate-950/90"
     >
-      <header className="bg-gradient-to-r from-emerald-800 via-teal-700 to-sky-800 px-5 py-5 text-white md:px-7">
-        <div className="flex items-center gap-3">
-          <span className="rounded-full bg-white/15 p-3"><MapPin size={24} /></span>
-          <div>
-            <h2 className="text-2xl font-bold">দাগ বিশ্লেষণ</h2>
-            <p className="mt-1 text-sm text-white/85">নির্বাচিত খতিয়ানের দাগভিত্তিক জমি ও মালিকানা বিশ্লেষণ</p>
+      <header className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-sky-300/60 bg-linear-to-r from-sky-500 via-blue-500 to-cyan-400 px-5 py-3.5 text-white shadow-sm dark:border-blue-500/25 dark:from-[#014cae] dark:via-[#234979] dark:to-[#005880] md:px-7">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-white/85 bg-linear-to-b from-sky-400 to-blue-700 text-white shadow-md shadow-blue-950/20 ring-2 ring-white/25 dark:border-sky-300/50 dark:from-blue-500 dark:to-blue-800 dark:ring-sky-300/20">
+            <MapPin size={20} strokeWidth={2.2} aria-hidden="true" />
+          </span>
+          <div className="min-w-0">
+            <h2 className="text-lg font-bold leading-tight drop-shadow-xs">দাগ বিশ্লেষণ</h2>
+            <p className="mt-0.5 text-xs text-white/95 sm:text-sm">
+              নির্বাচিত খতিয়ানের দাগভিত্তিক জমি ও মালিকানা বিশ্লেষণ
+            </p>
           </div>
         </div>
       </header>
 
-      <nav className="flex gap-2 border-b border-slate-200 px-4 pt-3 dark:border-slate-800">
+      <nav
+        className="flex gap-2 border-b border-sky-200 bg-sky-50/70 px-4 pt-3 dark:border-sky-900/70 dark:bg-slate-900"
+        role="tablist"
+        aria-label="দাগ বিশ্লেষণ বিভাগ"
+      >
         <button
           type="button"
+          role="tab"
+          aria-selected={activeTab === "search"}
           onClick={() => setActiveTab("search")}
-          className={`inline-flex items-center gap-2 rounded-t-lg px-4 py-2.5 text-sm font-semibold ${activeTab === "search" ? "bg-emerald-700 text-white" : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"}`}
+          className={`inline-flex items-center gap-2 rounded-t-lg px-4 py-2.5 text-sm font-semibold transition-colors ${activeTab === "search" ? "bg-linear-to-r from-sky-600 to-cyan-500 text-white shadow-sm ring-1 ring-inset ring-white/40 dark:from-[#014cae] dark:to-[#005880]" : "text-slate-600 hover:bg-sky-100/80 hover:text-sky-800 dark:text-slate-300 dark:hover:bg-sky-950/60 dark:hover:text-sky-200"}`}
         >
-          <Search size={16} /> অনুসন্ধান ও বিশ্লেষণ
+          <Search size={16} aria-hidden="true" /> অনুসন্ধান ও বিশ্লেষণ
         </button>
         <button
           type="button"
+          role="tab"
+          aria-selected={activeTab === "history"}
           onClick={() => setActiveTab("history")}
-          className={`inline-flex items-center gap-2 rounded-t-lg px-4 py-2.5 text-sm font-semibold ${activeTab === "history" ? "bg-emerald-700 text-white" : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"}`}
+          className={`inline-flex items-center gap-2 rounded-t-lg px-4 py-2.5 text-sm font-semibold transition-colors ${activeTab === "history" ? "bg-linear-to-r from-sky-600 to-cyan-500 text-white shadow-sm ring-1 ring-inset ring-white/40 dark:from-[#014cae] dark:to-[#005880]" : "text-slate-600 hover:bg-sky-100/80 hover:text-sky-800 dark:text-slate-300 dark:hover:bg-sky-950/60 dark:hover:text-sky-200"}`}
         >
-          <Clock3 size={16} /> ইতিহাস
-          {(recentSearches.length + savedAnalyses.length > 0) && (
-            <span className="rounded-full bg-white/20 px-2 text-xs">{toBengaliNumber(recentSearches.length + savedAnalyses.length)}</span>
+          <Clock3 size={16} aria-hidden="true" /> ইতিহাস
+          {recentSearches.length + savedAnalyses.length > 0 && (
+            <span className="rounded-full bg-white/20 px-2 text-xs">
+              {toBengaliNumber(recentSearches.length + savedAnalyses.length)}
+            </span>
           )}
         </button>
       </nav>
@@ -492,7 +511,10 @@ export default function DagAnalysis({ sources }: DagAnalysisProps) {
       {activeTab === "search" ? (
         <div className="space-y-5 p-4 md:p-6">
           <div className="grid gap-5 xl:grid-cols-[minmax(280px,0.8fr)_minmax(0,1.8fr)]">
-            <form onSubmit={runSearch} className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/70">
+            <form
+              onSubmit={runSearch}
+              className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/70"
+            >
               <h3 className="font-bold text-slate-900 dark:text-slate-100">অনুসন্ধান ও ফিল্টার</h3>
               <label className="block text-sm font-semibold">
                 খতিয়ান নির্বাচন
@@ -502,7 +524,11 @@ export default function DagAnalysis({ sources }: DagAnalysisProps) {
                   className="mt-1 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 font-normal dark:border-slate-700 dark:bg-slate-950"
                 >
                   <option value="">সব খতিয়ান</option>
-                  {sources.map((source) => <option key={source.id} value={source.id}>{source.name}</option>)}
+                  {sources.map((source) => (
+                    <option key={source.id} value={source.id}>
+                      {source.name}
+                    </option>
+                  ))}
                 </select>
               </label>
               <div className="grid grid-cols-2 gap-3">
@@ -524,7 +550,11 @@ export default function DagAnalysis({ sources }: DagAnalysisProps) {
                         className="mt-1 h-10 w-full rounded-lg border border-slate-300 bg-white px-2 font-normal dark:border-slate-700 dark:bg-slate-950"
                       >
                         <option value="">সব</option>
-                        {(options as string[]).map((option) => <option key={option} value={option}>{option}</option>)}
+                        {(options as string[]).map((option) => (
+                          <option key={option} value={option}>
+                            {option}
+                          </option>
+                        ))}
                       </select>
                     </label>
                   );
@@ -539,8 +569,13 @@ export default function DagAnalysis({ sources }: DagAnalysisProps) {
                   className="mt-1 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 font-normal dark:border-slate-700 dark:bg-slate-950"
                 />
               </label>
-              <p className="text-xs text-slate-500 dark:text-slate-400">একই দাগ নম্বর বিভিন্ন জরিপ/মৌজা/খতিয়ানে থাকলে প্রতিটি আলাদা ফলাফল হিসেবে আসবে।</p>
-              <button type="submit" className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 font-bold text-white transition hover:bg-emerald-800">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                একই দাগ নম্বর বিভিন্ন জরিপ/মৌজা/খতিয়ানে থাকলে প্রতিটি আলাদা ফলাফল হিসেবে আসবে।
+              </p>
+              <button
+                type="submit"
+                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-linear-to-r from-sky-500 via-blue-500 to-cyan-400 px-4 font-bold text-white shadow-sm ring-1 ring-inset ring-white/30 transition hover:from-sky-600 hover:via-blue-600 hover:to-cyan-500 dark:from-[#014cae] dark:via-[#234979] dark:to-[#005880] dark:hover:brightness-110"
+              >
                 <Search size={17} /> দাগ খুঁজুন
               </button>
 
@@ -549,8 +584,14 @@ export default function DagAnalysis({ sources }: DagAnalysisProps) {
                   <p className="mb-2 text-xs font-bold text-slate-500">সাম্প্রতিক অনুসন্ধান</p>
                   <div className="flex flex-wrap gap-2">
                     {recentSearches.slice(0, 4).map((search) => (
-                      <button key={search.id} type="button" onClick={() => useRecentSearch(search)} className="max-w-full truncate rounded-full border border-slate-300 px-2.5 py-1 text-xs hover:bg-white dark:border-slate-700 dark:hover:bg-slate-800">
-                        {search.filters.dagNumbers || "সব দাগ"}{search.filters.mouja ? ` · ${search.filters.mouja}` : ""}
+                      <button
+                        key={search.id}
+                        type="button"
+                        onClick={() => useRecentSearch(search)}
+                        className="max-w-full truncate rounded-full border border-slate-300 px-2.5 py-1 text-xs hover:bg-white dark:border-slate-700 dark:hover:bg-slate-800"
+                      >
+                        {search.filters.dagNumbers || "সব দাগ"}
+                        {search.filters.mouja ? ` · ${search.filters.mouja}` : ""}
                       </button>
                     ))}
                   </div>
@@ -562,12 +603,18 @@ export default function DagAnalysis({ sources }: DagAnalysisProps) {
               <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
                 <div>
                   <h3 className="font-bold text-slate-900 dark:text-slate-100">খুঁজে পাওয়া দাগ</h3>
-                  <p className="text-sm text-slate-500 dark:text-slate-400">এক বা একাধিক দাগ নির্বাচন করে বিশ্লেষণ করুন।</p>
+                  <p className="text-sm text-slate-500 dark:text-slate-400">
+                    এক বা একাধিক দাগ নির্বাচন করে বিশ্লেষণ করুন।
+                  </p>
                 </div>
                 {matchingDags.length > 0 && (
                   <button
                     type="button"
-                    onClick={() => setSelectedMatchKeys(selectedMatchKeys.length === matchingDags.length ? [] : matchingDags.map((match) => match.key))}
+                    onClick={() =>
+                      setSelectedMatchKeys(
+                        selectedMatchKeys.length === matchingDags.length ? [] : matchingDags.map((match) => match.key),
+                      )
+                    }
                     className="text-sm font-semibold text-sky-700 hover:underline dark:text-sky-300"
                   >
                     {selectedMatchKeys.length === matchingDags.length ? "সব বাদ দিন" : "সব নির্বাচন"}
@@ -587,19 +634,37 @@ export default function DagAnalysis({ sources }: DagAnalysisProps) {
                   {matchingDags.map((match) => {
                     const checked = selectedMatchKeys.includes(match.key);
                     return (
-                      <label key={match.key} className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition ${checked ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30" : "border-slate-200 hover:border-slate-400 dark:border-slate-800 dark:hover:border-slate-600"}`}>
-                        <input type="checkbox" checked={checked} onChange={() => toggleMatch(match.key)} className="mt-1 h-4 w-4 accent-emerald-700" />
+                      <label
+                        key={match.key}
+                        className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition ${checked ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30" : "border-slate-200 hover:border-slate-400 dark:border-slate-800 dark:hover:border-slate-600"}`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleMatch(match.key)}
+                          className="mt-1 h-4 w-4 accent-emerald-700"
+                        />
                         <span className="min-w-0 flex-1">
                           <span className="flex flex-wrap items-center gap-2 font-bold text-slate-900 dark:text-slate-100">
                             দাগ {toBengaliNumber(match.dag.name)}
-                            <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[11px] font-medium text-sky-800 dark:bg-sky-950/70 dark:text-sky-200">{match.source.header.surveyType || "জরিপ উল্লেখ নেই"}</span>
+                            <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[11px] font-medium text-sky-800 dark:bg-sky-950/70 dark:text-sky-200">
+                              {match.source.header.surveyType || "জরিপ উল্লেখ নেই"}
+                            </span>
                           </span>
                           <span className="mt-1 block truncate text-sm text-slate-600 dark:text-slate-300">
-                            খতিয়ান {toBengaliNumber(match.source.header.khatiyanNo || "—")} · {match.source.header.mouja || "মৌজা উল্লেখ নেই"} · জে.এল. {toBengaliNumber(match.source.header.jlNo || "—")} · {match.source.name}
+                            খতিয়ান {toBengaliNumber(match.source.header.khatiyanNo || "—")} ·{" "}
+                            {match.source.header.mouja || "মৌজা উল্লেখ নেই"} · জে.এল.{" "}
+                            {toBengaliNumber(match.source.header.jlNo || "—")} · {match.source.name}
                           </span>
-                          <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">{match.dag.landType || "নাল"} জমি · {toBengaliNumber(match.dag.land.toFixed(4))} শতক · {toBengaliNumber(match.source.owners.length)} জন মালিক</span>
+                          <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">
+                            {match.dag.landType || "নাল"} জমি · {toBengaliNumber(match.dag.land.toFixed(4))} শতক ·{" "}
+                            {toBengaliNumber(match.source.owners.length)} জন মালিক
+                          </span>
                         </span>
-                        <ChevronDown size={16} className={`mt-1 shrink-0 text-slate-400 transition ${checked ? "rotate-180" : ""}`} />
+                        <ChevronDown
+                          size={16}
+                          className={`mt-1 shrink-0 text-slate-400 transition ${checked ? "rotate-180" : ""}`}
+                        />
                       </label>
                     );
                   })}
@@ -635,9 +700,13 @@ export default function DagAnalysis({ sources }: DagAnalysisProps) {
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-3 dark:border-slate-800">
                     <div>
                       <h3 className="font-bold">মালিকানাভিত্তিক বিস্তারিত</h3>
-                      <p className="text-xs text-slate-500">মালিকের নামে ক্লিক করলে সম্পূর্ণ হিস্যা ও ওয়ারিশের তথ্য দেখুন।</p>
+                      <p className="text-xs text-slate-500">
+                        মালিকের নামে ক্লিক করলে সম্পূর্ণ হিস্যা ও ওয়ারিশের তথ্য দেখুন।
+                      </p>
                     </div>
-                    <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs dark:bg-slate-800">{toBengaliNumber(analysisRows.length)}টি রো</span>
+                    <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs dark:bg-slate-800">
+                      {toBengaliNumber(analysisRows.length)}টি রো
+                    </span>
                   </div>
                   <div className="overflow-x-auto">
                     <table className="w-full min-w-[780px] border-collapse text-sm">
@@ -652,29 +721,63 @@ export default function DagAnalysis({ sources }: DagAnalysisProps) {
                       </thead>
                       <tbody>
                         {analysisRows.map(({ key, match, row, shareRatio }) => (
-                          <tr key={key} className={row.isHeirMutated ? "bg-amber-50/70 dark:bg-amber-950/20" : "odd:bg-white even:bg-slate-50 dark:odd:bg-slate-950 dark:even:bg-slate-900/40"}>
+                          <tr
+                            key={key}
+                            className={
+                              row.isHeirMutated
+                                ? "bg-amber-50/70 dark:bg-amber-950/20"
+                                : "odd:bg-white even:bg-slate-50 dark:odd:bg-slate-950 dark:even:bg-slate-900/40"
+                            }
+                          >
                             <td className="border-b border-slate-100 p-2.5 dark:border-slate-800">
-                              <span className="block whitespace-nowrap">{match.source.header.khatiyanNo || "—"} / {toBengaliNumber(match.dag.name)}</span>
+                              <span className="block whitespace-nowrap">
+                                {match.source.header.khatiyanNo || "—"} / {toBengaliNumber(match.dag.name)}
+                              </span>
                               <span className="text-xs text-slate-500">{match.source.header.mouja || "—"}</span>
                             </td>
                             <td className="border-b border-slate-100 p-2.5 dark:border-slate-800">
-                              <button type="button" onClick={() => setSelectedOwner({ source: match.source, row })} className="text-left font-semibold text-sky-800 hover:underline dark:text-sky-300">
+                              <button
+                                type="button"
+                                onClick={() => setSelectedOwner({ source: match.source, row })}
+                                className="text-left font-semibold text-sky-800 hover:underline dark:text-sky-300"
+                              >
                                 {row.isHeir ? `↳ ${row.ownerName}` : row.ownerName}
                               </button>
                               <div className="mt-1 flex flex-wrap gap-1">
-                                {row.isHeir && <span className="rounded bg-violet-100 px-1.5 py-0.5 text-[10px] text-violet-800 dark:bg-violet-950 dark:text-violet-200">ওয়ারিশ</span>}
-                                {row.isHeirMutated && <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] text-amber-800 dark:bg-amber-950 dark:text-amber-200">নামজারিকৃত</span>}
-                                {match.source.owners.find((owner) => owner.name === (row.parentOwner ?? row.ownerName))?.noPossession && <span className="rounded bg-rose-100 px-1.5 py-0.5 text-[10px] text-rose-800 dark:bg-rose-950 dark:text-rose-200">দখল নেই</span>}
+                                {row.isHeir && (
+                                  <span className="rounded bg-violet-100 px-1.5 py-0.5 text-[10px] text-violet-800 dark:bg-violet-950 dark:text-violet-200">
+                                    ওয়ারিশ
+                                  </span>
+                                )}
+                                {row.isHeirMutated && (
+                                  <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] text-amber-800 dark:bg-amber-950 dark:text-amber-200">
+                                    নামজারিকৃত
+                                  </span>
+                                )}
+                                {match.source.owners.find((owner) => owner.name === (row.parentOwner ?? row.ownerName))
+                                  ?.noPossession && (
+                                  <span className="rounded bg-rose-100 px-1.5 py-0.5 text-[10px] text-rose-800 dark:bg-rose-950 dark:text-rose-200">
+                                    দখল নেই
+                                  </span>
+                                )}
                               </div>
                             </td>
                             <td className="border-b border-slate-100 p-2.5 dark:border-slate-800">
                               <span className="block whitespace-nowrap">{formatShare(shareRatio)}</span>
-                              <span className="text-xs text-slate-500">{toBengaliNumber((shareRatio * 100).toFixed(2))}%</span>
+                              <span className="text-xs text-slate-500">
+                                {toBengaliNumber((shareRatio * 100).toFixed(2))}%
+                              </span>
                             </td>
                             <td className="border-b border-slate-100 p-2.5 dark:border-slate-800">
-                              {toBengaliNumber((match.dag.land > 0 ? (row.land / match.dag.land) * 100 : 0).toFixed(2))}%
+                              {toBengaliNumber((match.dag.land > 0 ? (row.land / match.dag.land) * 100 : 0).toFixed(2))}
+                              %
                               <div className="mt-1 h-1.5 w-24 rounded-full bg-slate-200 dark:bg-slate-800">
-                                <div className="h-full rounded-full bg-emerald-600" style={{ width: `${Math.min(100, match.dag.land > 0 ? (row.land / match.dag.land) * 100 : 0)}%` }} />
+                                <div
+                                  className="h-full rounded-full bg-emerald-600"
+                                  style={{
+                                    width: `${Math.min(100, match.dag.land > 0 ? (row.land / match.dag.land) * 100 : 0)}%`,
+                                  }}
+                                />
                               </div>
                             </td>
                             <td className="border-b border-slate-100 p-2.5 text-right font-bold dark:border-slate-800">
@@ -685,7 +788,9 @@ export default function DagAnalysis({ sources }: DagAnalysisProps) {
                       </tbody>
                       <tfoot className="bg-emerald-50 font-bold dark:bg-emerald-950/30">
                         <tr>
-                          <td colSpan={4} className="p-3 text-right">নির্বাচিত জমির মোট</td>
+                          <td colSpan={4} className="p-3 text-right">
+                            নির্বাচিত জমির মোট
+                          </td>
                           <td className="p-3 text-right">{toBengaliNumber(overview.allocatedLand.toFixed(4))} শতক</td>
                         </tr>
                       </tfoot>
@@ -699,19 +804,58 @@ export default function DagAnalysis({ sources }: DagAnalysisProps) {
                     <div className="space-y-2 p-4 text-sm">
                       {selectedMatches.map((match) => {
                         const landRows = analysisRows.filter((item) => item.match.key === match.key);
-                        const allocated = landRows.filter((item) => !item.row.isHeirMutated).reduce((sum, item) => sum + item.row.land, 0);
+                        const allocated = landRows
+                          .filter((item) => !item.row.isHeirMutated)
+                          .reduce((sum, item) => sum + item.row.land, 0);
                         const status = statusForMatch(match);
                         return (
-                          <div key={match.key} className="border-b border-slate-100 pb-3 last:border-0 dark:border-slate-800">
+                          <div
+                            key={match.key}
+                            className="border-b border-slate-100 pb-3 last:border-0 dark:border-slate-800"
+                          >
                             <p className="mb-2 font-bold">দাগ {toBengaliNumber(match.dag.name)}</p>
-                            <p>খতিয়ান <b>{toBengaliNumber(match.source.header.khatiyanNo || "—")}</b></p>
-                            <p>মৌজা / জে.এল. <b>{match.source.header.mouja || "—"} / {toBengaliNumber(match.source.header.jlNo || "—")}</b></p>
-                            <p>শ্রেণি <b>{match.dag.landType || "নাল"}</b></p>
-                            <p>মোট জমি <b>{toBengaliNumber(match.dag.land.toFixed(4))} শতক</b></p>
-                            <p>মালিক / ওয়ারিশ <b>{toBengaliNumber(landRows.length)} জন</b></p>
-                            <p>খতিয়ানী মোট হিস্যা <b>{toBengaliNumber((match.source.owners.reduce((sum, owner) => sum + calculateShareRatio(owner), 0) * 100).toFixed(2))}%</b></p>
-                            <p>বণ্টিত / অবশিষ্ট <b>{toBengaliNumber(allocated.toFixed(4))} / {toBengaliNumber((match.dag.land - allocated).toFixed(4))} শতক</b></p>
-                            <span className={`mt-2 inline-flex rounded-full px-2.5 py-1 text-xs font-bold ${statusStyle(status)}`}>{status}</span>
+                            <p>
+                              খতিয়ান <b>{toBengaliNumber(match.source.header.khatiyanNo || "—")}</b>
+                            </p>
+                            <p>
+                              মৌজা / জে.এল.{" "}
+                              <b>
+                                {match.source.header.mouja || "—"} / {toBengaliNumber(match.source.header.jlNo || "—")}
+                              </b>
+                            </p>
+                            <p>
+                              শ্রেণি <b>{match.dag.landType || "নাল"}</b>
+                            </p>
+                            <p>
+                              মোট জমি <b>{toBengaliNumber(match.dag.land.toFixed(4))} শতক</b>
+                            </p>
+                            <p>
+                              মালিক / ওয়ারিশ <b>{toBengaliNumber(landRows.length)} জন</b>
+                            </p>
+                            <p>
+                              খতিয়ানী মোট হিস্যা{" "}
+                              <b>
+                                {toBengaliNumber(
+                                  (
+                                    match.source.owners.reduce((sum, owner) => sum + calculateShareRatio(owner), 0) *
+                                    100
+                                  ).toFixed(2),
+                                )}
+                                %
+                              </b>
+                            </p>
+                            <p>
+                              বণ্টিত / অবশিষ্ট{" "}
+                              <b>
+                                {toBengaliNumber(allocated.toFixed(4))} /{" "}
+                                {toBengaliNumber((match.dag.land - allocated).toFixed(4))} শতক
+                              </b>
+                            </p>
+                            <span
+                              className={`mt-2 inline-flex rounded-full px-2.5 py-1 text-xs font-bold ${statusStyle(status)}`}
+                            >
+                              {status}
+                            </span>
                           </div>
                         );
                       })}
@@ -720,22 +864,47 @@ export default function DagAnalysis({ sources }: DagAnalysisProps) {
                   <section className="rounded-xl border border-slate-200 dark:border-slate-800">
                     <h3 className="rounded-t-xl bg-violet-700 px-4 py-3 font-bold text-white">রিপোর্ট ও সংরক্ষণ</h3>
                     <div className="grid gap-2 p-3">
-                      <button type="button" disabled={isExporting} onClick={downloadReport} className="inline-flex items-center justify-center gap-2 rounded-lg bg-sky-600 px-3 py-2.5 text-sm font-bold text-white hover:bg-sky-700 disabled:opacity-50">
+                      <button
+                        type="button"
+                        disabled={isExporting}
+                        onClick={downloadReport}
+                        className="inline-flex items-center justify-center gap-2 rounded-lg bg-sky-600 px-3 py-2.5 text-sm font-bold text-white hover:bg-sky-700 disabled:opacity-50"
+                      >
                         <FileText size={16} /> {isExporting ? "PDF তৈরি হচ্ছে..." : "PDF রিপোর্ট ডাউনলোড"}
                       </button>
-                      <button type="button" onClick={printReport} className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-700 px-3 py-2.5 text-sm font-bold text-white hover:bg-emerald-800">
+                      <button
+                        type="button"
+                        onClick={printReport}
+                        className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-700 px-3 py-2.5 text-sm font-bold text-white hover:bg-emerald-800"
+                      >
                         <Printer size={16} /> প্রিন্ট
                       </button>
-                      <button type="button" onClick={exportExcel} className="inline-flex items-center justify-center gap-2 rounded-lg bg-teal-700 px-3 py-2.5 text-sm font-bold text-white hover:bg-teal-800">
+                      <button
+                        type="button"
+                        onClick={exportExcel}
+                        className="inline-flex items-center justify-center gap-2 rounded-lg bg-teal-700 px-3 py-2.5 text-sm font-bold text-white hover:bg-teal-800"
+                      >
                         <FileSpreadsheet size={16} /> Excel / CSV এক্সপোর্ট
                       </button>
-                      <button type="button" onClick={copySummary} className="inline-flex items-center justify-center gap-2 rounded-lg bg-cyan-700 px-3 py-2.5 text-sm font-bold text-white hover:bg-cyan-800">
+                      <button
+                        type="button"
+                        onClick={copySummary}
+                        className="inline-flex items-center justify-center gap-2 rounded-lg bg-cyan-700 px-3 py-2.5 text-sm font-bold text-white hover:bg-cyan-800"
+                      >
                         <Copy size={16} /> সারাংশ কপি
                       </button>
-                      <button type="button" onClick={saveAnalysis} className="inline-flex items-center justify-center gap-2 rounded-lg bg-slate-700 px-3 py-2.5 text-sm font-bold text-white hover:bg-slate-800">
+                      <button
+                        type="button"
+                        onClick={saveAnalysis}
+                        className="inline-flex items-center justify-center gap-2 rounded-lg bg-slate-700 px-3 py-2.5 text-sm font-bold text-white hover:bg-slate-800"
+                      >
                         <BookmarkPlus size={16} /> বিশ্লেষণ সংরক্ষণ
                       </button>
-                      <button type="button" onClick={shareReport} className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 px-3 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
+                      <button
+                        type="button"
+                        onClick={shareReport}
+                        className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 px-3 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                      >
                         <Share2 size={16} /> শেয়ার
                       </button>
                     </div>
@@ -744,9 +913,12 @@ export default function DagAnalysis({ sources }: DagAnalysisProps) {
               </div>
 
               <section className="rounded-xl border border-sky-200 bg-sky-50/70 p-4 dark:border-sky-900 dark:bg-sky-950/20">
-                <div className="flex items-center gap-2 font-bold"><MapPin size={17} /> জমির অবস্থান</div>
+                <div className="flex items-center gap-2 font-bold">
+                  <MapPin size={17} /> জমির অবস্থান
+                </div>
                 <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                  এই খতিয়ানের ডেটায় দাগের ভৌগোলিক সীমানা বা মানচিত্র নেই। তাই এখানে জমির শ্রেণি ও বণ্টনের ভিজ্যুয়াল সারাংশ দেখানো হচ্ছে; মানচিত্র দেখাতে মৌজা-ভিত্তিক জিওডাটা প্রয়োজন।
+                  এই খতিয়ানের ডেটায় দাগের ভৌগোলিক সীমানা বা মানচিত্র নেই। তাই এখানে জমির শ্রেণি ও বণ্টনের ভিজ্যুয়াল
+                  সারাংশ দেখানো হচ্ছে; মানচিত্র দেখাতে মৌজা-ভিত্তিক জিওডাটা প্রয়োজন।
                 </p>
                 <div className="mt-3 space-y-2">
                   {selectedMatches.map((match) => {
@@ -756,8 +928,18 @@ export default function DagAnalysis({ sources }: DagAnalysisProps) {
                     const allocationPct = match.dag.land > 0 ? (allocated / match.dag.land) * 100 : 0;
                     return (
                       <div key={match.key}>
-                        <div className="mb-1 flex justify-between text-xs"><span>দাগ {toBengaliNumber(match.dag.name)} · {match.dag.landType || "নাল"}</span><span>{toBengaliNumber(match.dag.land.toFixed(2))} শতক</span></div>
-                        <div className="h-3 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800"><div className="h-full rounded-full bg-gradient-to-r from-emerald-600 to-sky-500" style={{ width: `${Math.min(100, Math.max(0, allocationPct))}%` }} /></div>
+                        <div className="mb-1 flex justify-between text-xs">
+                          <span>
+                            দাগ {toBengaliNumber(match.dag.name)} · {match.dag.landType || "নাল"}
+                          </span>
+                          <span>{toBengaliNumber(match.dag.land.toFixed(2))} শতক</span>
+                        </div>
+                        <div className="h-3 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+                          <div
+                            className="h-full rounded-full bg-gradient-to-r from-emerald-600 to-sky-500"
+                            style={{ width: `${Math.min(100, Math.max(0, allocationPct))}%` }}
+                          />
+                        </div>
                       </div>
                     );
                   })}
@@ -769,25 +951,53 @@ export default function DagAnalysis({ sources }: DagAnalysisProps) {
       ) : (
         <div className="grid gap-5 p-4 md:grid-cols-2 md:p-6">
           <section className="rounded-xl border border-slate-200 dark:border-slate-800">
-            <h3 className="flex items-center gap-2 border-b border-slate-200 px-4 py-3 font-bold dark:border-slate-800"><Clock3 size={17} /> সাম্প্রতিক অনুসন্ধান</h3>
+            <h3 className="flex items-center gap-2 border-b border-slate-200 px-4 py-3 font-bold dark:border-slate-800">
+              <Clock3 size={17} /> সাম্প্রতিক অনুসন্ধান
+            </h3>
             <div className="space-y-2 p-3">
-              {recentSearches.length === 0 ? <p className="p-3 text-sm text-slate-500">এখনো কোনো অনুসন্ধান নেই।</p> : recentSearches.map((search) => (
-                <button key={search.id} type="button" onClick={() => useRecentSearch(search)} className="w-full rounded-lg border border-slate-200 p-3 text-left hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-900">
-                  <span className="block font-semibold">{search.filters.dagNumbers || "সব দাগ"} · {search.filters.mouja || "সব মৌজা"}</span>
-                  <span className="text-xs text-slate-500">{search.filters.surveyType || "সব জরিপ"} · খতিয়ান {search.filters.khatiyanNo || "সব"}</span>
-                </button>
-              ))}
+              {recentSearches.length === 0 ? (
+                <p className="p-3 text-sm text-slate-500">এখনো কোনো অনুসন্ধান নেই।</p>
+              ) : (
+                recentSearches.map((search) => (
+                  <button
+                    key={search.id}
+                    type="button"
+                    onClick={() => useRecentSearch(search)}
+                    className="w-full rounded-lg border border-slate-200 p-3 text-left hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-900"
+                  >
+                    <span className="block font-semibold">
+                      {search.filters.dagNumbers || "সব দাগ"} · {search.filters.mouja || "সব মৌজা"}
+                    </span>
+                    <span className="text-xs text-slate-500">
+                      {search.filters.surveyType || "সব জরিপ"} · খতিয়ান {search.filters.khatiyanNo || "সব"}
+                    </span>
+                  </button>
+                ))
+              )}
             </div>
           </section>
           <section className="rounded-xl border border-slate-200 dark:border-slate-800">
-            <h3 className="flex items-center gap-2 border-b border-slate-200 px-4 py-3 font-bold dark:border-slate-800"><BookmarkPlus size={17} /> সংরক্ষিত বিশ্লেষণ</h3>
+            <h3 className="flex items-center gap-2 border-b border-slate-200 px-4 py-3 font-bold dark:border-slate-800">
+              <BookmarkPlus size={17} /> সংরক্ষিত বিশ্লেষণ
+            </h3>
             <div className="space-y-2 p-3">
-              {savedAnalyses.length === 0 ? <p className="p-3 text-sm text-slate-500">এখনো কোনো বিশ্লেষণ সংরক্ষণ করা হয়নি।</p> : savedAnalyses.map((analysis) => (
-                <details key={analysis.id} className="rounded-lg border border-slate-200 p-3 dark:border-slate-800">
-                  <summary className="cursor-pointer font-semibold">{analysis.title}<span className="mt-1 block text-xs font-normal text-slate-500">{new Date(analysis.createdAt).toLocaleString("bn-BD")}</span></summary>
-                  <pre className="mt-3 max-h-60 overflow-auto whitespace-pre-wrap rounded bg-slate-50 p-3 text-xs dark:bg-slate-900">{analysis.report}</pre>
-                </details>
-              ))}
+              {savedAnalyses.length === 0 ? (
+                <p className="p-3 text-sm text-slate-500">এখনো কোনো বিশ্লেষণ সংরক্ষণ করা হয়নি।</p>
+              ) : (
+                savedAnalyses.map((analysis) => (
+                  <details key={analysis.id} className="rounded-lg border border-slate-200 p-3 dark:border-slate-800">
+                    <summary className="cursor-pointer font-semibold">
+                      {analysis.title}
+                      <span className="mt-1 block text-xs font-normal text-slate-500">
+                        {new Date(analysis.createdAt).toLocaleString("bn-BD")}
+                      </span>
+                    </summary>
+                    <pre className="mt-3 max-h-60 overflow-auto whitespace-pre-wrap rounded bg-slate-50 p-3 text-xs dark:bg-slate-900">
+                      {analysis.report}
+                    </pre>
+                  </details>
+                ))
+              )}
             </div>
           </section>
         </div>
@@ -802,22 +1012,63 @@ export default function DagAnalysis({ sources }: DagAnalysisProps) {
         <div className="mb-5 flex items-center justify-between border-b border-slate-300 pb-4">
           <div className="flex items-center gap-3">
             <Image src="/logo.png" alt="KhatianPro" width={58} height={48} />
-            <div><h1 className="text-2xl font-bold">দাগ বিশ্লেষণ রিপোর্ট</h1><p className="text-sm">KhatianPro · প্রস্তুত: {new Date().toLocaleDateString("bn-BD")}</p></div>
+            <div>
+              <h1 className="text-2xl font-bold">দাগ বিশ্লেষণ রিপোর্ট</h1>
+              <p className="text-sm">KhatianPro · প্রস্তুত: {new Date().toLocaleDateString("bn-BD")}</p>
+            </div>
           </div>
           <span className="text-sm">নির্বাচিত দাগ: {toBengaliNumber(selectedMatches.length)}</span>
         </div>
         {selectedMatches.map((match) => {
           const rows = analysisRows.filter((item) => item.match.key === match.key);
-          const allocated = rows.filter((item) => !item.row.isHeirMutated).reduce((sum, item) => sum + item.row.land, 0);
+          const allocated = rows
+            .filter((item) => !item.row.isHeirMutated)
+            .reduce((sum, item) => sum + item.row.land, 0);
           return (
             <div key={match.key} className="mb-6">
-              <h2 className="mb-2 text-lg font-bold">{match.source.header.surveyType} জরিপ · খতিয়ান {match.source.header.khatiyanNo} · দাগ {toBengaliNumber(match.dag.name)}</h2>
-              <p className="mb-3 text-sm">জেলা: {match.source.header.district || "—"} · উপজেলা/থানা: {match.source.header.thana || "—"} · মৌজা: {match.source.header.mouja || "—"} · জে.এল.: {toBengaliNumber(match.source.header.jlNo || "—")}</p>
-              <p className="mb-3 text-sm">শ্রেণি: {match.dag.landType || "নাল"} · মোট জমি: {toBengaliNumber(match.dag.land.toFixed(4))} শতক · বণ্টিত: {toBengaliNumber(allocated.toFixed(4))} শতক · অবশিষ্ট: {toBengaliNumber((match.dag.land - allocated).toFixed(4))} শতক · অবস্থা: {statusForMatch(match)}</p>
+              <h2 className="mb-2 text-lg font-bold">
+                {match.source.header.surveyType} জরিপ · খতিয়ান {match.source.header.khatiyanNo} · দাগ{" "}
+                {toBengaliNumber(match.dag.name)}
+              </h2>
+              <p className="mb-3 text-sm">
+                জেলা: {match.source.header.district || "—"} · উপজেলা/থানা: {match.source.header.thana || "—"} · মৌজা:{" "}
+                {match.source.header.mouja || "—"} · জে.এল.: {toBengaliNumber(match.source.header.jlNo || "—")}
+              </p>
+              <p className="mb-3 text-sm">
+                শ্রেণি: {match.dag.landType || "নাল"} · মোট জমি: {toBengaliNumber(match.dag.land.toFixed(4))} শতক ·
+                বণ্টিত: {toBengaliNumber(allocated.toFixed(4))} শতক · অবশিষ্ট:{" "}
+                {toBengaliNumber((match.dag.land - allocated).toFixed(4))} শতক · অবস্থা: {statusForMatch(match)}
+              </p>
               <table className="w-full border-collapse text-sm">
-                <thead><tr><th className="border border-slate-400 p-2 text-left">মালিক / ওয়ারিশ</th><th className="border border-slate-400 p-2 text-left">খতিয়ানী হিস্যা</th><th className="border border-slate-400 p-2 text-right">জমি (শতক)</th></tr></thead>
-                <tbody>{rows.map(({ key, row, shareRatio }) => <tr key={key}><td className="border border-slate-300 p-2">{row.isHeir ? `ওয়ারিশ: ${row.ownerName}` : row.ownerName}{row.isHeirMutated ? " (নামজারিকৃত)" : ""}</td><td className="border border-slate-300 p-2">{formatShare(shareRatio)} ({toBengaliNumber((shareRatio * 100).toFixed(2))}%)</td><td className="border border-slate-300 p-2 text-right">{toBengaliNumber(row.land.toFixed(4))}</td></tr>)}</tbody>
-                <tfoot><tr className="font-bold"><td colSpan={2} className="border border-slate-300 p-2 text-right">মোট</td><td className="border border-slate-300 p-2 text-right">{toBengaliNumber(allocated.toFixed(4))}</td></tr></tfoot>
+                <thead>
+                  <tr>
+                    <th className="border border-slate-400 p-2 text-left">মালিক / ওয়ারিশ</th>
+                    <th className="border border-slate-400 p-2 text-left">খতিয়ানী হিস্যা</th>
+                    <th className="border border-slate-400 p-2 text-right">জমি (শতক)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map(({ key, row, shareRatio }) => (
+                    <tr key={key}>
+                      <td className="border border-slate-300 p-2">
+                        {row.isHeir ? `ওয়ারিশ: ${row.ownerName}` : row.ownerName}
+                        {row.isHeirMutated ? " (নামজারিকৃত)" : ""}
+                      </td>
+                      <td className="border border-slate-300 p-2">
+                        {formatShare(shareRatio)} ({toBengaliNumber((shareRatio * 100).toFixed(2))}%)
+                      </td>
+                      <td className="border border-slate-300 p-2 text-right">{toBengaliNumber(row.land.toFixed(4))}</td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot>
+                  <tr className="font-bold">
+                    <td colSpan={2} className="border border-slate-300 p-2 text-right">
+                      মোট
+                    </td>
+                    <td className="border border-slate-300 p-2 text-right">{toBengaliNumber(allocated.toFixed(4))}</td>
+                  </tr>
+                </tfoot>
               </table>
             </div>
           );
@@ -825,30 +1076,82 @@ export default function DagAnalysis({ sources }: DagAnalysisProps) {
       </div>
 
       {selectedOwner && ownerDetail && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-labelledby="owner-detail-title" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedOwner(null); }}>
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="owner-detail-title"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setSelectedOwner(null);
+          }}
+        >
           <div className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl dark:bg-slate-900">
             <div className="flex items-start justify-between gap-3">
-              <div><p className="text-xs text-slate-500">{selectedOwner.source.header.surveyType} · খতিয়ান {toBengaliNumber(selectedOwner.source.header.khatiyanNo || "—")} · দাগ {toBengaliNumber(selectedOwner.row.dagName)}</p><h3 id="owner-detail-title" className="mt-1 text-xl font-bold">{selectedOwner.row.ownerName}</h3></div>
-              <button type="button" aria-label="বন্ধ করুন" onClick={() => setSelectedOwner(null)} className="rounded-lg p-2 hover:bg-slate-100 dark:hover:bg-slate-800"><X size={18} /></button>
+              <div>
+                <p className="text-xs text-slate-500">
+                  {selectedOwner.source.header.surveyType} · খতিয়ান{" "}
+                  {toBengaliNumber(selectedOwner.source.header.khatiyanNo || "—")} · দাগ{" "}
+                  {toBengaliNumber(selectedOwner.row.dagName)}
+                </p>
+                <h3 id="owner-detail-title" className="mt-1 text-xl font-bold">
+                  {selectedOwner.row.ownerName}
+                </h3>
+              </div>
+              <button
+                type="button"
+                aria-label="বন্ধ করুন"
+                onClick={() => setSelectedOwner(null)}
+                className="rounded-lg p-2 hover:bg-slate-100 dark:hover:bg-slate-800"
+              >
+                <X size={18} />
+              </button>
             </div>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              <div className="rounded-lg bg-slate-50 p-3 dark:bg-slate-800"><p className="text-xs text-slate-500">খতিয়ানী হিস্যা</p><p className="mt-1 font-bold">{formatShare(selectedOwnerShare)}</p><p className="text-xs">{toBengaliNumber((selectedOwnerShare * 100).toFixed(2))}%</p></div>
-              <div className="rounded-lg bg-emerald-50 p-3 dark:bg-emerald-950/40"><p className="text-xs text-slate-500">এই দাগে প্রাপ্ত জমি</p><p className="mt-1 font-bold">{toBengaliNumber(selectedOwner.row.land.toFixed(4))} শতক</p></div>
+              <div className="rounded-lg bg-slate-50 p-3 dark:bg-slate-800">
+                <p className="text-xs text-slate-500">খতিয়ানী হিস্যা</p>
+                <p className="mt-1 font-bold">{formatShare(selectedOwnerShare)}</p>
+                <p className="text-xs">{toBengaliNumber((selectedOwnerShare * 100).toFixed(2))}%</p>
+              </div>
+              <div className="rounded-lg bg-emerald-50 p-3 dark:bg-emerald-950/40">
+                <p className="text-xs text-slate-500">এই দাগে প্রাপ্ত জমি</p>
+                <p className="mt-1 font-bold">{toBengaliNumber(selectedOwner.row.land.toFixed(4))} শতক</p>
+              </div>
             </div>
             <div className="mt-4 space-y-2 text-sm">
-              {selectedOwner.row.isHeir && <p>মূল মালিক: <b>{ownerDetail.name}</b></p>}
-              <p>সম্পূর্ণ খতিয়ানে বণ্টিত জমি: <b>{toBengaliNumber(selectedOwnerTotalLand.toFixed(4))} শতক</b></p>
+              {selectedOwner.row.isHeir && (
+                <p>
+                  মূল মালিক: <b>{ownerDetail.name}</b>
+                </p>
+              )}
+              <p>
+                সম্পূর্ণ খতিয়ানে বণ্টিত জমি: <b>{toBengaliNumber(selectedOwnerTotalLand.toFixed(4))} শতক</b>
+              </p>
               {ownerDetail.noPossession && <p className="font-semibold text-rose-700">দখল নেই</p>}
               {ownerDetail.mutated && <p className="font-semibold text-amber-700">নামজারিকৃত</p>}
-              {ownerDetail.deceased && <p className="font-semibold text-slate-600">মৃত মালিক · ওয়ারিশ অনুযায়ী বণ্টন দেখানো হয়েছে</p>}
+              {ownerDetail.deceased && (
+                <p className="font-semibold text-slate-600">মৃত মালিক · ওয়ারিশ অনুযায়ী বণ্টন দেখানো হয়েছে</p>
+              )}
               {ownerDetail.heirs && ownerDetail.heirs.length > 0 && (
                 <div className="mt-3 rounded-lg border border-slate-200 p-3 dark:border-slate-700">
                   <p className="mb-2 font-bold">ওয়ারিশ তালিকা</p>
-                  {ownerDetail.heirs.map((heir) => <p key={heir.id} className="flex justify-between gap-2 py-1"><span>{heir.name} · {HEIR_RELATION_LABELS[heir.relation]}</span><span>{heir.mutated ? "নামজারিকৃত" : "সক্রিয়"}</span></p>)}
+                  {ownerDetail.heirs.map((heir) => (
+                    <p key={heir.id} className="flex justify-between gap-2 py-1">
+                      <span>
+                        {heir.name} · {HEIR_RELATION_LABELS[heir.relation]}
+                      </span>
+                      <span>{heir.mutated ? "নামজারিকৃত" : "সক্রিয়"}</span>
+                    </p>
+                  ))}
                 </div>
               )}
             </div>
-            <button type="button" onClick={() => setSelectedOwner(null)} className="mt-5 w-full rounded-lg bg-slate-800 py-2.5 font-bold text-white">বন্ধ করুন</button>
+            <button
+              type="button"
+              onClick={() => setSelectedOwner(null)}
+              className="mt-5 w-full rounded-lg bg-slate-800 py-2.5 font-bold text-white"
+            >
+              বন্ধ করুন
+            </button>
           </div>
         </div>
       )}
