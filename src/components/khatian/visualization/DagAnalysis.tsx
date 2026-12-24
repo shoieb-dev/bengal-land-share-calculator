@@ -13,6 +13,7 @@ import {
   Printer,
   Search,
   Share2,
+  Trash2,
   X,
 } from "lucide-react";
 import { FormEvent, useEffect, useMemo, useState } from "react";
@@ -34,6 +35,7 @@ export interface DagAnalysisSource {
 
 interface DagAnalysisProps {
   sources: DagAnalysisSource[];
+  historyScopeKey: string;
 }
 
 interface SearchFilters {
@@ -78,6 +80,24 @@ const RECENT_SEARCHES_KEY = "dag_analysis_recent_searches_v1";
 const SAVED_ANALYSES_KEY = "dag_analysis_saved_v1";
 const MAX_SAVED_ITEMS = 10;
 
+function HistoryRemoveButton({ label, onRemove }: { label: string; onRemove: () => void }) {
+  return (
+    <button
+      type="button"
+      title={label}
+      aria-label={label}
+      onClick={(event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        onRemove();
+      }}
+      className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#99f6e4] bg-linear-to-br from-white to-[#ccfbf1] text-[#0f766e] shadow-sm transition hover:border-[#14b8a6] hover:bg-[#99f6e4] hover:text-[#134e4a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14b8a6] dark:border-[#115e59] dark:from-[#134e4a] dark:to-[#0f3d3a] dark:text-[#99f6e4] dark:hover:border-[#2dd4bf] dark:hover:from-[#0f766e] dark:hover:to-[#115e59] dark:hover:text-white"
+    >
+      <X size={10} strokeWidth={1.5} aria-hidden="true" />
+    </button>
+  );
+}
+
 const EMPTY_FILTERS: SearchFilters = {
   surveyType: "",
   district: "",
@@ -101,6 +121,26 @@ const uniqueOptions = (sources: DagAnalysisSource[], field: keyof KhatiyanHeader
 const matchesFilter = (value: string | undefined, filter: string) =>
   !filter || (value ?? "").trim().toLocaleLowerCase().includes(filter.trim().toLocaleLowerCase());
 const normalizeDagSearch = (value: string) => toEnglishNumber(value).toLocaleLowerCase();
+const normalizeDagQueries = (value: string) =>
+  Array.from(
+    new Set(
+      value
+        .split(/[,\s،]+/)
+        .map((query) => normalizeDagSearch(query.trim()))
+        .filter(Boolean),
+    ),
+  )
+    .sort()
+    .join(",");
+const areSameSearchFilters = (left: SearchFilters, right: SearchFilters) =>
+  left.surveyType.trim().toLocaleLowerCase() === right.surveyType.trim().toLocaleLowerCase() &&
+  left.district.trim().toLocaleLowerCase() === right.district.trim().toLocaleLowerCase() &&
+  left.thana.trim().toLocaleLowerCase() === right.thana.trim().toLocaleLowerCase() &&
+  left.mouja.trim().toLocaleLowerCase() === right.mouja.trim().toLocaleLowerCase() &&
+  normalizeDagSearch(left.jlNo.trim()) === normalizeDagSearch(right.jlNo.trim()) &&
+  normalizeDagSearch(left.khatiyanNo.trim()) === normalizeDagSearch(right.khatiyanNo.trim()) &&
+  normalizeDagQueries(left.dagNumbers) === normalizeDagQueries(right.dagNumbers) &&
+  left.sourceId === right.sourceId;
 
 const formatShare = (ratio: number) => {
   const share = ratioToAnaGonda(ratio);
@@ -140,33 +180,56 @@ const makeReportText = (matches: DagMatch[]) =>
     })
     .join("\n\n");
 
-export default function DagAnalysis({ sources }: DagAnalysisProps) {
+export default function DagAnalysis({ sources, historyScopeKey }: DagAnalysisProps) {
   const [filters, setFilters] = useState<SearchFilters>(EMPTY_FILTERS);
   const [hasSearched, setHasSearched] = useState(false);
   const [selectedMatchKeys, setSelectedMatchKeys] = useState<string[]>([]);
   const [activeTab, setActiveTab] = useState<"search" | "history">("search");
   const [recentSearches, setRecentSearches] = useState<SavedSearch[]>([]);
   const [savedAnalyses, setSavedAnalyses] = useState<SavedAnalysis[]>([]);
+  const [showClearHistoryConfirm, setShowClearHistoryConfirm] = useState(false);
   const [selectedOwner, setSelectedOwner] = useState<{ source: DagAnalysisSource; row: ResultRow } | null>(null);
   const [isExporting, setIsExporting] = useState(false);
+  const recentSearchesKey = `${RECENT_SEARCHES_KEY}:${encodeURIComponent(historyScopeKey)}`;
+  const savedAnalysesKey = `${SAVED_ANALYSES_KEY}:${encodeURIComponent(historyScopeKey)}`;
 
   useEffect(() => {
+    setRecentSearches([]);
+    setSavedAnalyses([]);
     try {
-      const recent = localStorage.getItem(RECENT_SEARCHES_KEY);
-      const saved = localStorage.getItem(SAVED_ANALYSES_KEY);
+      const scopedRecent = localStorage.getItem(recentSearchesKey);
+      const scopedSaved = localStorage.getItem(savedAnalysesKey);
+      const legacyRecent =
+        historyScopeKey === "local" && scopedRecent === null ? localStorage.getItem(RECENT_SEARCHES_KEY) : null;
+      const legacySaved =
+        historyScopeKey === "local" && scopedSaved === null ? localStorage.getItem(SAVED_ANALYSES_KEY) : null;
+      const recent = scopedRecent ?? legacyRecent;
+      const saved = scopedSaved ?? legacySaved;
       if (recent) {
         const parsed: unknown = JSON.parse(recent);
-        if (Array.isArray(parsed)) setRecentSearches(parsed as SavedSearch[]);
+        if (Array.isArray(parsed)) {
+          setRecentSearches(parsed as SavedSearch[]);
+          if (legacyRecent !== null) {
+            localStorage.setItem(recentSearchesKey, JSON.stringify(parsed));
+            localStorage.removeItem(RECENT_SEARCHES_KEY);
+          }
+        }
       }
       if (saved) {
         const parsed: unknown = JSON.parse(saved);
-        if (Array.isArray(parsed)) setSavedAnalyses(parsed as SavedAnalysis[]);
+        if (Array.isArray(parsed)) {
+          setSavedAnalyses(parsed as SavedAnalysis[]);
+          if (legacySaved !== null) {
+            localStorage.setItem(savedAnalysesKey, JSON.stringify(parsed));
+            localStorage.removeItem(SAVED_ANALYSES_KEY);
+          }
+        }
       }
     } catch (error) {
       console.error("Could not load dag analysis history:", error);
       showToast("দাগ বিশ্লেষণের ইতিহাস পড়া যায়নি", "error");
     }
-  }, []);
+  }, [recentSearchesKey, savedAnalysesKey]);
 
   const surveyOptions = useMemo(() => uniqueOptions(sources, "surveyType"), [sources]);
   const districtOptions = useMemo(() => uniqueOptions(sources, "district"), [sources]);
@@ -264,7 +327,7 @@ export default function DagAnalysis({ sources }: DagAnalysisProps) {
 
   const persistRecentSearch = (next: SavedSearch[]) => {
     try {
-      localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(next));
+      localStorage.setItem(recentSearchesKey, JSON.stringify(next));
       setRecentSearches(next);
     } catch (error) {
       console.error("Could not save recent dag search:", error);
@@ -272,10 +335,46 @@ export default function DagAnalysis({ sources }: DagAnalysisProps) {
     }
   };
 
+  const removeRecentSearch = (id: string) => {
+    const next = recentSearches.filter((search) => search.id !== id);
+    if (next.length === recentSearches.length) return;
+    try {
+      if (next.length > 0) localStorage.setItem(recentSearchesKey, JSON.stringify(next));
+      else localStorage.removeItem(recentSearchesKey);
+      setRecentSearches(next);
+      showToast("অনুসন্ধানটি হিস্ট্রি থেকে মুছে ফেলা হয়েছে", "success");
+    } catch (error) {
+      console.error("Could not remove recent dag search:", error);
+      showToast("অনুসন্ধানটি মুছতে সমস্যা হয়েছে", "error");
+    }
+  };
+
+  const removeSavedAnalysis = (id: string) => {
+    const next = savedAnalyses.filter((analysis) => analysis.id !== id);
+    if (next.length === savedAnalyses.length) return;
+    try {
+      if (next.length > 0) localStorage.setItem(savedAnalysesKey, JSON.stringify(next));
+      else localStorage.removeItem(savedAnalysesKey);
+      setSavedAnalyses(next);
+      showToast("সংরক্ষিত বিশ্লেষণটি মুছে ফেলা হয়েছে", "success");
+    } catch (error) {
+      console.error("Could not remove saved dag analysis:", error);
+      showToast("বিশ্লেষণটি মুছতে সমস্যা হয়েছে", "error");
+    }
+  };
+
   const runSearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const search: SavedSearch = { id: `${Date.now()}`, createdAt: Date.now(), filters: { ...filters } };
-    persistRecentSearch([search, ...recentSearches.filter((item) => item.id !== search.id)].slice(0, 5));
+    const now = Date.now();
+    const previousSearch = recentSearches.find((item) => areSameSearchFilters(item.filters, filters));
+    const search: SavedSearch = {
+      id: previousSearch?.id ?? `${now}`,
+      createdAt: now,
+      filters: { ...filters },
+    };
+    persistRecentSearch(
+      [search, ...recentSearches.filter((item) => !areSameSearchFilters(item.filters, filters))].slice(0, 5),
+    );
     setHasSearched(true);
     const queryProvided = filters.dagNumbers.trim().length > 0;
     setSelectedMatchKeys(queryProvided ? matchingDags.map((match) => match.key) : []);
@@ -334,7 +433,7 @@ export default function DagAnalysis({ sources }: DagAnalysisProps) {
       ...savedAnalyses,
     ].slice(0, MAX_SAVED_ITEMS);
     try {
-      localStorage.setItem(SAVED_ANALYSES_KEY, JSON.stringify(next));
+      localStorage.setItem(savedAnalysesKey, JSON.stringify(next));
       setSavedAnalyses(next);
       showToast("বিশ্লেষণ ইতিহাসে সংরক্ষণ হয়েছে", "success");
     } catch (error) {
@@ -433,6 +532,24 @@ export default function DagAnalysis({ sources }: DagAnalysisProps) {
     }
   };
 
+  const clearDagAnalysisHistory = () => {
+    try {
+      localStorage.removeItem(recentSearchesKey);
+      localStorage.removeItem(savedAnalysesKey);
+      if (historyScopeKey === "local") {
+        localStorage.removeItem(RECENT_SEARCHES_KEY);
+        localStorage.removeItem(SAVED_ANALYSES_KEY);
+      }
+      setRecentSearches([]);
+      setSavedAnalyses([]);
+      setShowClearHistoryConfirm(false);
+      showToast("দাগ বিশ্লেষণের ইতিহাস মুছে ফেলা হয়েছে", "success");
+    } catch (error) {
+      console.error("Could not clear dag analysis history:", error);
+      showToast("দাগ বিশ্লেষণের ইতিহাস মুছতে সমস্যা হয়েছে", "error");
+    }
+  };
+
   const ownerDetail = selectedOwner
     ? selectedOwner.source.owners.find(
         (owner) => owner.name === (selectedOwner.row.parentOwner ?? selectedOwner.row.ownerName),
@@ -479,7 +596,7 @@ export default function DagAnalysis({ sources }: DagAnalysisProps) {
       </header>
 
       <nav
-        className="flex gap-2 border-b border-sky-200 bg-sky-50/70 px-4 pt-3 dark:border-sky-900/70 dark:bg-slate-900"
+        className="flex min-w-0 flex-wrap gap-2 border-b border-sky-200 bg-sky-50/70 px-4 pt-3 dark:border-sky-900/70 dark:bg-slate-900"
         role="tablist"
         aria-label="দাগ বিশ্লেষণ বিভাগ"
       >
@@ -488,7 +605,7 @@ export default function DagAnalysis({ sources }: DagAnalysisProps) {
           role="tab"
           aria-selected={activeTab === "search"}
           onClick={() => setActiveTab("search")}
-          className={`inline-flex items-center gap-2 rounded-t-lg px-4 py-2.5 text-sm font-semibold transition-colors ${activeTab === "search" ? "bg-linear-to-r from-sky-600 to-cyan-500 text-white shadow-sm ring-1 ring-inset ring-white/40 dark:from-[#014cae] dark:to-[#005880]" : "text-slate-600 hover:bg-sky-100/80 hover:text-sky-800 dark:text-slate-300 dark:hover:bg-sky-950/60 dark:hover:text-sky-200"}`}
+          className={`inline-flex shrink-0 items-center gap-2 rounded-t-lg px-4 py-2.5 text-sm font-semibold transition-colors ${activeTab === "search" ? "bg-linear-to-r from-sky-600 to-cyan-500 text-white shadow-sm ring-1 ring-inset ring-white/40 dark:from-[#014cae] dark:to-[#005880]" : "text-slate-600 hover:bg-sky-100/80 hover:text-sky-800 dark:text-slate-300 dark:hover:bg-sky-950/60 dark:hover:text-sky-200"}`}
         >
           <Search size={16} aria-hidden="true" /> অনুসন্ধান ও বিশ্লেষণ
         </button>
@@ -497,11 +614,11 @@ export default function DagAnalysis({ sources }: DagAnalysisProps) {
           role="tab"
           aria-selected={activeTab === "history"}
           onClick={() => setActiveTab("history")}
-          className={`inline-flex items-center gap-2 rounded-t-lg px-4 py-2.5 text-sm font-semibold transition-colors ${activeTab === "history" ? "bg-linear-to-r from-sky-600 to-cyan-500 text-white shadow-sm ring-1 ring-inset ring-white/40 dark:from-[#014cae] dark:to-[#005880]" : "text-slate-600 hover:bg-sky-100/80 hover:text-sky-800 dark:text-slate-300 dark:hover:bg-sky-950/60 dark:hover:text-sky-200"}`}
+          className={`inline-flex shrink-0 items-center gap-2 rounded-t-lg px-4 py-2.5 text-sm font-semibold transition-colors ${activeTab === "history" ? "bg-linear-to-r from-sky-600 to-cyan-500 text-white shadow-sm ring-1 ring-inset ring-white/40 dark:from-[#014cae] dark:to-[#005880]" : "text-slate-600 hover:bg-sky-100/80 hover:text-sky-800 dark:text-slate-300 dark:hover:bg-sky-950/60 dark:hover:text-sky-200"}`}
         >
           <Clock3 size={16} aria-hidden="true" /> ইতিহাস
           {recentSearches.length + savedAnalyses.length > 0 && (
-            <span className="rounded-full bg-white/20 px-2 text-xs">
+            <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-white/20 px-1.5 text-xs">
               {toBengaliNumber(recentSearches.length + savedAnalyses.length)}
             </span>
           )}
@@ -583,17 +700,28 @@ export default function DagAnalysis({ sources }: DagAnalysisProps) {
                 <div className="border-t border-slate-200 pt-3 dark:border-slate-700">
                   <p className="mb-2 text-xs font-bold text-slate-500">সাম্প্রতিক অনুসন্ধান</p>
                   <div className="flex flex-wrap gap-2">
-                    {recentSearches.slice(0, 4).map((search) => (
-                      <button
-                        key={search.id}
-                        type="button"
-                        onClick={() => useRecentSearch(search)}
-                        className="max-w-full truncate rounded-full border border-slate-300 px-2.5 py-1 text-xs hover:bg-white dark:border-slate-700 dark:hover:bg-slate-800"
-                      >
-                        {search.filters.dagNumbers || "সব দাগ"}
-                        {search.filters.mouja ? ` · ${search.filters.mouja}` : ""}
-                      </button>
-                    ))}
+                    {recentSearches.slice(0, 4).map((search) => {
+                      const label = `${search.filters.dagNumbers || "সব দাগ"}${search.filters.mouja ? ` · ${search.filters.mouja}` : ""}`;
+                      return (
+                        <span
+                          key={search.id}
+                          className="inline-flex max-w-full min-w-0 items-center gap-1 rounded-full border border-slate-300 bg-white/70 py-0.5 pl-2.5 pr-1 dark:border-slate-700 dark:bg-slate-900/70"
+                        >
+                          <button
+                            type="button"
+                            onClick={() => useRecentSearch(search)}
+                            className="min-w-0 truncate py-0.5 text-left text-xs hover:text-sky-700 dark:hover:text-sky-300"
+                            title={label}
+                          >
+                            {label}
+                          </button>
+                          <HistoryRemoveButton
+                            label={`"${label}" অনুসন্ধান মুছুন`}
+                            onRemove={() => removeRecentSearch(search.id)}
+                          />
+                        </span>
+                      );
+                    })}
                   </div>
                 </div>
               )}
@@ -951,57 +1079,105 @@ export default function DagAnalysis({ sources }: DagAnalysisProps) {
           )}
         </div>
       ) : (
-        <div className="grid gap-5 p-4 md:grid-cols-2 md:p-6">
-          <section className="rounded-xl border border-slate-200 dark:border-slate-800">
-            <h3 className="flex items-center gap-2 border-b border-slate-200 px-4 py-3 font-bold dark:border-slate-800">
-              <Clock3 size={17} /> সাম্প্রতিক অনুসন্ধান
-            </h3>
-            <div className="space-y-2 p-3">
-              {recentSearches.length === 0 ? (
-                <p className="p-3 text-sm text-slate-500">এখনো কোনো অনুসন্ধান নেই।</p>
-              ) : (
-                recentSearches.map((search) => (
-                  <button
-                    key={search.id}
-                    type="button"
-                    onClick={() => useRecentSearch(search)}
-                    className="w-full rounded-lg border border-slate-200 p-3 text-left hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-900"
-                  >
-                    <span className="block font-semibold">
-                      {search.filters.dagNumbers || "সব দাগ"} · {search.filters.mouja || "সব মৌজা"}
-                    </span>
-                    <span className="text-xs text-slate-500">
-                      {search.filters.surveyType || "সব জরিপ"} · খতিয়ান {search.filters.khatiyanNo || "সব"}
-                    </span>
-                  </button>
-                ))
-              )}
+        <div className="space-y-4 p-4 md:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200/80 bg-gradient-to-r from-[#ecfdf5] via-[#f0fdfa] to-[#f0f9ff] p-3 shadow-sm dark:border-[#134e4a] dark:from-[#052e2b] dark:via-[#0b302f] dark:to-[#0c2638]">
+            <div className="min-w-0">
+              <h3 className="font-bold text-[#064e3b] dark:text-[#d1fae5]">দাগ বিশ্লেষণ হিস্ট্রি</h3>
+              <p className="text-xs text-[#475569] dark:text-[#cbd5e1]">
+                সাম্প্রতিক অনুসন্ধান ও সংরক্ষিত বিশ্লেষণ:{" "}
+                {toBengaliNumber(recentSearches.length + savedAnalyses.length)}টি
+              </p>
             </div>
-          </section>
-          <section className="rounded-xl border border-slate-200 dark:border-slate-800">
-            <h3 className="flex items-center gap-2 border-b border-slate-200 px-4 py-3 font-bold dark:border-slate-800">
-              <BookmarkPlus size={17} /> সংরক্ষিত বিশ্লেষণ
-            </h3>
-            <div className="space-y-2 p-3">
-              {savedAnalyses.length === 0 ? (
-                <p className="p-3 text-sm text-slate-500">এখনো কোনো বিশ্লেষণ সংরক্ষণ করা হয়নি।</p>
-              ) : (
-                savedAnalyses.map((analysis) => (
-                  <details key={analysis.id} className="rounded-lg border border-slate-200 p-3 dark:border-slate-800">
-                    <summary className="cursor-pointer font-semibold">
-                      {analysis.title}
-                      <span className="mt-1 block text-xs font-normal text-slate-500">
-                        {new Date(analysis.createdAt).toLocaleString("bn-BD")}
-                      </span>
-                    </summary>
-                    <pre className="mt-3 max-h-60 overflow-auto whitespace-pre-wrap rounded bg-slate-50 p-3 text-xs dark:bg-slate-900">
-                      {analysis.report}
-                    </pre>
-                  </details>
-                ))
-              )}
+            <button
+              type="button"
+              onClick={() => setShowClearHistoryConfirm(true)}
+              disabled={recentSearches.length + savedAnalyses.length === 0}
+              className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-[#b91c1c]/30 bg-gradient-to-r from-[#dc2626] to-[#b91c1c] px-3 py-2 text-sm font-bold text-white shadow-md shadow-[#7f1d1d]/20 transition hover:from-[#b91c1c] hover:to-[#991b1b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ef4444] focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:cursor-not-allowed disabled:border-[#cbd5e1] disabled:bg-none disabled:bg-[#e2e8f0] disabled:text-[#64748b] disabled:shadow-none dark:focus-visible:ring-offset-[#0f172a] dark:disabled:border-[#334155] dark:disabled:bg-[#1e293b] dark:disabled:text-[#64748b]"
+            >
+              <Trash2 size={16} aria-hidden="true" />
+              ইতিহাস মুছুন
+            </button>
+          </div>
+
+          {recentSearches.length + savedAnalyses.length === 0 ? (
+            <div className="flex min-h-44 flex-col items-center justify-center rounded-xl border border-dashed border-[#94a3b8] bg-[#f8fafc] px-4 py-8 text-center dark:border-[#475569] dark:bg-[#0f172a]">
+              <Clock3 size={28} className="mb-2 text-[#0f766e] dark:text-[#5eead4]" aria-hidden="true" />
+              <p className="font-semibold text-[#334155] dark:text-[#e2e8f0]">কোনো দাগ বিশ্লেষণ হিস্ট্রি নেই</p>
+              <p className="mt-1 text-sm text-[#64748b] dark:text-[#94a3b8]">
+                দাগ খুঁজলে বা বিশ্লেষণ সংরক্ষণ করলে এখানে দেখা যাবে।
+              </p>
             </div>
-          </section>
+          ) : (
+            <div className="grid min-w-0 gap-5 md:grid-cols-2">
+              <section className="min-w-0 rounded-xl border border-slate-200 dark:border-slate-800">
+                <h3 className="flex items-center gap-2 border-b border-slate-200 px-4 py-3 font-bold dark:border-slate-800">
+                  <Clock3 size={17} /> সাম্প্রতিক অনুসন্ধান
+                </h3>
+                <div className="space-y-2 p-3">
+                  {recentSearches.length === 0 ? (
+                    <p className="p-3 text-sm text-slate-500">কোনো সাম্প্রতিক অনুসন্ধান নেই।</p>
+                  ) : (
+                    recentSearches.map((search) => (
+                      <div
+                        key={search.id}
+                        className="flex min-w-0 items-center gap-2 rounded-lg border border-slate-200 p-2 dark:border-slate-800"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => useRecentSearch(search)}
+                          className="min-w-0 flex-1 rounded-md p-1 text-left transition hover:bg-slate-50 dark:hover:bg-slate-900"
+                        >
+                          <span className="block truncate font-semibold">
+                            {search.filters.dagNumbers || "সব দাগ"} · {search.filters.mouja || "সব মৌজা"}
+                          </span>
+                          <span className="block truncate text-xs text-slate-500">
+                            {search.filters.surveyType || "সব জরিপ"} · খতিয়ান {search.filters.khatiyanNo || "সব"}
+                          </span>
+                        </button>
+                        <HistoryRemoveButton
+                          label={`"${search.filters.dagNumbers || "সব দাগ"}" সাম্প্রতিক অনুসন্ধান মুছুন`}
+                          onRemove={() => removeRecentSearch(search.id)}
+                        />
+                      </div>
+                    ))
+                  )}
+                </div>
+              </section>
+              <section className="min-w-0 rounded-xl border border-slate-200 dark:border-slate-800">
+                <h3 className="flex items-center gap-2 border-b border-slate-200 px-4 py-3 font-bold dark:border-slate-800">
+                  <BookmarkPlus size={17} /> সংরক্ষিত বিশ্লেষণ
+                </h3>
+                <div className="space-y-2 p-3">
+                  {savedAnalyses.length === 0 ? (
+                    <p className="p-3 text-sm text-slate-500">কোনো সংরক্ষিত বিশ্লেষণ নেই।</p>
+                  ) : (
+                    savedAnalyses.map((analysis) => (
+                      <div
+                        key={analysis.id}
+                        className="flex min-w-0 items-center gap-2 rounded-lg border border-slate-200 p-3 dark:border-slate-800"
+                      >
+                        <details className="min-w-0 flex-1">
+                          <summary className="cursor-pointer break-words font-semibold">
+                            {analysis.title}
+                            <span className="mt-1 block text-xs font-normal text-slate-500">
+                              {new Date(analysis.createdAt).toLocaleString("bn-BD")}
+                            </span>
+                          </summary>
+                          <pre className="mt-3 max-h-60 overflow-auto whitespace-pre-wrap break-words rounded bg-slate-50 p-3 text-xs dark:bg-slate-900">
+                            {analysis.report}
+                          </pre>
+                        </details>
+                        <HistoryRemoveButton
+                          label={`"${analysis.title}" সংরক্ষিত বিশ্লেষণ মুছুন`}
+                          onRemove={() => removeSavedAnalysis(analysis.id)}
+                        />
+                      </div>
+                    ))
+                  )}
+                </div>
+              </section>
+            </div>
+          )}
         </div>
       )}
 
@@ -1154,6 +1330,55 @@ export default function DagAnalysis({ sources }: DagAnalysisProps) {
             >
               বন্ধ করুন
             </button>
+          </div>
+        </div>
+      )}
+
+      {showClearHistoryConfirm && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-[#020617]/65 p-4 backdrop-blur-sm"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setShowClearHistoryConfirm(false);
+          }}
+        >
+          <div
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="clear-dag-history-title"
+            aria-describedby="clear-dag-history-description"
+            className="w-full max-w-md rounded-2xl border border-[#fecaca] bg-gradient-to-br from-white via-[#f8fafc] to-[#ecfdf5] p-5 shadow-2xl shadow-[#0f172a]/30 dark:border-[#7f1d1d] dark:from-[#0f172a] dark:via-[#102a2a] dark:to-[#052e2b]"
+          >
+            <div className="flex items-start gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#fee2e2] text-[#b91c1c] dark:bg-[#450a0a] dark:text-[#fca5a5]">
+                <Trash2 size={19} aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <h3 id="clear-dag-history-title" className="font-bold text-[#0f172a] dark:text-[#f8fafc]">
+                  দাগ বিশ্লেষণের ইতিহাস মুছবেন?
+                </h3>
+                <p id="clear-dag-history-description" className="mt-1 text-sm text-[#475569] dark:text-[#cbd5e1]">
+                  সাম্প্রতিক অনুসন্ধান ও সংরক্ষিত বিশ্লেষণ মুছে যাবে। খতিয়ান, লাইব্রেরি, ক্লাউড ডেটা এবং Undo/Redo
+                  ইতিহাসে কোনো পরিবর্তন হবে না।
+                </p>
+              </div>
+            </div>
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setShowClearHistoryConfirm(false)}
+                className="rounded-lg border border-[#cbd5e1] bg-white px-4 py-2 text-sm font-semibold text-[#334155] transition hover:bg-[#f1f5f9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e] dark:border-[#475569] dark:bg-[#1e293b] dark:text-[#e2e8f0] dark:hover:bg-[#334155]"
+              >
+                বাতিল
+              </button>
+              <button
+                type="button"
+                onClick={clearDagAnalysisHistory}
+                className="rounded-lg bg-gradient-to-r from-[#dc2626] to-[#b91c1c] px-4 py-2 text-sm font-bold text-white shadow-md shadow-[#7f1d1d]/20 transition hover:from-[#b91c1c] hover:to-[#991b1b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ef4444] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0f172a]"
+              >
+                ইতিহাস মুছুন
+              </button>
+            </div>
           </div>
         </div>
       )}

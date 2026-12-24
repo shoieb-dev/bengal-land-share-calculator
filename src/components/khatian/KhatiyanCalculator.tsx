@@ -1197,7 +1197,7 @@ export default function KhatiyanCalculator() {
             {isDagAnalysisSection && (
               <div id="dag-analysis-canvas" className="mb-6 min-w-0 md:mr-[60px] xl:mr-[70px]">
                 {dagSubview === "total-match" && (
-                  <section className="m-4 rounded-2xl border border-emerald-200 bg-white/95 p-4 shadow-xl dark:border-teal-700/60 dark:bg-slate-950/90">
+                  <section className="rounded-2xl border border-emerald-200 bg-white/95 p-4 mb-4 shadow-xl dark:border-teal-700/60 dark:bg-slate-950/90">
                     <h2 className="text-lg font-bold text-slate-800 dark:text-teal-50">মোট জমির মিল যাচাই</h2>
                     <div className="mt-3 grid gap-3 sm:grid-cols-3">
                       <div className="rounded-xl border border-sky-200 bg-sky-50 p-3 dark:border-sky-800 dark:bg-sky-950/30">
@@ -1223,7 +1223,11 @@ export default function KhatiyanCalculator() {
                     </div>
                   </section>
                 )}
-                <DagAnalysis sources={analysisSources} />
+                <DagAnalysis
+                  key={authStatus === "signedIn" && user ? user.uid : "local"}
+                  sources={analysisSources}
+                  historyScopeKey={authStatus === "signedIn" && user ? user.uid : "local"}
+                />
               </div>
             )}
 
