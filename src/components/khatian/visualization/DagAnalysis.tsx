@@ -121,6 +121,26 @@ const uniqueOptions = (sources: DagAnalysisSource[], field: keyof KhatiyanHeader
 const matchesFilter = (value: string | undefined, filter: string) =>
   !filter || (value ?? "").trim().toLocaleLowerCase().includes(filter.trim().toLocaleLowerCase());
 const normalizeDagSearch = (value: string) => toEnglishNumber(value).toLocaleLowerCase();
+const normalizeDagQueries = (value: string) =>
+  Array.from(
+    new Set(
+      value
+        .split(/[,\s،]+/)
+        .map((query) => normalizeDagSearch(query.trim()))
+        .filter(Boolean),
+    ),
+  )
+    .sort()
+    .join(",");
+const areSameSearchFilters = (left: SearchFilters, right: SearchFilters) =>
+  left.surveyType.trim().toLocaleLowerCase() === right.surveyType.trim().toLocaleLowerCase() &&
+  left.district.trim().toLocaleLowerCase() === right.district.trim().toLocaleLowerCase() &&
+  left.thana.trim().toLocaleLowerCase() === right.thana.trim().toLocaleLowerCase() &&
+  left.mouja.trim().toLocaleLowerCase() === right.mouja.trim().toLocaleLowerCase() &&
+  normalizeDagSearch(left.jlNo.trim()) === normalizeDagSearch(right.jlNo.trim()) &&
+  normalizeDagSearch(left.khatiyanNo.trim()) === normalizeDagSearch(right.khatiyanNo.trim()) &&
+  normalizeDagQueries(left.dagNumbers) === normalizeDagQueries(right.dagNumbers) &&
+  left.sourceId === right.sourceId;
 
 const formatShare = (ratio: number) => {
   const share = ratioToAnaGonda(ratio);
@@ -345,8 +365,16 @@ export default function DagAnalysis({ sources, historyScopeKey }: DagAnalysisPro
 
   const runSearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const search: SavedSearch = { id: `${Date.now()}`, createdAt: Date.now(), filters: { ...filters } };
-    persistRecentSearch([search, ...recentSearches.filter((item) => item.id !== search.id)].slice(0, 5));
+    const now = Date.now();
+    const previousSearch = recentSearches.find((item) => areSameSearchFilters(item.filters, filters));
+    const search: SavedSearch = {
+      id: previousSearch?.id ?? `${now}`,
+      createdAt: now,
+      filters: { ...filters },
+    };
+    persistRecentSearch(
+      [search, ...recentSearches.filter((item) => !areSameSearchFilters(item.filters, filters))].slice(0, 5),
+    );
     setHasSearched(true);
     const queryProvided = filters.dagNumbers.trim().length > 0;
     setSelectedMatchKeys(queryProvided ? matchingDags.map((match) => match.key) : []);
