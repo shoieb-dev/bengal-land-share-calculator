@@ -1223,7 +1223,11 @@ export default function KhatiyanCalculator() {
                     </div>
                   </section>
                 )}
-                <DagAnalysis sources={analysisSources} />
+                <DagAnalysis
+                  key={authStatus === "signedIn" && user ? user.uid : "local"}
+                  sources={analysisSources}
+                  historyScopeKey={authStatus === "signedIn" && user ? user.uid : "local"}
+                />
               </div>
             )}
 
