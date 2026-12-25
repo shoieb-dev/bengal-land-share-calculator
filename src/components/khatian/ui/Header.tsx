@@ -110,12 +110,22 @@ export default function Header({
             }`}
           />
           <Image
-            src="/logotext.png"
+            src="/logo-light.png"
             alt="Khatian Pro"
             width={384}
             height={256}
             priority
-            className={`min-w-0 rounded-lg w-auto object-contain object-left transition-all duration-200 ${
+            className={`min-w-0 rounded-lg w-auto object-contain object-left transition-all duration-200 dark:hidden ${
+              isCompact ? "h-8 sm:h-9" : "h-11 sm:h-12"
+            }`}
+          />
+          <Image
+            src="/logo-dark.png"
+            alt="Khatian Pro"
+            width={384}
+            height={256}
+            priority
+            className={`hidden min-w-0 rounded-lg w-auto object-contain object-left transition-all duration-200 dark:block ${
               isCompact ? "h-8 sm:h-9" : "h-11 sm:h-12"
             }`}
           />
