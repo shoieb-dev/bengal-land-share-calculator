@@ -8,13 +8,14 @@ import { showToast } from "@/lib/utils/toast";
 import { switchLocalSyncAccount, syncFirestoreAccount } from "@/lib/utils/cloudSyncData";
 import { SYNC_DATA_UPDATED_EVENT } from "@/lib/utils/syncMetadata";
 
-type SyncStatus = "idle" | "syncing" | "synced" | "offline" | "error";
+export type CloudSyncStatus = "idle" | "syncing" | "synced" | "offline" | "error";
 
 interface CloudSyncPanelProps {
   lastSaved: Date | null;
   isSaving: boolean;
   autoSaveEnabled: boolean;
   onToggleAutoSave: (enabled: boolean) => void;
+  onSyncStateChange?: (status: CloudSyncStatus, lastSync: string | null) => void;
 }
 
 const AUTO_SYNC_STORAGE = "khatiyan_cloud_sync_auto_v1";
@@ -49,6 +50,7 @@ export default function CloudSyncPanel({
   isSaving,
   autoSaveEnabled,
   onToggleAutoSave,
+  onSyncStateChange,
 }: CloudSyncPanelProps) {
   const {
     status: authStatus,
@@ -62,7 +64,7 @@ export default function CloudSyncPanel({
   const [authBusy, setAuthBusy] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
-  const [syncStatus, setSyncStatus] = useState<SyncStatus>("idle");
+  const [syncStatus, setSyncStatus] = useState<CloudSyncStatus>("idle");
   const [lastSync, setLastSync] = useState<string | null>(null);
   const [autoSync, setAutoSync] = useState(true);
   const [isSyncing, setIsSyncing] = useState(false);
@@ -70,6 +72,10 @@ export default function CloudSyncPanel({
   const inFlight = useRef(false);
   const queued = useRef(false);
   const lastErrorToast = useRef(0);
+
+  useEffect(() => {
+    onSyncStateChange?.(authStatus === "signedIn" ? syncStatus : "idle", lastSync);
+  }, [authStatus, lastSync, onSyncStateChange, syncStatus]);
 
   const syncNow = useCallback(async (uid: string, notify = true) => {
     if (!uid || uid !== activeUid.current) return;

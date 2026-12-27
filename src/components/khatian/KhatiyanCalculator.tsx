@@ -38,6 +38,7 @@ import LoadDataModal from "./modals/LoadDataModal";
 import { OwnerForm } from "./forms/OwnerForm";
 import { ResetModal } from "./modals/ResetModal";
 import { ResultTable } from "./visualization/ResultTable";
+import DashboardOverview from "../reports/DashboardOverview";
 import TemplateModal from "./modals/TemplateModal";
 import ReverseConverterModal from "./modals/ReverseConverterModal";
 import SavedKhatiyansModal from "./modals/SavedKhatiyansModal";
@@ -66,15 +67,15 @@ import { downloadImage } from "@/lib/exports/imageExportDom";
 export default function KhatiyanCalculator() {
   const { theme, toggleTheme, mounted } = useTheme();
   const { status: authStatus, user } = useAuth();
-  const [activeSection, setActiveSection] = useState<MainSection>(() => {
-    if (typeof window === "undefined") return "khatian";
-    const section = window.location.hash.match(/^#(khatian|dag-analysis|reports)(?:\/|$)/)?.[1];
-    return (section as MainSection) || "khatian";
-  });
+  const [activeSection, setActiveSection] = useState<MainSection>("khatian");
   const [khatianSubview, setKhatianSubview] = useState<KhatianSubview>("new");
   const [dagSubview, setDagSubview] = useState<DagSubview>("plot-allocation");
   const [reportSubview, setReportSubview] = useState<ReportSubview>("summary");
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [dashboardSyncStatus, setDashboardSyncStatus] = useState<
+    "idle" | "syncing" | "synced" | "offline" | "error"
+  >("idle");
+  const [dashboardLastSync, setDashboardLastSync] = useState<string | null>(null);
   const [dags, setDags] = useState<Dag[]>([]);
   const [owners, setOwners] = useState<Owner[]>([]);
   const [result, setResult] = useState<ResultRow[]>([]);
@@ -146,6 +147,13 @@ export default function KhatiyanCalculator() {
   const [activeEntryId, setActiveEntryId] = useState<string | null>(null);
   const [autoSaveEnabled, setAutoSaveEnabled] = useState(true);
   const [selectedReportId, setSelectedReportId] = useState<string>("workspace");
+  const handleSyncStateChange = useCallback(
+    (status: "idle" | "syncing" | "synced" | "offline" | "error", lastSync: string | null) => {
+      setDashboardSyncStatus(status);
+      setDashboardLastSync(lastSync);
+    },
+    [],
+  );
 
   useEffect(() => {
     const readHash = () => {
@@ -999,6 +1007,7 @@ export default function KhatiyanCalculator() {
           isSaving={isSaving}
           autoSaveEnabled={autoSaveEnabled}
           onToggleAutoSave={handleToggleAutoSave}
+          onSyncStateChange={handleSyncStateChange}
         />
         <div className="flex items-start gap-3 px-2 md:px-3">
           <NavigationSidebar
@@ -1233,6 +1242,24 @@ export default function KhatiyanCalculator() {
 
             {isReportsSection && (
               <div id="report-canvas" className="mb-6 min-w-0 md:mr-[60px] xl:mr-[70px]">
+                {reportSubview === "overview" && (
+                  <DashboardOverview
+                    libraryEntries={libraryEntries}
+                    refreshLibrary={refreshLibrary}
+                    onOpenLibraryEntry={handleOpenLibraryEntry}
+                    onViewReportEntry={(entry) => {
+                      setSelectedReportId(entry.id);
+                      setReportSubview("summary");
+                      updateNavigation("reports", "summary");
+                    }}
+                    onImportLibrary={handleImportLibrary}
+                    onExportLibrary={handleExportLibrary}
+                    onNewWorkspace={handleNewWorkspace}
+                    activeWorkspace={{ header, owners, dags }}
+                    syncStatus={dashboardSyncStatus}
+                    lastSync={dashboardLastSync}
+                  />
+                )}
                 {(reportSubview === "summary" || reportSubview === "library") && (
                   <div className="space-y-4">
                     <section className="rounded-2xl border border-amber-200 bg-white/95 p-4 shadow-xl dark:border-amber-700/60 dark:bg-slate-950/90">
@@ -1353,7 +1380,10 @@ export default function KhatiyanCalculator() {
                     />
                   </section>
                 )}
-                {selectedReportResult.length === 0 && reportSubview !== "summary" && reportSubview !== "library" && (
+                {selectedReportResult.length === 0 &&
+                  reportSubview !== "summary" &&
+                  reportSubview !== "library" &&
+                  reportSubview !== "overview" && (
                   <section className="m-4 rounded-2xl border border-amber-200 bg-amber-50 p-6 text-amber-900 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
                     নির্বাচিত খতিয়ানের রিপোর্ট তৈরি করতে আগে মালিক ও দাগ তথ্য দিন।
                   </section>
