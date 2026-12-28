@@ -1,12 +1,12 @@
 "use client";
 
-import { Calculator, FileText, LibraryBig, Map, Menu, Scale, Table2, X } from "lucide-react";
+import { Calculator, FileText, LayoutDashboard, LibraryBig, Map, Menu, Scale, Table2, X } from "lucide-react";
 import { toBengaliNumber } from "@/lib/conversions/numberConversion";
 
 export type MainSection = "khatian" | "dag-analysis" | "reports";
 export type KhatianSubview = "new" | "template-simple" | "template-complex" | "library" | "reverse";
 export type DagSubview = "plot-allocation" | "total-match";
-export type ReportSubview = "summary" | "library" | "charts" | "export";
+export type ReportSubview = "summary" | "overview" | "library" | "charts" | "export";
 
 interface NavigationSidebarProps {
   activeSection: MainSection;
@@ -97,6 +97,11 @@ export default function NavigationSidebar({
         <p className="mb-2 px-2 text-[11px] font-bold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
           রিপোর্ট
         </p>
+        <button className={itemClass(reportSubview === "overview")} onClick={() => onReportSubview("overview")}>
+          <LayoutDashboard size={17} />
+          <span className="flex-1">ড্যাশবোর্ড ওভারভিউ</span>
+        </button>
+
         <button className={itemClass(reportSubview === "summary")} onClick={() => onReportSubview("summary")}>
           <Table2 size={17} />
           সারসংক্ষেপ টেবিল

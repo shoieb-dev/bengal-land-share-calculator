@@ -4,7 +4,7 @@ import { Calculator, FileChartColumn, Map, Menu, Moon, Redo2, Sun, Undo2 } from 
 import Image from "next/image";
 import { ReactNode, useEffect, useState } from "react";
 import { ShortcutHints } from "../ShortcutHints";
-import CloudSyncPanel from "./CloudSyncPanel";
+import CloudSyncPanel, { type CloudSyncStatus } from "./CloudSyncPanel";
 import { Dropdown, HeaderButton, IconButton } from "./HeaderComponents";
 
 interface HeaderProps {
@@ -28,6 +28,7 @@ interface HeaderProps {
   isSaving: boolean;
   autoSaveEnabled: boolean;
   onToggleAutoSave: (enabled: boolean) => void;
+  onSyncStateChange: (status: CloudSyncStatus, lastSync: string | null) => void;
 }
 
 interface MenuActionProps {
@@ -68,6 +69,7 @@ export default function Header({
   isSaving,
   autoSaveEnabled,
   onToggleAutoSave,
+  onSyncStateChange,
 }: HeaderProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isCompact, setIsCompact] = useState(false);
@@ -256,6 +258,7 @@ export default function Header({
             isSaving={isSaving}
             autoSaveEnabled={autoSaveEnabled}
             onToggleAutoSave={onToggleAutoSave}
+            onSyncStateChange={onSyncStateChange}
           />
         </div>
       </div>
