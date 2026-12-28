@@ -72,9 +72,9 @@ export default function KhatiyanCalculator() {
   const [dagSubview, setDagSubview] = useState<DagSubview>("plot-allocation");
   const [reportSubview, setReportSubview] = useState<ReportSubview>("summary");
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [dashboardSyncStatus, setDashboardSyncStatus] = useState<
-    "idle" | "syncing" | "synced" | "offline" | "error"
-  >("idle");
+  const [dashboardSyncStatus, setDashboardSyncStatus] = useState<"idle" | "syncing" | "synced" | "offline" | "error">(
+    "idle",
+  );
   const [dashboardLastSync, setDashboardLastSync] = useState<string | null>(null);
   const [dags, setDags] = useState<Dag[]>([]);
   const [owners, setOwners] = useState<Owner[]>([]);
@@ -1065,7 +1065,7 @@ export default function KhatiyanCalculator() {
                     className={`mb-4 rounded-xl border p-3 shadow-sm ${
                       totalShareAnaStatus === "over"
                         ? "border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-950/60"
-                        : "border-emerald-200 bg-gradient-to-r from-white to-emerald-50 dark:border-teal-700/70 dark:from-[#042f3b] dark:to-[#063947]"
+                        : "border-emerald-200 bg-linear-to-r from-white to-emerald-50 dark:border-teal-700/70 dark:from-[#042f3b] dark:to-[#063947]"
                     }`}
                   >
                     <div className="flex items-center justify-between">
@@ -1157,11 +1157,11 @@ export default function KhatiyanCalculator() {
                     >
                       <span
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-[#ffffff] to-transparent opacity-25 transition-opacity duration-300 group-hover:opacity-35 dark:from-[#ccfbf1] dark:opacity-15 dark:group-hover:opacity-25"
+                        className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-linear-to-b from-[#ffffff] to-transparent opacity-25 transition-opacity duration-300 group-hover:opacity-35 dark:from-[#ccfbf1] dark:opacity-15 dark:group-hover:opacity-25"
                       />
                       <span
                         aria-hidden="true"
-                        className="pointer-events-none absolute -left-1/3 top-0 h-full w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-[#ffffff] to-transparent opacity-0 transition-all duration-500 group-hover:left-[120%] group-hover:opacity-30"
+                        className="pointer-events-none absolute -left-1/3 top-0 h-full w-1/3 -skew-x-12 bg-linear-to-r from-transparent via-[#ffffff] to-transparent opacity-0 transition-all duration-500 group-hover:left-[120%] group-hover:opacity-30"
                       />
 
                       <span className="relative z-10 flex items-center justify-center gap-2">
@@ -1384,10 +1384,10 @@ export default function KhatiyanCalculator() {
                   reportSubview !== "summary" &&
                   reportSubview !== "library" &&
                   reportSubview !== "overview" && (
-                  <section className="m-4 rounded-2xl border border-amber-200 bg-amber-50 p-6 text-amber-900 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
-                    নির্বাচিত খতিয়ানের রিপোর্ট তৈরি করতে আগে মালিক ও দাগ তথ্য দিন।
-                  </section>
-                )}
+                    <section className="m-4 rounded-2xl border border-amber-200 bg-amber-50 p-6 text-amber-900 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
+                      নির্বাচিত খতিয়ানের রিপোর্ট তৈরি করতে আগে মালিক ও দাগ তথ্য দিন।
+                    </section>
+                  )}
               </div>
             )}
           </div>
