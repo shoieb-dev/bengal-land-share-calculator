@@ -379,20 +379,20 @@ export const OwnerForm = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-8 md:gap-2.5">
+              <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:flex md:gap-2.5">
                 <input
                   type="text"
                   placeholder="মালিকের নাম"
                   value={owner.name}
                   onChange={(e) => onOwnerChange(index, "name", e.target.value)}
-                  className="rounded-xl border border-slate-200/90 bg-linear-to-b from-white to-slate-50/70 p-2.5 text-slate-900 shadow-md placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/25 xl:col-span-2 dark:border-teal-700/80 dark:from-[#0b4555] dark:to-[#083846] dark:text-slate-50 dark:placeholder:text-slate-400 dark:focus:border-emerald-400"
+                  className="min-w-0 rounded-xl border border-slate-200/90 bg-linear-to-b from-white to-slate-50/70 p-2.5 text-slate-900 shadow-md placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/25 xl:flex-2 xl:min-w-0 dark:border-teal-700/80 dark:from-[#0b4555] dark:to-[#083846] dark:text-slate-50 dark:placeholder:text-slate-400 dark:focus:border-emerald-400"
                   onClick={(e) => e.stopPropagation()}
                 />
 
                 <select
                   value={owner.ana}
                   onChange={(e) => onOwnerChange(index, "ana", Number(e.target.value))}
-                  className="rounded-xl border border-slate-200/90 bg-linear-to-b from-white to-slate-50/70 p-2.5 text-slate-900 shadow-md focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/25 dark:border-teal-700/80 dark:from-[#0b4555] dark:to-[#083846] dark:text-slate-50 dark:placeholder:text-slate-400 dark:scheme-dark dark:focus:border-emerald-400"
+                  className="min-w-0 rounded-xl border border-slate-200/90 bg-linear-to-b from-white to-slate-50/70 p-2.5 text-slate-900 shadow-md focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/25 xl:flex-1 xl:min-w-0 dark:border-teal-700/80 dark:from-[#0b4555] dark:to-[#083846] dark:text-slate-50 dark:placeholder:text-slate-400 dark:scheme-dark dark:focus:border-emerald-400"
                   onClick={(e) => e.stopPropagation()}
                 >
                   {anaOptions.map((opt, i) => (
@@ -409,7 +409,7 @@ export const OwnerForm = ({
                 <select
                   value={owner.gonda}
                   onChange={(e) => onOwnerChange(index, "gonda", Number(e.target.value))}
-                  className="rounded-xl border border-slate-200/90 bg-linear-to-b from-white to-slate-50/70 p-2.5 text-slate-900 shadow-md focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/25 dark:border-teal-700/80 dark:from-[#0b4555] dark:to-[#083846] dark:text-slate-50 dark:scheme-dark dark:focus:border-emerald-400"
+                  className="min-w-0 rounded-xl border border-slate-200/90 bg-linear-to-b from-white to-slate-50/70 p-2.5 text-slate-900 shadow-md focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/25 xl:flex-1 xl:min-w-0 dark:border-teal-700/80 dark:from-[#0b4555] dark:to-[#083846] dark:text-slate-50 dark:scheme-dark dark:focus:border-emerald-400"
                   onClick={(e) => e.stopPropagation()}
                 >
                   {gondaOptions.map((opt, i) => (
@@ -426,7 +426,7 @@ export const OwnerForm = ({
                 <select
                   value={owner.kora}
                   onChange={(e) => onOwnerChange(index, "kora", Number(e.target.value))}
-                  className="rounded-xl border border-slate-200/90 bg-linear-to-b from-white to-slate-50/70 p-2.5 text-slate-900 shadow-md focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/25 dark:border-teal-700/80 dark:from-[#0b4555] dark:to-[#083846] dark:text-slate-50 dark:scheme-dark dark:focus:border-emerald-400"
+                  className="min-w-0 rounded-xl border border-slate-200/90 bg-linear-to-b from-white to-slate-50/70 p-2.5 text-slate-900 shadow-md focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/25 xl:flex-1 xl:min-w-0 dark:border-teal-700/80 dark:from-[#0b4555] dark:to-[#083846] dark:text-slate-50 dark:scheme-dark dark:focus:border-emerald-400"
                   onClick={(e) => e.stopPropagation()}
                 >
                   {koraOptions.map((opt, i) => (
@@ -443,7 +443,7 @@ export const OwnerForm = ({
                 <select
                   value={owner.kranti}
                   onChange={(e) => onOwnerChange(index, "kranti", Number(e.target.value))}
-                  className="rounded-xl border border-slate-200/90 bg-linear-to-b from-white to-slate-50/70 p-2.5 text-slate-900 shadow-md focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/25 dark:border-teal-700/80 dark:from-[#0b4555] dark:to-[#083846] dark:text-slate-50 dark:scheme-dark dark:focus:border-emerald-400"
+                  className="min-w-0 rounded-xl border border-slate-200/90 bg-linear-to-b from-white to-slate-50/70 p-2.5 text-slate-900 shadow-md focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/25 xl:flex-1 xl:min-w-0 dark:border-teal-700/80 dark:from-[#0b4555] dark:to-[#083846] dark:text-slate-50 dark:scheme-dark dark:focus:border-emerald-400"
                   onClick={(e) => e.stopPropagation()}
                 >
                   {krantiOptions.map((opt, i) => (
@@ -460,7 +460,7 @@ export const OwnerForm = ({
                 <select
                   value={owner.til}
                   onChange={(e) => onOwnerChange(index, "til", Number(e.target.value))}
-                  className="rounded-xl border border-slate-200/90 bg-linear-to-b from-white to-slate-50/70 p-2.5 text-slate-900 shadow-md focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/25 dark:border-teal-700/80 dark:from-[#0b4555] dark:to-[#083846] dark:text-slate-50 dark:scheme-dark dark:focus:border-emerald-400"
+                  className="min-w-0 rounded-xl border border-slate-200/90 bg-linear-to-b from-white to-slate-50/70 p-2.5 text-slate-900 shadow-md focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/25 xl:flex-1 xl:min-w-0 dark:border-teal-700/80 dark:from-[#0b4555] dark:to-[#083846] dark:text-slate-50 dark:scheme-dark dark:focus:border-emerald-400"
                   onClick={(e) => e.stopPropagation()}
                 >
                   {tilOptions.map((opt, i) => (
@@ -474,7 +474,7 @@ export const OwnerForm = ({
                   ))}
                 </select>
 
-                <div className="flex items-center justify-between gap-1.5 md:col-span-2 lg:col-span-3 xl:col-span-1 xl:justify-end">
+                <div className="flex items-center justify-between gap-1.5 md:col-span-2 lg:col-span-3 xl:w-fit xl:shrink-0 xl:justify-start">
                   <button
                     type="button"
                     onClick={(e) => {
