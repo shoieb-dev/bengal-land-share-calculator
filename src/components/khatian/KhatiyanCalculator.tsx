@@ -1395,6 +1395,7 @@ export default function KhatiyanCalculator() {
       </div>
 
       <FloatingActions
+        showShareScale={isKhatianSection}
         showPrint={showResult && result.length > 0 && activeSection === "khatian"}
         totalShareAna={totalShareAna}
         totalSharePercentage={totalSharePercentage}
