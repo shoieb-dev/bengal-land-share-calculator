@@ -263,28 +263,32 @@ export default function ComplexTemplateModal({ show, onClose, onSelect }: Comple
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 bg-opacity-70 flex items-center justify-center z-50 p-4">
-      <div className="bg-gray-800 rounded-lg shadow-2xl max-w-5xl w-full max-h-[95vh] overflow-hidden border border-purple-700">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 p-4 backdrop-blur-sm">
+      <div className="flex h-[80vh] max-h-[95vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-purple-200 bg-white text-slate-900 shadow-2xl shadow-slate-900/20 dark:border-purple-800 dark:bg-slate-900 dark:text-slate-100 dark:shadow-black/50">
         {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-gray-700">
+        <div className="flex items-center justify-between border-b border-slate-200 bg-linear-to-r from-white to-purple-50/70 p-4 dark:border-slate-700 dark:from-slate-900 dark:to-purple-950/40">
           <div className="flex items-center gap-3">
-            <div className="bg-purple-900 rounded-full p-2">
-              <FileText className="text-purple-400" size={24} />
+            <div className="rounded-full bg-purple-100 p-2 dark:bg-purple-900">
+              <FileText className="text-purple-700 dark:text-purple-300" size={24} />
             </div>
             <div>
-              <h3 className="text-xl font-bold text-gray-100">জটিল উত্তরাধিকার টেমপ্লেট</h3>
-              <p className="text-gray-400 text-sm">একাধিক প্রজন্মের বন্টন</p>
+              <h3 className="text-xl font-bold text-slate-900 dark:text-slate-100">জটিল উত্তরাধিকার টেমপ্লেট</h3>
+              <p className="text-sm text-slate-600 dark:text-slate-400">একাধিক প্রজন্মের বন্টন</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-200">
+          <button
+            onClick={onClose}
+            aria-label="বন্ধ করুন"
+            className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+          >
             <X size={24} />
           </button>
         </div>
 
-        <div className="flex h-[calc(80vh-120px)]">
+        <div className="flex min-h-0 flex-1">
           {/* Template List */}
-          <div className="w-1/4 border-r border-gray-700 overflow-y-auto p-4">
-            <h4 className="font-semibold text-gray-300 mb-3">টেমপ্লেট নির্বাচন করুন</h4>
+          <div className="w-1/4 shrink-0 overflow-y-auto border-r border-slate-200 bg-slate-50/70 p-4 dark:border-slate-700 dark:bg-slate-950/40">
+            <h4 className="mb-3 font-semibold text-slate-700 dark:text-slate-300">টেমপ্লেট নির্বাচন করুন</h4>
             <div className="space-y-2">
               {complexTemplates.map((template) => (
                 <button
@@ -292,31 +296,33 @@ export default function ComplexTemplateModal({ show, onClose, onSelect }: Comple
                   onClick={() => handleSelect(template)}
                   className={`w-full text-left p-4 rounded-lg transition ${
                     selectedTemplate?.id === template.id
-                      ? "bg-purple-900 border-purple-500"
-                      : "bg-gray-700 hover:bg-gray-600 border-gray-600"
+                      ? "border-purple-300 bg-purple-50 ring-1 ring-purple-200 dark:border-purple-500 dark:bg-purple-950/60 dark:ring-purple-800"
+                      : "border-slate-200 bg-white hover:border-purple-300 hover:bg-purple-50/60 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-purple-700 dark:hover:bg-slate-800"
                   } border`}
                 >
-                  <h5 className="font-bold text-gray-100 mb-1">{template.name}</h5>
-                  <p className="text-gray-300 text-sm">{template.description}</p>
-                  <div className="mt-2 text-xs text-purple-300">{toBengaliNumber(template.owners.length)} জন মালিক</div>
+                  <h5 className="mb-1 font-bold text-slate-900 dark:text-slate-100">{template.name}</h5>
+                  <p className="text-sm text-slate-600 dark:text-slate-300">{template.description}</p>
+                  <div className="mt-2 text-xs text-purple-700 dark:text-purple-300">
+                    {toBengaliNumber(template.owners.length)} জন মালিক
+                  </div>
                 </button>
               ))}
             </div>
           </div>
 
           {/* Template Preview */}
-          <div className="flex-1 overflow-y-auto p-6">
+          <div className="min-w-0 flex-1 overflow-y-auto bg-white p-6 dark:bg-slate-900">
             {selectedTemplate ? (
               <div>
-                <h4 className="text-xl font-bold text-gray-100 mb-4">{selectedTemplate.name}</h4>
+                <h4 className="mb-4 text-xl font-bold text-slate-900 dark:text-slate-100">{selectedTemplate.name}</h4>
                 {/* View Tabs */}
-                <div className="flex gap-2 mb-4 border-b border-gray-700">
+                <div className="mb-4 flex gap-2 border-b border-slate-200 dark:border-slate-700">
                   <button
                     onClick={() => setActiveView("tree")}
                     className={`px-4 py-2 font-semibold transition ${
                       activeView === "tree"
-                        ? "text-blue-400 border-b-2 border-blue-400"
-                        : "text-gray-400 hover:text-gray-300"
+                        ? "border-b-2 border-blue-600 text-blue-700 dark:border-blue-400 dark:text-blue-300"
+                        : "text-slate-600 hover:text-blue-700 dark:text-slate-400 dark:hover:text-slate-200"
                     }`}
                   >
                     পরিবার বৃক্ষ
@@ -325,8 +331,8 @@ export default function ComplexTemplateModal({ show, onClose, onSelect }: Comple
                     onClick={() => setActiveView("scenario")}
                     className={`px-4 py-2 font-semibold transition ${
                       activeView === "scenario"
-                        ? "text-blue-400 border-b-2 border-blue-400"
-                        : "text-gray-400 hover:text-gray-300"
+                        ? "border-b-2 border-blue-600 text-blue-700 dark:border-blue-400 dark:text-blue-300"
+                        : "text-slate-600 hover:text-blue-700 dark:text-slate-400 dark:hover:text-slate-200"
                     }`}
                   >
                     পরিস্থিতি
@@ -335,8 +341,8 @@ export default function ComplexTemplateModal({ show, onClose, onSelect }: Comple
                     onClick={() => setActiveView("structure")}
                     className={`px-4 py-2 font-semibold transition ${
                       activeView === "structure"
-                        ? "text-blue-400 border-b-2 border-blue-400"
-                        : "text-gray-400 hover:text-gray-300"
+                        ? "border-b-2 border-blue-600 text-blue-700 dark:border-blue-400 dark:text-blue-300"
+                        : "text-slate-600 hover:text-blue-700 dark:text-slate-400 dark:hover:text-slate-200"
                     }`}
                   >
                     বন্টন কাঠামো
@@ -351,38 +357,40 @@ export default function ComplexTemplateModal({ show, onClose, onSelect }: Comple
                   <HorizontalFamilyTree tree={selectedTemplate.familyTree} />
                 )}
                 {/* Scenario */}
-                <div className="bg-blue-900 border border-blue-700 rounded-lg p-4 mb-4">
-                  <h5 className="font-semibold text-blue-200 mb-2 flex items-center gap-2">
+                <div className="mb-4 rounded-xl border border-blue-200 bg-blue-50 p-4 dark:border-blue-800 dark:bg-blue-950/40">
+                  <h5 className="mb-2 flex items-center gap-2 font-semibold text-blue-800 dark:text-blue-200">
                     <AlertCircle size={18} />
                     পরিস্থিতি
                   </h5>
-                  <ul className="space-y-1 text-gray-300 text-sm">
+                  <ul className="space-y-1 text-sm text-slate-700 dark:text-slate-300">
                     {selectedTemplate.scenario.map((item, idx) => (
                       <li key={idx} className="flex items-start gap-2">
-                        <ChevronRight size={16} className="text-blue-400 mt-0.5 flex-0" />
+                        <ChevronRight size={16} className="mt-0.5 flex-0 text-blue-600 dark:text-blue-400" />
                         <span>{item}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
                 {/* Structure */}
-                <div className="bg-gray-700 border border-gray-600 rounded-lg p-4 mb-4">
-                  <h5 className="font-semibold text-gray-200 mb-3">বন্টন কাঠামো</h5>
+                <div className="mb-4 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/80">
+                  <h5 className="mb-3 font-semibold text-slate-800 dark:text-slate-200">বন্টন কাঠামো</h5>
                   <div className="space-y-2">
                     {selectedTemplate.structure.map((item, idx) => (
                       <div key={idx}>
                         <div
                           className={`p-3 rounded ${
                             item.level === 0
-                              ? "bg-gray-600 border border-gray-500"
+                              ? "border border-slate-300 bg-white dark:border-slate-600 dark:bg-slate-700"
                               : item.level === 1
-                                ? "ml-4 bg-gray-800 border border-gray-550"
-                                : "ml-6 bg-purple-900 border border-purple-700"
+                                ? "ml-4 border border-teal-200 bg-teal-50 dark:border-teal-800 dark:bg-[#042f3b]"
+                                : "ml-6 border border-indigo-200 bg-indigo-50 dark:border-indigo-800 dark:bg-indigo-950/50"
                           }`}
                         >
                           <div className="flex items-center justify-between">
-                            <span className="font-normal text-gray-100">{item.name}</span>
-                            {item.percentage && <span className="text-green-400 font-bold">{item.percentage}</span>}
+                            <span className="font-normal text-slate-800 dark:text-slate-100">{item.name}</span>
+                            {item.percentage && (
+                              <span className="font-bold text-emerald-700 dark:text-green-400">{item.percentage}</span>
+                            )}
                           </div>
                         </div>
 
@@ -390,18 +398,25 @@ export default function ComplexTemplateModal({ show, onClose, onSelect }: Comple
                           <div className={`${item.level === 0 ? "ml-8" : "ml-12"} mt-2 space-y-2`}>
                             {/* Show header if this is a parent section */}
                             {item.level === 1 && (
-                              <div className="text-xs text-purple-400 font-semibold mb-1 flex items-center gap-1">
+                              <div className="mb-1 flex items-center gap-1 text-xs font-semibold text-purple-700 dark:text-purple-300">
                                 <span>📋</span>
                                 <span>সন্তানদের মধ্যে বন্টন (ছেলে:মেয়ে = ২:১):</span>
                               </div>
                             )}
                             {item.children.map((child, childIdx) => (
-                              <div key={childIdx} className="p-2 bg-gray-900 rounded border border-gray-600">
+                              <div
+                                key={childIdx}
+                                className="rounded-lg border border-slate-200 bg-white p-2 dark:border-slate-700 dark:bg-slate-900"
+                              >
                                 <div className="flex items-center justify-between">
-                                  <span className="text-gray-200 text-sm">{child.name}</span>
-                                  <span className="text-green-400 text-sm font-semibold">{child.percentage}</span>
+                                  <span className="text-sm text-slate-800 dark:text-slate-200">{child.name}</span>
+                                  <span className="text-sm font-semibold text-emerald-700 dark:text-green-400">
+                                    {child.percentage}
+                                  </span>
                                 </div>
-                                {child.note && <p className="text-gray-400 text-xs mt-1">{child.note}</p>}
+                                {child.note && (
+                                  <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">{child.note}</p>
+                                )}
                               </div>
                             ))}
                           </div>
@@ -411,13 +426,16 @@ export default function ComplexTemplateModal({ show, onClose, onSelect }: Comple
                   </div>
                 </div>
                 {/* Final Owners */}
-                <div className="bg-gray-300 border border-green-600 rounded-lg p-4">
-                  <h5 className="font-semibold text-gray-900 mb-3">চূড়ান্ত মালিক তালিকা</h5>
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 dark:border-emerald-800 dark:bg-emerald-950/30">
+                  <h5 className="mb-3 font-semibold text-slate-900 dark:text-slate-100">চূড়ান্ত মালিক তালিকা</h5>
                   <div className="space-y-2">
                     {selectedTemplate.owners.map((owner, idx) => (
-                      <div key={idx} className="flex items-center justify-between p-2 bg-gray-700 rounded">
-                        <span className="text-gray-200">{owner.name}</span>
-                        <span className="text-gray-300 text-sm">
+                      <div
+                        key={idx}
+                        className="flex items-center justify-between gap-3 rounded-lg border border-emerald-100 bg-white p-2 dark:border-emerald-900/70 dark:bg-slate-900/80"
+                      >
+                        <span className="text-slate-800 dark:text-slate-200">{owner.name}</span>
+                        <span className="text-sm text-slate-600 dark:text-slate-300">
                           {owner.ana} আনা {owner.gonda} গন্ডা {owner.kora} কড়া
                         </span>
                       </div>
@@ -426,7 +444,7 @@ export default function ComplexTemplateModal({ show, onClose, onSelect }: Comple
                 </div>
               </div>
             ) : (
-              <div className="flex items-center justify-center h-full text-gray-400">
+              <div className="flex h-full items-center justify-center text-slate-500 dark:text-slate-400">
                 <div className="text-center">
                   <FileText size={64} className="mx-auto mb-4 opacity-30" />
                   <p>বামদিক থেকে একটি টেমপ্লেট নির্বাচন করুন</p>
@@ -437,12 +455,12 @@ export default function ComplexTemplateModal({ show, onClose, onSelect }: Comple
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-gray-700 flex justify-between items-center">
-          <p className="text-gray-400 text-sm">এই টেমপ্লেট শুধুমাত্র মালিক তালিকা লোড করবে</p>
+        <div className="flex items-center justify-between gap-4 border-t border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-700 dark:bg-slate-950/70">
+          <p className="text-sm text-slate-600 dark:text-slate-400">এই টেমপ্লেট শুধুমাত্র মালিক তালিকা লোড করবে</p>
           <div className="flex gap-3">
             <button
               onClick={onClose}
-              className="px-6 py-2 bg-gray-700 text-gray-200 rounded-lg hover:bg-gray-600 transition"
+              className="rounded-lg border border-slate-300 bg-white px-6 py-2 text-slate-700 transition hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
             >
               বাতিল
             </button>
