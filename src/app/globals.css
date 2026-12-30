@@ -246,7 +246,7 @@ option {
 }
 
 @page {
-  margin: 10mm 5mm 10mm;
+  margin: 8mm 6mm 8mm;
 
   @top-left {
     content: none;
@@ -285,9 +285,34 @@ option {
   }
 
   html,
-  body {
-    background: white !important;
-    color: black !important;
+  body,
+  main,
+  .app-scenic-panel,
+  #printable-area {
+    background: #ffffff !important;
+    background-image: none !important;
+    margin-top: 0 !important;
+    color: #000000 !important;
+  }
+
+  html.dark,
+  html.dark body,
+  html.dark main,
+  html.dark .app-scenic-panel,
+  html.dark #printable-area,
+  body.dark,
+  body.dark main,
+  body.dark .app-scenic-panel,
+  body.dark #printable-area {
+    background: #ffffff !important;
+    background-image: none !important;
+    margin-top: 0 !important;
+  }
+
+  html,
+  body,
+  main {
+    min-height: 0 !important;
   }
 
   /* catches the gradient page shell, regardless of Tailwind's utility
@@ -296,12 +321,26 @@ option {
   .bg-linear-to-br,
   html.dark .bg-linear-to-br,
   body > div {
-    background: white !important;
+    background: #ffffff !important;
+    background-image: none !important;
   }
 
-  .print-hide {
+  .print-hide,
+  .print-hidden,
+  header,
+  aside,
+  nav,
+  [role="dialog"],
+  [role="alert"],
+  .fixed,
+  .sticky {
     display: none !important;
+    position: static !important;
+    visibility: hidden !important;
+    background: transparent !important;
+    background-image: none !important;
   }
+
   #printable-area {
     position: absolute;
     left: 0;

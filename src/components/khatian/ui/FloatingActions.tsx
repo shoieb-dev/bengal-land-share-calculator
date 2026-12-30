@@ -102,7 +102,7 @@ export default function FloatingActions({
           </div>
         </div>
       )}
-      <div className="print-hide fixed bottom-4 right-3 z-50 flex flex-col items-end gap-2 md:right-5">
+      <div className="print-hide print:hidden fixed bottom-4 right-3 z-50 flex flex-col items-end gap-2 md:right-5">
         {showPrint && (
           <button
             type="button"

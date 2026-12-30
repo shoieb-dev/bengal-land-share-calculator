@@ -87,7 +87,7 @@ export default function Header({
 
   return (
     <header
-      className={`print-hide sticky top-0 z-30 mb-10 border-b border-sky-200/60 px-3 text-slate-900 transition-all duration-200 dark:border-white/10 dark:text-slate-50 md:px-6 ${
+      className={`print-hide print:hidden sticky top-0 z-30 mb-10 border-b border-sky-200/60 px-3 text-slate-900 transition-all duration-200 dark:border-white/10 dark:text-slate-50 md:px-6 ${
         isCompact ? "bg-white/95 py-1.5 dark:bg-slate-950/90" : "bg-white/15 pt-5 py-2.5 dark:bg-slate-950/10"
       } ${
         isScrolled
@@ -95,7 +95,7 @@ export default function Header({
           : "shadow-md shadow-slate-900/5 dark:shadow-black/20"
       }`}
     >
-      <div className="relative flex min-h-10 items-center gap-2">
+      <div className="relative flex min-h-10 items-center gap-2 print-hide">
         <div
           className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden rounded-xl border border-slate-300/80 bg-white/85 px-2 py-1 text-slate-900 shadow-md shadow-slate-900/10 backdrop-blur-md transition-all duration-200 sm:px-3 md:flex-none dark:border-white/15 dark:bg-slate-900/75 dark:text-slate-50 dark:shadow-black/20"
           aria-label="খতিয়ান হিসাব"

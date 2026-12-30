@@ -126,7 +126,7 @@ export default function NavigationSidebar({
       )}
       <aside
         aria-label="সেকশন সাব-মেনু"
-        className={`fixed bottom-0 left-0 top-0 z-50 w-[278px] border-r border-slate-200/80 bg-white/95 p-3 pt-20 shadow-2xl backdrop-blur-xl transition-transform duration-300 dark:border-white/10 dark:bg-[#071827]/95 md:sticky md:top-[92px] md:z-20 md:h-[calc(100vh-92px)] md:w-[218px] md:shrink-0 md:translate-x-0 md:p-3 md:pt-3 md:shadow-none ${
+        className={`print-hidden print:hidden fixed bottom-0 left-0 top-0 z-50 w-[278px] border-r border-slate-200/80 bg-white/95 p-3 pt-20 shadow-2xl backdrop-blur-xl transition-transform duration-300 dark:border-white/10 dark:bg-[#071827]/95 md:sticky md:top-[92px] md:z-20 md:h-[calc(100vh-92px)] md:w-[218px] md:shrink-0 md:translate-x-0 md:p-3 md:pt-3 md:shadow-none ${
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >
