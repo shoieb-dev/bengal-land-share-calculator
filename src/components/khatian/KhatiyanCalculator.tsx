@@ -986,6 +986,17 @@ export default function KhatiyanCalculator() {
     () => selectedReportOwners.reduce((sum, owner) => sum + calculateShareRatio(owner) * 100, 0),
     [selectedReportOwners],
   );
+  const selectReportAndScroll = useCallback((reportId: string) => {
+    setSelectedReportId(reportId);
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        document.getElementById("report-preview")?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+      });
+    });
+  }, []);
   const isKhatianSection = activeSection === "khatian";
   const isDagAnalysisSection = activeSection === "dag-analysis";
   const isReportsSection = activeSection === "reports";
@@ -1284,9 +1295,9 @@ export default function KhatiyanCalculator() {
                     refreshLibrary={refreshLibrary}
                     onOpenLibraryEntry={handleOpenLibraryEntry}
                     onViewReportEntry={(entry) => {
-                      setSelectedReportId(entry.id);
                       setReportSubview("summary");
                       updateNavigation("reports", "summary");
+                      selectReportAndScroll(entry.id);
                     }}
                     onImportLibrary={handleImportLibrary}
                     onExportLibrary={handleExportLibrary}
@@ -1321,7 +1332,7 @@ export default function KhatiyanCalculator() {
                       <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
                         <button
                           type="button"
-                          onClick={() => setSelectedReportId("workspace")}
+                          onClick={() => selectReportAndScroll("workspace")}
                           className={`rounded-xl border p-3 text-left transition ${selectedReportId === "workspace" ? "border-amber-500 bg-amber-50 dark:border-amber dark:bg-teal-950/40" : "border-slate-200 bg-white hover:border-amber-300 dark:border-slate-700 dark:bg-slate-900"}`}
                         >
                           <span className="block text-xs text-slate-500 dark:text-slate-400">বর্তমান</span>
@@ -1333,7 +1344,10 @@ export default function KhatiyanCalculator() {
                           <button
                             key={entry.id}
                             type="button"
-                            onClick={() => setSelectedReportId(entry.id)}
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              selectReportAndScroll(entry.id);
+                            }}
                             className={`rounded-xl border p-3 text-left transition ${selectedReportId === entry.id ? "border-amber-500 bg-amber-50 dark:border-amber-300 dark:bg-amber-950/40" : "border-slate-200 bg-white hover:border-amber-300 dark:border-slate-700 dark:bg-slate-900"}`}
                           >
                             <span className="block text-xs text-slate-500 dark:text-slate-400">
@@ -1348,21 +1362,23 @@ export default function KhatiyanCalculator() {
                       </div>
                     </section>
 
-                    {selectedReportResult.length > 0 ? (
-                      <ResultTable
-                        header={selectedReportHeader}
-                        dags={selectedReportDags}
-                        result={selectedReportResult}
-                        owners={selectedReportOwners}
-                        calculateShareRatio={calculateShareRatio}
-                        totalSharePercentage={selectedReportSharePercentage}
-                        reserveRightGutter={false}
-                      />
-                    ) : (
-                      <section className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-900 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
-                        “{selectedReportName}” রিপোর্টের জন্য মালিক বা দাগ তথ্য নেই।
-                      </section>
-                    )}
+                    <div id="report-preview" className="scroll-mt-24">
+                      {selectedReportResult.length > 0 ? (
+                        <ResultTable
+                          header={selectedReportHeader}
+                          dags={selectedReportDags}
+                          result={selectedReportResult}
+                          owners={selectedReportOwners}
+                          calculateShareRatio={calculateShareRatio}
+                          totalSharePercentage={selectedReportSharePercentage}
+                          reserveRightGutter={false}
+                        />
+                      ) : (
+                        <section className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-900 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
+                          “{selectedReportName}” রিপোর্টের জন্য মালিক বা দাগ তথ্য নেই।
+                        </section>
+                      )}
+                    </div>
                   </div>
                 )}
                 {reportSubview === "charts" && selectedReportResult.length > 0 && (
