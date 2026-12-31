@@ -878,6 +878,24 @@ export default function KhatiyanCalculator() {
   const totalShareAna = (totalSharePercentage / 100) * 16;
   const anaDifference = totalShareAna - 16;
   const totalShareAnaStatus = anaDifference > 1e-10 ? "over" : anaDifference < -1e-10 ? "under" : "full";
+  const totalDagLand = useMemo(() => dags.reduce((sum, dag) => sum + dag.land, 0), [dags]);
+  const totalAllocatedLand = useMemo(
+    () =>
+      calculateKhatianResult(owners, dags).result
+        .filter((row) => !row.isDeceased && !row.isHeirMutated)
+        .reduce((sum, row) => sum + row.land, 0),
+    [dags, owners],
+  );
+  const landReconciliationDifference = totalDagLand - totalAllocatedLand;
+  const reconciliationStatus =
+    dags.length === 0 ||
+    owners.length === 0 ||
+    owners.some((owner) => !owner.name.trim() || calculateShareRatio(owner) <= 0) ||
+    totalSharePercentage < 99.99
+      ? "অসম্পূর্ণ"
+      : totalSharePercentage > 100.01 || Math.abs(landReconciliationDifference) > 0.0001
+        ? "অমিল"
+        : "সম্পূর্ণ";
   const analysisSources = useMemo(
     () => [
       {
@@ -968,6 +986,17 @@ export default function KhatiyanCalculator() {
     () => selectedReportOwners.reduce((sum, owner) => sum + calculateShareRatio(owner) * 100, 0),
     [selectedReportOwners],
   );
+  const selectReportAndScroll = useCallback((reportId: string) => {
+    setSelectedReportId(reportId);
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        document.getElementById("report-preview")?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+      });
+    });
+  }, []);
   const isKhatianSection = activeSection === "khatian";
   const isDagAnalysisSection = activeSection === "dag-analysis";
   const isReportsSection = activeSection === "reports";
@@ -1034,7 +1063,10 @@ export default function KhatiyanCalculator() {
               setDagSubview(view);
               updateNavigation("dag-analysis", view);
               window.requestAnimationFrame(() =>
-                document.getElementById("dag-analysis")?.scrollIntoView({ behavior: "smooth", block: "start" }),
+                window.requestAnimationFrame(() => {
+                  const targetId = view === "total-match" ? "dag-total-match-panel" : "dag-analysis";
+                  document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }),
               );
             }}
             onReportSubview={(view) => {
@@ -1206,28 +1238,43 @@ export default function KhatiyanCalculator() {
             {isDagAnalysisSection && (
               <div id="dag-analysis-canvas" className="mb-6 min-w-0 md:mr-[60px] xl:mr-[70px]">
                 {dagSubview === "total-match" && (
-                  <section className="rounded-2xl border border-emerald-200 bg-white/95 p-4 mb-4 shadow-xl dark:border-teal-700/60 dark:bg-slate-950/90">
+                  <section
+                    id="dag-total-match-panel"
+                    className="mb-4 scroll-mt-24 rounded-2xl border border-emerald-200 bg-white/95 p-4 shadow-xl dark:border-teal-700/60 dark:bg-slate-950/90"
+                  >
                     <h2 className="text-lg font-bold text-slate-800 dark:text-teal-50">মোট জমির মিল যাচাই</h2>
-                    <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                    <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                      আলাদা খতিয়ান-সর্বমোট জমি অ্যাপে সংরক্ষিত নেই। এখানে দাগে লেখা মোট জমির সঙ্গে মালিকদের কার্যকর বণ্টন তুলনা করা হচ্ছে।
+                    </p>
+                    <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                       <div className="rounded-xl border border-sky-200 bg-sky-50 p-3 dark:border-sky-800 dark:bg-sky-950/30">
-                        <p className="text-xs text-slate-600 dark:text-slate-300">খতিয়ানের মোট জমি</p>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">সব দাগের মোট জমি</p>
                         <p className="mt-1 text-xl font-bold">
-                          {toBengaliNumber(dags.reduce((sum, dag) => sum + dag.land, 0).toFixed(4))} শতক
+                          {toBengaliNumber(totalDagLand.toFixed(4))} শতক
                         </p>
                       </div>
                       <div className="rounded-xl border border-violet-200 bg-violet-50 p-3 dark:border-violet-800 dark:bg-violet-950/30">
-                        <p className="text-xs text-slate-600 dark:text-slate-300">দাগের যোগফল</p>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">মালিকদের মোট বণ্টিত জমি</p>
                         <p className="mt-1 text-xl font-bold">
-                          {toBengaliNumber(dags.reduce((sum, dag) => sum + dag.land, 0).toFixed(4))} শতক
+                          {toBengaliNumber(totalAllocatedLand.toFixed(4))} শতক
                         </p>
                       </div>
                       <div
-                        className={`rounded-xl border p-3 ${dags.length > 0 ? "border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-300" : "border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-700 dark:bg-amber-950/30 dark:text-amber-300"}`}
+                        className={`rounded-xl border p-3 ${Math.abs(landReconciliationDifference) <= 0.0001 ? "border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-300" : "border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-700 dark:bg-amber-950/30 dark:text-amber-300"}`}
+                      >
+                        <p className="text-xs opacity-80">অবশিষ্ট / পার্থক্য</p>
+                        <p className="mt-1 text-xl font-bold">
+                          {toBengaliNumber(landReconciliationDifference.toFixed(4))} শতক
+                        </p>
+                      </div>
+                      <div
+                        className={`rounded-xl border p-3 ${reconciliationStatus === "সম্পূর্ণ" ? "border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-300" : reconciliationStatus === "অমিল" ? "border-red-300 bg-red-50 text-red-800 dark:border-red-700 dark:bg-red-950/30 dark:text-red-300" : "border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-700 dark:bg-amber-950/30 dark:text-amber-300"}`}
                       >
                         <p className="text-xs opacity-80">মিলের অবস্থা</p>
                         <p className="mt-1 font-bold">
-                          {dags.length > 0 ? "দাগভিত্তিক তথ্য প্রস্তুত" : "দাগ যোগ করুন"}
+                          {reconciliationStatus}
                         </p>
+                        <p className="mt-1 text-xs">মালিকানা: {toBengaliNumber(totalSharePercentage.toFixed(2))}%</p>
                       </div>
                     </div>
                   </section>
@@ -1248,9 +1295,9 @@ export default function KhatiyanCalculator() {
                     refreshLibrary={refreshLibrary}
                     onOpenLibraryEntry={handleOpenLibraryEntry}
                     onViewReportEntry={(entry) => {
-                      setSelectedReportId(entry.id);
                       setReportSubview("summary");
                       updateNavigation("reports", "summary");
+                      selectReportAndScroll(entry.id);
                     }}
                     onImportLibrary={handleImportLibrary}
                     onExportLibrary={handleExportLibrary}
@@ -1285,7 +1332,7 @@ export default function KhatiyanCalculator() {
                       <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
                         <button
                           type="button"
-                          onClick={() => setSelectedReportId("workspace")}
+                          onClick={() => selectReportAndScroll("workspace")}
                           className={`rounded-xl border p-3 text-left transition ${selectedReportId === "workspace" ? "border-amber-500 bg-amber-50 dark:border-amber dark:bg-teal-950/40" : "border-slate-200 bg-white hover:border-amber-300 dark:border-slate-700 dark:bg-slate-900"}`}
                         >
                           <span className="block text-xs text-slate-500 dark:text-slate-400">বর্তমান</span>
@@ -1297,7 +1344,10 @@ export default function KhatiyanCalculator() {
                           <button
                             key={entry.id}
                             type="button"
-                            onClick={() => setSelectedReportId(entry.id)}
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              selectReportAndScroll(entry.id);
+                            }}
                             className={`rounded-xl border p-3 text-left transition ${selectedReportId === entry.id ? "border-amber-500 bg-amber-50 dark:border-amber-300 dark:bg-amber-950/40" : "border-slate-200 bg-white hover:border-amber-300 dark:border-slate-700 dark:bg-slate-900"}`}
                           >
                             <span className="block text-xs text-slate-500 dark:text-slate-400">
@@ -1312,21 +1362,23 @@ export default function KhatiyanCalculator() {
                       </div>
                     </section>
 
-                    {selectedReportResult.length > 0 ? (
-                      <ResultTable
-                        header={selectedReportHeader}
-                        dags={selectedReportDags}
-                        result={selectedReportResult}
-                        owners={selectedReportOwners}
-                        calculateShareRatio={calculateShareRatio}
-                        totalSharePercentage={selectedReportSharePercentage}
-                        reserveRightGutter={false}
-                      />
-                    ) : (
-                      <section className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-900 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
-                        “{selectedReportName}” রিপোর্টের জন্য মালিক বা দাগ তথ্য নেই।
-                      </section>
-                    )}
+                    <div id="report-preview" className="scroll-mt-24">
+                      {selectedReportResult.length > 0 ? (
+                        <ResultTable
+                          header={selectedReportHeader}
+                          dags={selectedReportDags}
+                          result={selectedReportResult}
+                          owners={selectedReportOwners}
+                          calculateShareRatio={calculateShareRatio}
+                          totalSharePercentage={selectedReportSharePercentage}
+                          reserveRightGutter={false}
+                        />
+                      ) : (
+                        <section className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-900 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
+                          “{selectedReportName}” রিপোর্টের জন্য মালিক বা দাগ তথ্য নেই।
+                        </section>
+                      )}
+                    </div>
                   </div>
                 )}
                 {reportSubview === "charts" && selectedReportResult.length > 0 && (
