@@ -283,6 +283,7 @@ function OwnerPresetManager({
 }) {
   const [selectedId, setSelectedId] = useState("");
   const [name, setName] = useState("");
+  const [area, setArea] = useState("");
   const [members, setMembers] = useState<Owner[]>([]);
   const [focusNameOnNextRender, setFocusNameOnNextRender] = useState(false);
   const nameInputRef = useRef<HTMLInputElement>(null);
@@ -291,6 +292,7 @@ function OwnerPresetManager({
     return (
       !query ||
       preset.name.toLocaleLowerCase().includes(query) ||
+      (preset.area ?? "").toLocaleLowerCase().includes(query) ||
       preset.owners.some((owner) => owner.name.toLocaleLowerCase().includes(query))
     );
   });
@@ -306,6 +308,7 @@ function OwnerPresetManager({
     if (selectedId === id) {
       setSelectedId("");
       setName("");
+      setArea("");
       setMembers([]);
       return;
     }
@@ -313,12 +316,14 @@ function OwnerPresetManager({
     setSelectedId(id);
     const preset = presets.find((item) => item.id === id);
     setName(preset?.name ?? "");
+    setArea(preset?.area ?? "");
     setMembers(preset?.owners.map((owner) => ({ ...owner, heirs: owner.heirs?.map((heir) => ({ ...heir })) })) ?? []);
   };
 
   const startNewGroup = () => {
     setSelectedId("");
     setName("");
+    setArea("");
     setMembers([createBlankOwner()]);
     setFocusNameOnNextRender(true);
   };
@@ -326,11 +331,13 @@ function OwnerPresetManager({
   const loadCurrentOwners = () => {
     setSelectedId("");
     setName("");
+    setArea("");
     setMembers(makePresetOwners(owners));
   };
 
   const save = (updateSelected: boolean) => {
     const trimmedName = name.trim();
+    const trimmedArea = area.trim();
     if (!trimmedName || members.length === 0 || members.some((member) => !member.name.trim())) {
       showToast("টেমপ্লেটের নাম দিন এবং প্রত্যেক সদস্যের নাম পূরণ করুন।", "info");
       return;
@@ -339,14 +346,20 @@ function OwnerPresetManager({
     const next =
       updateSelected && selectedId
         ? presets.map((preset) =>
-            preset.id === selectedId ? { ...preset, name: trimmedName, owners: makePresetOwners(members) } : preset,
+            preset.id === selectedId
+              ? { ...preset, name: trimmedName, area: trimmedArea || undefined, owners: makePresetOwners(members) }
+              : preset,
           )
-        : [...presets, { id: createId(), name: trimmedName, owners: makePresetOwners(members) }];
+        : [
+            ...presets,
+            { id: createId(), name: trimmedName, area: trimmedArea || undefined, owners: makePresetOwners(members) },
+          ];
     try {
       saveOwnerPresets(next);
       broadcastPresetsUpdated();
       setSelectedId("");
       setName("");
+      setArea("");
       setMembers([]);
       showToast(updateSelected ? "মালিক টেমপ্লেট আপডেট হয়েছে।" : "মালিক টেমপ্লেট সংরক্ষণ হয়েছে।", "success");
     } catch (error) {
@@ -362,6 +375,7 @@ function OwnerPresetManager({
       broadcastPresetsUpdated();
       setSelectedId("");
       setName("");
+      setArea("");
       setMembers([]);
       showToast("মালিক টেমপ্লেট মুছে ফেলা হয়েছে।", "success");
     } catch (error) {
@@ -419,9 +433,16 @@ function OwnerPresetManager({
                     .filter(Boolean)
                     .join("، ") || "সদস্যের নাম নেই"}
                 </p>
-                <span className="mt-2 inline-block text-[11px] text-gray-400">
-                  {selectedId === preset.id ? "নির্বাচিত" : "মালিক টেমপ্লেট"}
-                </span>
+                <div className="mt-2 flex min-h-5 flex-wrap items-center justify-between gap-1.5">
+                  <span className="text-[11px] text-gray-400">
+                    {selectedId === preset.id ? "নির্বাচিত" : "মালিক টেমপ্লেট"}
+                  </span>
+                  {preset.area?.trim() && (
+                    <span className="max-w-full truncate rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-200">
+                      {preset.area.trim()}
+                    </span>
+                  )}
+                </div>
               </button>
             ))}
           </div>
@@ -435,14 +456,23 @@ function OwnerPresetManager({
 
         {(selectedId || members.length > 0) && (
           <>
-            <input
-              ref={nameInputRef}
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              placeholder="টেমপ্লেটের নাম"
-              aria-label="মালিক টেমপ্লেটের নাম"
-              className={`${controlClass} w-full`}
-            />
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <input
+                ref={nameInputRef}
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                placeholder="টেমপ্লেটের নাম"
+                aria-label="মালিক টেমপ্লেটের নাম"
+                className={controlClass}
+              />
+              <input
+                value={area}
+                onChange={(event) => setArea(event.target.value)}
+                placeholder="টেমপ্লেটের এলাকা (ঐচ্ছিক)"
+                aria-label="মালিক টেমপ্লেটের এলাকা"
+                className={controlClass}
+              />
+            </div>
             {members.length > 0 && (
               <div className="space-y-3 rounded-lg border border-slate-200 bg-slate-50/80 p-3 dark:border-slate-700 dark:bg-slate-900/50">
                 <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">
@@ -627,6 +657,7 @@ function ShareSelect({
 function HeirTemplateManager({ templates, searchTerm }: { templates: HeirTemplate[]; searchTerm: string }) {
   const [selectedId, setSelectedId] = useState("");
   const [name, setName] = useState("");
+  const [area, setArea] = useState("");
   const [heirs, setHeirs] = useState<Array<Pick<Heir, "name" | "relation" | "mutated">>>([]);
   const [focusNameOnNextRender, setFocusNameOnNextRender] = useState(false);
   const nameInputRef = useRef<HTMLInputElement>(null);
@@ -635,6 +666,7 @@ function HeirTemplateManager({ templates, searchTerm }: { templates: HeirTemplat
     return (
       !query ||
       template.name.toLocaleLowerCase().includes(query) ||
+      (template.area ?? "").toLocaleLowerCase().includes(query) ||
       template.heirs.some((heir) => heir.name.toLocaleLowerCase().includes(query))
     );
   });
@@ -650,6 +682,7 @@ function HeirTemplateManager({ templates, searchTerm }: { templates: HeirTemplat
     if (selectedId === id) {
       setSelectedId("");
       setName("");
+      setArea("");
       setHeirs([]);
       return;
     }
@@ -657,18 +690,21 @@ function HeirTemplateManager({ templates, searchTerm }: { templates: HeirTemplat
     setSelectedId(id);
     const template = templates.find((item) => item.id === id);
     setName(template?.name ?? "");
+    setArea(template?.area ?? "");
     setHeirs(template?.heirs.map((heir) => ({ ...heir })) ?? []);
   };
 
   const startNewTemplate = () => {
     setSelectedId("");
     setName("");
+    setArea("");
     setHeirs([{ name: "", relation: "son" }]);
     setFocusNameOnNextRender(true);
   };
 
   const save = (updateSelected: boolean) => {
     const trimmedName = name.trim();
+    const trimmedArea = area.trim();
     if (!trimmedName || heirs.length === 0 || heirs.some((heir) => !heir.name.trim())) {
       showToast("টেমপ্লেটের নাম দিন এবং প্রত্যেক ওয়ারিশের নাম পূরণ করুন।", "info");
       return;
@@ -678,15 +714,29 @@ function HeirTemplateManager({ templates, searchTerm }: { templates: HeirTemplat
       updateSelected && selectedId
         ? templates.map((template) =>
             template.id === selectedId
-              ? { ...template, name: trimmedName, heirs: heirs.map((heir) => ({ ...heir })) }
+              ? {
+                  ...template,
+                  name: trimmedName,
+                  area: trimmedArea || undefined,
+                  heirs: heirs.map((heir) => ({ ...heir })),
+                }
               : template,
           )
-        : [...templates, { id: createId(), name: trimmedName, heirs: heirs.map((heir) => ({ ...heir })) }];
+        : [
+            ...templates,
+            {
+              id: createId(),
+              name: trimmedName,
+              area: trimmedArea || undefined,
+              heirs: heirs.map((heir) => ({ ...heir })),
+            },
+          ];
     try {
       saveHeirTemplates(next);
       broadcastPresetsUpdated();
       setSelectedId("");
       setName("");
+      setArea("");
       setHeirs([]);
       showToast(updateSelected ? "ওয়ারিশ টেমপ্লেট আপডেট হয়েছে।" : "ওয়ারিশ টেমপ্লেট সংরক্ষণ হয়েছে।", "success");
     } catch (error) {
@@ -702,6 +752,7 @@ function HeirTemplateManager({ templates, searchTerm }: { templates: HeirTemplat
       broadcastPresetsUpdated();
       setSelectedId("");
       setName("");
+      setArea("");
       setHeirs([]);
       showToast("ওয়ারিশ টেমপ্লেট মুছে ফেলা হয়েছে।", "success");
     } catch (error) {
@@ -749,9 +800,16 @@ function HeirTemplateManager({ templates, searchTerm }: { templates: HeirTemplat
                     .filter(Boolean)
                     .join("، ") || "ওয়ারিশের নাম নেই"}
                 </p>
-                <span className="mt-2 inline-block text-[11px] text-gray-400">
-                  {selectedId === template.id ? "নির্বাচিত" : "ওয়ারিশ টেমপ্লেট"}
-                </span>
+                <div className="mt-2 flex min-h-5 flex-wrap items-center justify-between gap-1.5">
+                  <span className="text-[11px] text-gray-400">
+                    {selectedId === template.id ? "নির্বাচিত" : "ওয়ারিশ টেমপ্লেট"}
+                  </span>
+                  {template.area?.trim() && (
+                    <span className="max-w-full truncate rounded-full border border-teal-200 bg-teal-50 px-2 py-0.5 text-[11px] font-medium text-teal-800 dark:border-teal-700 dark:bg-teal-950/70 dark:text-teal-200">
+                      {template.area.trim()}
+                    </span>
+                  )}
+                </div>
               </button>
             ))}
           </div>
@@ -765,14 +823,23 @@ function HeirTemplateManager({ templates, searchTerm }: { templates: HeirTemplat
 
         {(selectedId || heirs.length > 0) && (
           <>
-            <input
-              ref={nameInputRef}
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              placeholder="টেমপ্লেটের নাম"
-              aria-label="ওয়ারিশ টেমপ্লেটের নাম"
-              className={`${controlClass} w-full`}
-            />
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <input
+                ref={nameInputRef}
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                placeholder="টেমপ্লেটের নাম"
+                aria-label="ওয়ারিশ টেমপ্লেটের নাম"
+                className={controlClass}
+              />
+              <input
+                value={area}
+                onChange={(event) => setArea(event.target.value)}
+                placeholder="টেমপ্লেটের এলাকা (ঐচ্ছিক)"
+                aria-label="ওয়ারিশ টেমপ্লেটের এলাকা"
+                className={controlClass}
+              />
+            </div>
             {heirs.length > 0 && (
               <div className="space-y-2 rounded-lg border border-slate-200 bg-slate-50/80 p-3 dark:border-slate-700 dark:bg-slate-900/50">
                 <div className="flex items-center justify-between gap-2">
