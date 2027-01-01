@@ -396,7 +396,11 @@ export default function DashboardOverview({
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" className={`${BUTTON} ${GRADIENT} border-transparent`} onClick={onNewWorkspace}>
+          <button
+            type="button"
+            className={`${BUTTON} ${GRADIENT} border-transparent transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110 active:translate-y-0`}
+            onClick={onNewWorkspace}
+          >
             <Plus size={17} /> নতুন খতিয়ান
           </button>
           <button
