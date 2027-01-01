@@ -1,4 +1,5 @@
-import { Dispatch, SetStateAction, useEffect, useRef, useState } from "react";
+import { Dispatch, KeyboardEvent as ReactKeyboardEvent, SetStateAction, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Heir, HeirRelation, Owner } from "@/lib/types";
 import { anaOptions, gondaOptions, koraOptions, krantiOptions, tilOptions } from "@/lib/constants/options";
 import {
@@ -76,6 +77,7 @@ export default function OwnerPresetControls({ owners }: { owners: Owner[] }) {
   const [activeTab, setActiveTab] = useState<"owners" | "heirs">("owners");
   const [searchTerm, setSearchTerm] = useState("");
   const presetFileRef = useRef<HTMLInputElement>(null);
+  const [actionBarContainer, setActionBarContainer] = useState<HTMLDivElement | null>(null);
 
   const handlePresetBackup = () => {
     try {
@@ -258,13 +260,23 @@ export default function OwnerPresetControls({ owners }: { owners: Owner[] }) {
               </div>
             </div>
 
-            <div className="min-h-0 flex-1 overflow-y-auto p-4 pt-3">
+            <div className="min-h-0 flex-1 overflow-y-auto p-4 pb-24 pt-3">
               {activeTab === "owners" ? (
-                <OwnerPresetManager owners={owners} presets={ownerPresets} searchTerm={searchTerm} />
+                <OwnerPresetManager
+                  owners={owners}
+                  presets={ownerPresets}
+                  searchTerm={searchTerm}
+                  actionBarContainer={actionBarContainer}
+                />
               ) : (
-                <HeirTemplateManager templates={heirTemplates} searchTerm={searchTerm} />
+                <HeirTemplateManager
+                  templates={heirTemplates}
+                  searchTerm={searchTerm}
+                  actionBarContainer={actionBarContainer}
+                />
               )}
             </div>
+            <div ref={setActionBarContainer} className="shrink-0" />
           </div>
         </div>
       )}
@@ -276,36 +288,56 @@ function OwnerPresetManager({
   owners,
   presets,
   searchTerm,
+  actionBarContainer,
 }: {
   owners: Owner[];
   presets: OwnerPreset[];
   searchTerm: string;
+  actionBarContainer: HTMLDivElement | null;
 }) {
   const [selectedId, setSelectedId] = useState("");
   const [name, setName] = useState("");
+  const [area, setArea] = useState("");
   const [members, setMembers] = useState<Owner[]>([]);
-  const [focusNameOnNextRender, setFocusNameOnNextRender] = useState(false);
-  const nameInputRef = useRef<HTMLInputElement>(null);
+  const [focusRequestId, setFocusRequestId] = useState(0);
+  const templateNameInputRef = useRef<HTMLInputElement>(null);
+  const editorSectionRef = useRef<HTMLDivElement>(null);
   const filteredPresets = presets.filter((preset) => {
     const query = searchTerm.trim().toLocaleLowerCase();
     return (
       !query ||
       preset.name.toLocaleLowerCase().includes(query) ||
+      (preset.area ?? "").toLocaleLowerCase().includes(query) ||
       preset.owners.some((owner) => owner.name.toLocaleLowerCase().includes(query))
     );
   });
 
   useEffect(() => {
-    if (!focusNameOnNextRender) return;
-    nameInputRef.current?.focus();
-    setFocusNameOnNextRender(false);
-  }, [focusNameOnNextRender]);
+    if (focusRequestId === 0) return;
+
+    const frameId = requestAnimationFrame(() => {
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      editorSectionRef.current?.scrollIntoView({
+        behavior: reduceMotion ? "auto" : "smooth",
+        block: "nearest",
+      });
+
+      const input = templateNameInputRef.current;
+      input?.focus({ preventScroll: true });
+      if (input) {
+        const cursorPosition = input.value.length;
+        input.setSelectionRange(cursorPosition, cursorPosition);
+      }
+    });
+
+    return () => cancelAnimationFrame(frameId);
+  }, [focusRequestId]);
 
   const selectPreset = (id: string) => {
-    setFocusNameOnNextRender(false);
     if (selectedId === id) {
       setSelectedId("");
       setName("");
+      setArea("");
       setMembers([]);
       return;
     }
@@ -313,24 +345,30 @@ function OwnerPresetManager({
     setSelectedId(id);
     const preset = presets.find((item) => item.id === id);
     setName(preset?.name ?? "");
+    setArea(preset?.area ?? "");
     setMembers(preset?.owners.map((owner) => ({ ...owner, heirs: owner.heirs?.map((heir) => ({ ...heir })) })) ?? []);
+    setFocusRequestId((previous) => previous + 1);
   };
 
   const startNewGroup = () => {
     setSelectedId("");
     setName("");
+    setArea("");
     setMembers([createBlankOwner()]);
-    setFocusNameOnNextRender(true);
+    setFocusRequestId((previous) => previous + 1);
   };
 
   const loadCurrentOwners = () => {
     setSelectedId("");
     setName("");
+    setArea("");
     setMembers(makePresetOwners(owners));
+    setFocusRequestId((previous) => previous + 1);
   };
 
   const save = (updateSelected: boolean) => {
     const trimmedName = name.trim();
+    const trimmedArea = area.trim();
     if (!trimmedName || members.length === 0 || members.some((member) => !member.name.trim())) {
       showToast("টেমপ্লেটের নাম দিন এবং প্রত্যেক সদস্যের নাম পূরণ করুন।", "info");
       return;
@@ -339,14 +377,20 @@ function OwnerPresetManager({
     const next =
       updateSelected && selectedId
         ? presets.map((preset) =>
-            preset.id === selectedId ? { ...preset, name: trimmedName, owners: makePresetOwners(members) } : preset,
+            preset.id === selectedId
+              ? { ...preset, name: trimmedName, area: trimmedArea || undefined, owners: makePresetOwners(members) }
+              : preset,
           )
-        : [...presets, { id: createId(), name: trimmedName, owners: makePresetOwners(members) }];
+        : [
+            ...presets,
+            { id: createId(), name: trimmedName, area: trimmedArea || undefined, owners: makePresetOwners(members) },
+          ];
     try {
       saveOwnerPresets(next);
       broadcastPresetsUpdated();
       setSelectedId("");
       setName("");
+      setArea("");
       setMembers([]);
       showToast(updateSelected ? "মালিক টেমপ্লেট আপডেট হয়েছে।" : "মালিক টেমপ্লেট সংরক্ষণ হয়েছে।", "success");
     } catch (error) {
@@ -362,11 +406,20 @@ function OwnerPresetManager({
       broadcastPresetsUpdated();
       setSelectedId("");
       setName("");
+      setArea("");
       setMembers([]);
       showToast("মালিক টেমপ্লেট মুছে ফেলা হয়েছে।", "success");
     } catch (error) {
       console.error("Error deleting owner group preset:", error);
       showToast("মালিক টেমপ্লেট মুছে ফেলা যায়নি।", "error");
+    }
+  };
+
+  const handleEditorKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s" && (selectedId || members.length > 0)) {
+      event.preventDefault();
+      event.stopPropagation();
+      save(Boolean(selectedId));
     }
   };
 
@@ -419,9 +472,16 @@ function OwnerPresetManager({
                     .filter(Boolean)
                     .join("، ") || "সদস্যের নাম নেই"}
                 </p>
-                <span className="mt-2 inline-block text-[11px] text-gray-400">
-                  {selectedId === preset.id ? "নির্বাচিত" : "মালিক টেমপ্লেট"}
-                </span>
+                <div className="mt-2 flex min-h-5 flex-wrap items-center justify-between gap-1.5">
+                  <span className="text-[11px] text-gray-400">
+                    {selectedId === preset.id ? "নির্বাচিত" : "মালিক টেমপ্লেট"}
+                  </span>
+                  {preset.area?.trim() && (
+                    <span className="max-w-full truncate rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-200">
+                      {preset.area.trim()}
+                    </span>
+                  )}
+                </div>
               </button>
             ))}
           </div>
@@ -434,15 +494,24 @@ function OwnerPresetManager({
         )}
 
         {(selectedId || members.length > 0) && (
-          <>
-            <input
-              ref={nameInputRef}
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              placeholder="টেমপ্লেটের নাম"
-              aria-label="মালিক টেমপ্লেটের নাম"
-              className={`${controlClass} w-full`}
-            />
+          <div ref={editorSectionRef} onKeyDown={handleEditorKeyDown} className="scroll-mt-28 space-y-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <input
+                ref={templateNameInputRef}
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                placeholder="টেমপ্লেটের নাম"
+                aria-label="মালিক টেমপ্লেটের নাম"
+                className={controlClass}
+              />
+              <input
+                value={area}
+                onChange={(event) => setArea(event.target.value)}
+                placeholder="টেমপ্লেটের এলাকা (ঐচ্ছিক)"
+                aria-label="মালিক টেমপ্লেটের এলাকা"
+                className={controlClass}
+              />
+            </div>
             {members.length > 0 && (
               <div className="space-y-3 rounded-lg border border-slate-200 bg-slate-50/80 p-3 dark:border-slate-700 dark:bg-slate-900/50">
                 <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">
@@ -555,28 +624,16 @@ function OwnerPresetManager({
                 </button>
               </div>
             )}
-          </>
+          </div>
         )}
         {(selectedId || members.length > 0) && (
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => (selectedId ? save(true) : save(false))}
-              className="flex items-center gap-1 rounded bg-blue-700 px-3 py-2 text-sm text-white hover:bg-blue-800"
-            >
-              {selectedId ? <Save size={14} /> : <Plus size={14} />}
-              {selectedId ? "আপডেট সংরক্ষণ" : "নতুন সংরক্ষণ"}
-            </button>
-            {selectedId && (
-              <button
-                type="button"
-                onClick={remove}
-                className="flex items-center gap-1 rounded bg-red-700 px-3 py-2 text-sm text-white hover:bg-red-800"
-              >
-                <Trash2 size={14} /> মুছুন
-              </button>
-            )}
-          </div>
+          <PresetActionBar
+            container={actionBarContainer}
+            visible={Boolean(selectedId || members.length > 0)}
+            selected={Boolean(selectedId)}
+            onSave={() => save(Boolean(selectedId))}
+            onDelete={remove}
+          />
         )}
       </div>
     </section>
@@ -624,32 +681,58 @@ function ShareSelect({
   );
 }
 
-function HeirTemplateManager({ templates, searchTerm }: { templates: HeirTemplate[]; searchTerm: string }) {
+function HeirTemplateManager({
+  templates,
+  searchTerm,
+  actionBarContainer,
+}: {
+  templates: HeirTemplate[];
+  searchTerm: string;
+  actionBarContainer: HTMLDivElement | null;
+}) {
   const [selectedId, setSelectedId] = useState("");
   const [name, setName] = useState("");
+  const [area, setArea] = useState("");
   const [heirs, setHeirs] = useState<Array<Pick<Heir, "name" | "relation" | "mutated">>>([]);
-  const [focusNameOnNextRender, setFocusNameOnNextRender] = useState(false);
-  const nameInputRef = useRef<HTMLInputElement>(null);
+  const [focusRequestId, setFocusRequestId] = useState(0);
+  const templateNameInputRef = useRef<HTMLInputElement>(null);
+  const editorSectionRef = useRef<HTMLDivElement>(null);
   const filteredTemplates = templates.filter((template) => {
     const query = searchTerm.trim().toLocaleLowerCase();
     return (
       !query ||
       template.name.toLocaleLowerCase().includes(query) ||
+      (template.area ?? "").toLocaleLowerCase().includes(query) ||
       template.heirs.some((heir) => heir.name.toLocaleLowerCase().includes(query))
     );
   });
 
   useEffect(() => {
-    if (!focusNameOnNextRender) return;
-    nameInputRef.current?.focus();
-    setFocusNameOnNextRender(false);
-  }, [focusNameOnNextRender]);
+    if (focusRequestId === 0) return;
+
+    const frameId = requestAnimationFrame(() => {
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      editorSectionRef.current?.scrollIntoView({
+        behavior: reduceMotion ? "auto" : "smooth",
+        block: "nearest",
+      });
+
+      const input = templateNameInputRef.current;
+      input?.focus({ preventScroll: true });
+      if (input) {
+        const cursorPosition = input.value.length;
+        input.setSelectionRange(cursorPosition, cursorPosition);
+      }
+    });
+
+    return () => cancelAnimationFrame(frameId);
+  }, [focusRequestId]);
 
   const selectTemplate = (id: string) => {
-    setFocusNameOnNextRender(false);
     if (selectedId === id) {
       setSelectedId("");
       setName("");
+      setArea("");
       setHeirs([]);
       return;
     }
@@ -657,18 +740,22 @@ function HeirTemplateManager({ templates, searchTerm }: { templates: HeirTemplat
     setSelectedId(id);
     const template = templates.find((item) => item.id === id);
     setName(template?.name ?? "");
+    setArea(template?.area ?? "");
     setHeirs(template?.heirs.map((heir) => ({ ...heir })) ?? []);
+    setFocusRequestId((previous) => previous + 1);
   };
 
   const startNewTemplate = () => {
     setSelectedId("");
     setName("");
+    setArea("");
     setHeirs([{ name: "", relation: "son" }]);
-    setFocusNameOnNextRender(true);
+    setFocusRequestId((previous) => previous + 1);
   };
 
   const save = (updateSelected: boolean) => {
     const trimmedName = name.trim();
+    const trimmedArea = area.trim();
     if (!trimmedName || heirs.length === 0 || heirs.some((heir) => !heir.name.trim())) {
       showToast("টেমপ্লেটের নাম দিন এবং প্রত্যেক ওয়ারিশের নাম পূরণ করুন।", "info");
       return;
@@ -678,15 +765,29 @@ function HeirTemplateManager({ templates, searchTerm }: { templates: HeirTemplat
       updateSelected && selectedId
         ? templates.map((template) =>
             template.id === selectedId
-              ? { ...template, name: trimmedName, heirs: heirs.map((heir) => ({ ...heir })) }
+              ? {
+                  ...template,
+                  name: trimmedName,
+                  area: trimmedArea || undefined,
+                  heirs: heirs.map((heir) => ({ ...heir })),
+                }
               : template,
           )
-        : [...templates, { id: createId(), name: trimmedName, heirs: heirs.map((heir) => ({ ...heir })) }];
+        : [
+            ...templates,
+            {
+              id: createId(),
+              name: trimmedName,
+              area: trimmedArea || undefined,
+              heirs: heirs.map((heir) => ({ ...heir })),
+            },
+          ];
     try {
       saveHeirTemplates(next);
       broadcastPresetsUpdated();
       setSelectedId("");
       setName("");
+      setArea("");
       setHeirs([]);
       showToast(updateSelected ? "ওয়ারিশ টেমপ্লেট আপডেট হয়েছে।" : "ওয়ারিশ টেমপ্লেট সংরক্ষণ হয়েছে।", "success");
     } catch (error) {
@@ -702,11 +803,20 @@ function HeirTemplateManager({ templates, searchTerm }: { templates: HeirTemplat
       broadcastPresetsUpdated();
       setSelectedId("");
       setName("");
+      setArea("");
       setHeirs([]);
       showToast("ওয়ারিশ টেমপ্লেট মুছে ফেলা হয়েছে।", "success");
     } catch (error) {
       console.error("Error deleting heir template:", error);
       showToast("ওয়ারিশ টেমপ্লেট মুছে ফেলা যায়নি।", "error");
+    }
+  };
+
+  const handleEditorKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s" && (selectedId || heirs.length > 0)) {
+      event.preventDefault();
+      event.stopPropagation();
+      save(Boolean(selectedId));
     }
   };
 
@@ -749,9 +859,16 @@ function HeirTemplateManager({ templates, searchTerm }: { templates: HeirTemplat
                     .filter(Boolean)
                     .join("، ") || "ওয়ারিশের নাম নেই"}
                 </p>
-                <span className="mt-2 inline-block text-[11px] text-gray-400">
-                  {selectedId === template.id ? "নির্বাচিত" : "ওয়ারিশ টেমপ্লেট"}
-                </span>
+                <div className="mt-2 flex min-h-5 flex-wrap items-center justify-between gap-1.5">
+                  <span className="text-[11px] text-gray-400">
+                    {selectedId === template.id ? "নির্বাচিত" : "ওয়ারিশ টেমপ্লেট"}
+                  </span>
+                  {template.area?.trim() && (
+                    <span className="max-w-full truncate rounded-full border border-teal-200 bg-teal-50 px-2 py-0.5 text-[11px] font-medium text-teal-800 dark:border-teal-700 dark:bg-teal-950/70 dark:text-teal-200">
+                      {template.area.trim()}
+                    </span>
+                  )}
+                </div>
               </button>
             ))}
           </div>
@@ -764,15 +881,24 @@ function HeirTemplateManager({ templates, searchTerm }: { templates: HeirTemplat
         )}
 
         {(selectedId || heirs.length > 0) && (
-          <>
-            <input
-              ref={nameInputRef}
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              placeholder="টেমপ্লেটের নাম"
-              aria-label="ওয়ারিশ টেমপ্লেটের নাম"
-              className={`${controlClass} w-full`}
-            />
+          <div ref={editorSectionRef} onKeyDown={handleEditorKeyDown} className="scroll-mt-28 space-y-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <input
+                ref={templateNameInputRef}
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                placeholder="টেমপ্লেটের নাম"
+                aria-label="ওয়ারিশ টেমপ্লেটের নাম"
+                className={controlClass}
+              />
+              <input
+                value={area}
+                onChange={(event) => setArea(event.target.value)}
+                placeholder="টেমপ্লেটের এলাকা (ঐচ্ছিক)"
+                aria-label="ওয়ারিশ টেমপ্লেটের এলাকা"
+                className={controlClass}
+              />
+            </div>
             {heirs.length > 0 && (
               <div className="space-y-2 rounded-lg border border-slate-200 bg-slate-50/80 p-3 dark:border-slate-700 dark:bg-slate-900/50">
                 <div className="flex items-center justify-between gap-2">
@@ -833,31 +959,58 @@ function HeirTemplateManager({ templates, searchTerm }: { templates: HeirTemplat
                 </button>
               </div>
             )}
-          </>
+          </div>
         )}
         {(selectedId || heirs.length > 0) && (
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => (selectedId ? save(true) : save(false))}
-              className="flex items-center gap-1 rounded bg-blue-700 px-3 py-2 text-sm text-white hover:bg-blue-800"
-            >
-              {selectedId ? <Save size={14} /> : <Plus size={14} />}
-              {selectedId ? "আপডেট সংরক্ষণ" : "নতুন সংরক্ষণ"}
-            </button>
-            {selectedId && (
-              <button
-                type="button"
-                onClick={remove}
-                className="flex items-center gap-1 rounded bg-red-700 px-3 py-2 text-sm text-white hover:bg-red-800"
-              >
-                <Trash2 size={14} /> মুছুন
-              </button>
-            )}
-          </div>
+          <PresetActionBar
+            container={actionBarContainer}
+            visible={Boolean(selectedId || heirs.length > 0)}
+            selected={Boolean(selectedId)}
+            onSave={() => save(Boolean(selectedId))}
+            onDelete={remove}
+          />
         )}
       </div>
     </section>
+  );
+}
+
+function PresetActionBar({
+  container,
+  visible,
+  selected,
+  onSave,
+  onDelete,
+}: {
+  container: HTMLDivElement | null;
+  visible: boolean;
+  selected: boolean;
+  onSave: () => void;
+  onDelete: () => void;
+}) {
+  if (!container || !visible) return null;
+
+  return createPortal(
+    <div className="sticky bottom-0 z-20 flex flex-wrap gap-2 border-t border-[#a7f3d0] bg-[#f0fdf4] px-4 py-3 shadow-[0_-8px_20px_rgba(15,23,42,0.08)] backdrop-blur-md print:hidden dark:border-[#0f766e] dark:bg-[#042f2e]">
+      <button
+        type="button"
+        onClick={onSave}
+        className="flex items-center gap-1 rounded-lg bg-[#047857] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#065f46] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10b981] focus-visible:ring-offset-2 dark:bg-[#0f766e] dark:hover:bg-[#115e59] dark:focus-visible:ring-offset-[#042f2e]"
+      >
+        {selected ? <Save size={14} /> : <Plus size={14} />}
+        {selected ? "আপডেট সংরক্ষণ" : "নতুন সংরক্ষণ"}
+      </button>
+      {selected && (
+        <button
+          type="button"
+          onClick={onDelete}
+          className="flex items-center gap-1 rounded-lg border border-[#fecaca] bg-[#fff1f2] px-4 py-2 text-sm font-semibold text-[#b91c1c] transition hover:bg-[#ffe4e6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 dark:border-[#7f1d1d] dark:bg-[#450a0a] dark:text-[#fecaca] dark:hover:bg-[#7f1d1d]"
+        >
+          <Trash2 size={14} /> মুছুন
+        </button>
+      )}
+    </div>,
+    container,
   );
 }
 

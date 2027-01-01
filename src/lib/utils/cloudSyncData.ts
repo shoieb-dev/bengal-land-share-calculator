@@ -131,6 +131,7 @@ const isOwnerPreset = (value: unknown): value is OwnerPreset =>
   typeof value.id === "string" &&
   typeof value.name === "string" &&
   Array.isArray(value.owners) &&
+  (value.area === undefined || typeof value.area === "string") &&
   (value.updatedAt === undefined || typeof value.updatedAt === "number");
 
 const isHeirTemplate = (value: unknown): value is HeirTemplate =>
@@ -138,6 +139,7 @@ const isHeirTemplate = (value: unknown): value is HeirTemplate =>
   typeof value.id === "string" &&
   typeof value.name === "string" &&
   Array.isArray(value.heirs) &&
+  (value.area === undefined || typeof value.area === "string") &&
   (value.updatedAt === undefined || typeof value.updatedAt === "number");
 
 const validateRecords = <T>(records: unknown, isData: (data: unknown) => data is T): SyncRecord<T>[] => {

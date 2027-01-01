@@ -4,6 +4,7 @@ import { notifySyncDataUpdated, recordSyncDeletion } from "@/lib/utils/syncMetad
 export type OwnerPreset = {
   id: string;
   name: string;
+  area?: string;
   owners: Owner[];
   updatedAt?: number;
 };
@@ -11,6 +12,7 @@ export type OwnerPreset = {
 export type HeirTemplate = {
   id: string;
   name: string;
+  area?: string;
   heirs: Array<Pick<Heir, "name" | "relation" | "mutated">>;
   updatedAt?: number;
 };
@@ -106,6 +108,7 @@ const isOwnerPreset = (value: unknown): value is OwnerPreset => {
   if (!isRecord(value) || typeof value.name !== "string" || !value.name.trim() || !Array.isArray(value.owners)) {
     return false;
   }
+  if (value.area !== undefined && typeof value.area !== "string") return false;
   return value.owners.every((owner) => {
     if (!isRecord(owner) || typeof owner.name !== "string" || !owner.name.trim()) return false;
     return ["ana", "gonda", "kora", "kranti", "til"].every(
@@ -118,6 +121,7 @@ const isHeirTemplate = (value: unknown): value is HeirTemplate => {
   if (!isRecord(value) || typeof value.name !== "string" || !value.name.trim() || !Array.isArray(value.heirs)) {
     return false;
   }
+  if (value.area !== undefined && typeof value.area !== "string") return false;
   const relations = new Set(["wife", "husband", "son", "daughter", "brother", "sister"]);
   return value.heirs.every(
     (heir) =>
@@ -132,6 +136,7 @@ const isHeirTemplate = (value: unknown): value is HeirTemplate => {
 const normalizeOwnerPreset = (value: OwnerPreset): OwnerPreset => ({
   id: typeof value.id === "string" && value.id.trim() ? value.id : createPresetId(),
   name: value.name.trim(),
+  area: value.area?.trim() || undefined,
   owners: value.owners.map((owner) => ({
     ...owner,
     name: owner.name.trim(),
@@ -147,6 +152,7 @@ const normalizeOwnerPreset = (value: OwnerPreset): OwnerPreset => ({
 const normalizeHeirTemplate = (value: HeirTemplate): HeirTemplate => ({
   id: typeof value.id === "string" && value.id.trim() ? value.id : createPresetId(),
   name: value.name.trim(),
+  area: value.area?.trim() || undefined,
   heirs: value.heirs.map((heir) => ({
     ...heir,
     name: heir.name.trim(),
