@@ -20,6 +20,61 @@ const PRESETS_UPDATED_EVENT = "khatiyan-presets-updated";
 const controlClass =
   "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-500 hover:border-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/25 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-400 dark:hover:border-slate-500 dark:focus:border-indigo-400 dark:focus:ring-indigo-400/25";
 
+const areaBadgePalettes = [
+  {
+    light: "bg-[#d1fae5] text-[#065f46] border-[#6ee7b7]",
+    dark: "dark:bg-[#064e3b] dark:text-[#d1fae5] dark:border-[#10b981]",
+  },
+  {
+    light: "bg-[#ccfbf1] text-[#115e59] border-[#5eead4]",
+    dark: "dark:bg-[#134e4a] dark:text-[#ccfbf1] dark:border-[#14b8a6]",
+  },
+  {
+    light: "bg-[#dbeafe] text-[#1e40af] border-[#93c5fd]",
+    dark: "dark:bg-[#1e3a8a] dark:text-[#dbeafe] dark:border-[#60a5fa]",
+  },
+  {
+    light: "bg-[#ede9fe] text-[#5b21b6] border-[#c4b5fd]",
+    dark: "dark:bg-[#4c1d95] dark:text-[#ede9fe] dark:border-[#8b5cf6]",
+  },
+  {
+    light: "bg-[#fef3c7] text-[#92400e] border-[#fcd34d]",
+    dark: "dark:bg-[#78350f] dark:text-[#fef3c7] dark:border-[#f59e0b]",
+  },
+  {
+    light: "bg-[#ffe4e6] text-[#9f1239] border-[#fda4af]",
+    dark: "dark:bg-[#881337] dark:text-[#ffe4e6] dark:border-[#fb7185]",
+  },
+  {
+    light: "bg-[#cffafe] text-[#155e75] border-[#67e8f9]",
+    dark: "dark:bg-[#164e63] dark:text-[#cffafe] dark:border-[#06b6d4]",
+  },
+  {
+    light: "bg-[#ecfccb] text-[#3f6212] border-[#bef264]",
+    dark: "dark:bg-[#365314] dark:text-[#ecfccb] dark:border-[#84cc16]",
+  },
+] as const;
+
+const getAreaBadgePalette = (area: string) => {
+  let hash = 0x811c9dc5;
+  for (const character of area.trim().toLowerCase()) {
+    const codePoint = character.codePointAt(0);
+    if (codePoint !== undefined) hash = Math.imul(hash ^ codePoint, 0x01000193) >>> 0;
+  }
+  return areaBadgePalettes[hash % areaBadgePalettes.length];
+};
+
+function AreaBadge({ area }: { area: string }) {
+  const palette = getAreaBadgePalette(area);
+  return (
+    <span
+      className={`inline-flex max-w-full items-center truncate rounded-full border px-2 py-0.5 text-[11px] font-semibold leading-5 ${palette.light} ${palette.dark}`}
+    >
+      {area.trim()}
+    </span>
+  );
+}
+
 const createId = () =>
   typeof crypto !== "undefined" && "randomUUID" in crypto
     ? crypto.randomUUID()
@@ -473,13 +528,11 @@ function OwnerPresetManager({
                     .join("، ") || "সদস্যের নাম নেই"}
                 </p>
                 <div className="mt-2 flex min-h-5 flex-wrap items-center justify-between gap-1.5">
-                  <span className="text-[11px] text-gray-400">
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400">
                     {selectedId === preset.id ? "নির্বাচিত" : "মালিক টেমপ্লেট"}
                   </span>
                   {preset.area?.trim() && (
-                    <span className="max-w-full truncate rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-200">
-                      {preset.area.trim()}
-                    </span>
+                    <AreaBadge area={preset.area} />
                   )}
                 </div>
               </button>
@@ -860,13 +913,11 @@ function HeirTemplateManager({
                     .join("، ") || "ওয়ারিশের নাম নেই"}
                 </p>
                 <div className="mt-2 flex min-h-5 flex-wrap items-center justify-between gap-1.5">
-                  <span className="text-[11px] text-gray-400">
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400">
                     {selectedId === template.id ? "নির্বাচিত" : "ওয়ারিশ টেমপ্লেট"}
                   </span>
                   {template.area?.trim() && (
-                    <span className="max-w-full truncate rounded-full border border-teal-200 bg-teal-50 px-2 py-0.5 text-[11px] font-medium text-teal-800 dark:border-teal-700 dark:bg-teal-950/70 dark:text-teal-200">
-                      {template.area.trim()}
-                    </span>
+                    <AreaBadge area={template.area} />
                   )}
                 </div>
               </button>
