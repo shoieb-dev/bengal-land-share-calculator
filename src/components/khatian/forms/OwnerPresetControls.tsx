@@ -285,8 +285,9 @@ function OwnerPresetManager({
   const [name, setName] = useState("");
   const [area, setArea] = useState("");
   const [members, setMembers] = useState<Owner[]>([]);
-  const [focusNameOnNextRender, setFocusNameOnNextRender] = useState(false);
-  const nameInputRef = useRef<HTMLInputElement>(null);
+  const [focusRequestId, setFocusRequestId] = useState(0);
+  const templateNameInputRef = useRef<HTMLInputElement>(null);
+  const editorSectionRef = useRef<HTMLDivElement>(null);
   const filteredPresets = presets.filter((preset) => {
     const query = searchTerm.trim().toLocaleLowerCase();
     return (
@@ -298,13 +299,27 @@ function OwnerPresetManager({
   });
 
   useEffect(() => {
-    if (!focusNameOnNextRender) return;
-    nameInputRef.current?.focus();
-    setFocusNameOnNextRender(false);
-  }, [focusNameOnNextRender]);
+    if (focusRequestId === 0) return;
+
+    const frameId = requestAnimationFrame(() => {
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      editorSectionRef.current?.scrollIntoView({
+        behavior: reduceMotion ? "auto" : "smooth",
+        block: "nearest",
+      });
+
+      const input = templateNameInputRef.current;
+      input?.focus({ preventScroll: true });
+      if (input) {
+        const cursorPosition = input.value.length;
+        input.setSelectionRange(cursorPosition, cursorPosition);
+      }
+    });
+
+    return () => cancelAnimationFrame(frameId);
+  }, [focusRequestId]);
 
   const selectPreset = (id: string) => {
-    setFocusNameOnNextRender(false);
     if (selectedId === id) {
       setSelectedId("");
       setName("");
@@ -318,6 +333,7 @@ function OwnerPresetManager({
     setName(preset?.name ?? "");
     setArea(preset?.area ?? "");
     setMembers(preset?.owners.map((owner) => ({ ...owner, heirs: owner.heirs?.map((heir) => ({ ...heir })) })) ?? []);
+    setFocusRequestId((previous) => previous + 1);
   };
 
   const startNewGroup = () => {
@@ -325,7 +341,7 @@ function OwnerPresetManager({
     setName("");
     setArea("");
     setMembers([createBlankOwner()]);
-    setFocusNameOnNextRender(true);
+    setFocusRequestId((previous) => previous + 1);
   };
 
   const loadCurrentOwners = () => {
@@ -333,6 +349,7 @@ function OwnerPresetManager({
     setName("");
     setArea("");
     setMembers(makePresetOwners(owners));
+    setFocusRequestId((previous) => previous + 1);
   };
 
   const save = (updateSelected: boolean) => {
@@ -455,10 +472,10 @@ function OwnerPresetManager({
         )}
 
         {(selectedId || members.length > 0) && (
-          <>
+          <div ref={editorSectionRef} className="scroll-mt-28 space-y-2">
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <input
-                ref={nameInputRef}
+                ref={templateNameInputRef}
                 value={name}
                 onChange={(event) => setName(event.target.value)}
                 placeholder="টেমপ্লেটের নাম"
@@ -585,7 +602,7 @@ function OwnerPresetManager({
                 </button>
               </div>
             )}
-          </>
+          </div>
         )}
         {(selectedId || members.length > 0) && (
           <div className="flex flex-wrap gap-2">
@@ -659,8 +676,9 @@ function HeirTemplateManager({ templates, searchTerm }: { templates: HeirTemplat
   const [name, setName] = useState("");
   const [area, setArea] = useState("");
   const [heirs, setHeirs] = useState<Array<Pick<Heir, "name" | "relation" | "mutated">>>([]);
-  const [focusNameOnNextRender, setFocusNameOnNextRender] = useState(false);
-  const nameInputRef = useRef<HTMLInputElement>(null);
+  const [focusRequestId, setFocusRequestId] = useState(0);
+  const templateNameInputRef = useRef<HTMLInputElement>(null);
+  const editorSectionRef = useRef<HTMLDivElement>(null);
   const filteredTemplates = templates.filter((template) => {
     const query = searchTerm.trim().toLocaleLowerCase();
     return (
@@ -672,13 +690,27 @@ function HeirTemplateManager({ templates, searchTerm }: { templates: HeirTemplat
   });
 
   useEffect(() => {
-    if (!focusNameOnNextRender) return;
-    nameInputRef.current?.focus();
-    setFocusNameOnNextRender(false);
-  }, [focusNameOnNextRender]);
+    if (focusRequestId === 0) return;
+
+    const frameId = requestAnimationFrame(() => {
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      editorSectionRef.current?.scrollIntoView({
+        behavior: reduceMotion ? "auto" : "smooth",
+        block: "nearest",
+      });
+
+      const input = templateNameInputRef.current;
+      input?.focus({ preventScroll: true });
+      if (input) {
+        const cursorPosition = input.value.length;
+        input.setSelectionRange(cursorPosition, cursorPosition);
+      }
+    });
+
+    return () => cancelAnimationFrame(frameId);
+  }, [focusRequestId]);
 
   const selectTemplate = (id: string) => {
-    setFocusNameOnNextRender(false);
     if (selectedId === id) {
       setSelectedId("");
       setName("");
@@ -692,6 +724,7 @@ function HeirTemplateManager({ templates, searchTerm }: { templates: HeirTemplat
     setName(template?.name ?? "");
     setArea(template?.area ?? "");
     setHeirs(template?.heirs.map((heir) => ({ ...heir })) ?? []);
+    setFocusRequestId((previous) => previous + 1);
   };
 
   const startNewTemplate = () => {
@@ -699,7 +732,7 @@ function HeirTemplateManager({ templates, searchTerm }: { templates: HeirTemplat
     setName("");
     setArea("");
     setHeirs([{ name: "", relation: "son" }]);
-    setFocusNameOnNextRender(true);
+    setFocusRequestId((previous) => previous + 1);
   };
 
   const save = (updateSelected: boolean) => {
@@ -822,10 +855,10 @@ function HeirTemplateManager({ templates, searchTerm }: { templates: HeirTemplat
         )}
 
         {(selectedId || heirs.length > 0) && (
-          <>
+          <div ref={editorSectionRef} className="scroll-mt-28 space-y-2">
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <input
-                ref={nameInputRef}
+                ref={templateNameInputRef}
                 value={name}
                 onChange={(event) => setName(event.target.value)}
                 placeholder="টেমপ্লেটের নাম"
@@ -900,7 +933,7 @@ function HeirTemplateManager({ templates, searchTerm }: { templates: HeirTemplat
                 </button>
               </div>
             )}
-          </>
+          </div>
         )}
         {(selectedId || heirs.length > 0) && (
           <div className="flex flex-wrap gap-2">
