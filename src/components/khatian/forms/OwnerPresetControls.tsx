@@ -1,4 +1,5 @@
-import { Dispatch, SetStateAction, useEffect, useRef, useState } from "react";
+import { Dispatch, KeyboardEvent as ReactKeyboardEvent, SetStateAction, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Heir, HeirRelation, Owner } from "@/lib/types";
 import { anaOptions, gondaOptions, koraOptions, krantiOptions, tilOptions } from "@/lib/constants/options";
 import {
@@ -76,6 +77,7 @@ export default function OwnerPresetControls({ owners }: { owners: Owner[] }) {
   const [activeTab, setActiveTab] = useState<"owners" | "heirs">("owners");
   const [searchTerm, setSearchTerm] = useState("");
   const presetFileRef = useRef<HTMLInputElement>(null);
+  const [actionBarContainer, setActionBarContainer] = useState<HTMLDivElement | null>(null);
 
   const handlePresetBackup = () => {
     try {
@@ -258,13 +260,23 @@ export default function OwnerPresetControls({ owners }: { owners: Owner[] }) {
               </div>
             </div>
 
-            <div className="min-h-0 flex-1 overflow-y-auto p-4 pt-3">
+            <div className="min-h-0 flex-1 overflow-y-auto p-4 pb-24 pt-3">
               {activeTab === "owners" ? (
-                <OwnerPresetManager owners={owners} presets={ownerPresets} searchTerm={searchTerm} />
+                <OwnerPresetManager
+                  owners={owners}
+                  presets={ownerPresets}
+                  searchTerm={searchTerm}
+                  actionBarContainer={actionBarContainer}
+                />
               ) : (
-                <HeirTemplateManager templates={heirTemplates} searchTerm={searchTerm} />
+                <HeirTemplateManager
+                  templates={heirTemplates}
+                  searchTerm={searchTerm}
+                  actionBarContainer={actionBarContainer}
+                />
               )}
             </div>
+            <div ref={setActionBarContainer} className="shrink-0" />
           </div>
         </div>
       )}
@@ -276,10 +288,12 @@ function OwnerPresetManager({
   owners,
   presets,
   searchTerm,
+  actionBarContainer,
 }: {
   owners: Owner[];
   presets: OwnerPreset[];
   searchTerm: string;
+  actionBarContainer: HTMLDivElement | null;
 }) {
   const [selectedId, setSelectedId] = useState("");
   const [name, setName] = useState("");
@@ -401,6 +415,14 @@ function OwnerPresetManager({
     }
   };
 
+  const handleEditorKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s" && (selectedId || members.length > 0)) {
+      event.preventDefault();
+      event.stopPropagation();
+      save(Boolean(selectedId));
+    }
+  };
+
   return (
     <section>
       <div className="mb-2 flex items-center justify-between gap-2">
@@ -472,7 +494,7 @@ function OwnerPresetManager({
         )}
 
         {(selectedId || members.length > 0) && (
-          <div ref={editorSectionRef} className="scroll-mt-28 space-y-2">
+          <div ref={editorSectionRef} onKeyDown={handleEditorKeyDown} className="scroll-mt-28 space-y-2">
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <input
                 ref={templateNameInputRef}
@@ -605,25 +627,13 @@ function OwnerPresetManager({
           </div>
         )}
         {(selectedId || members.length > 0) && (
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => (selectedId ? save(true) : save(false))}
-              className="flex items-center gap-1 rounded bg-blue-700 px-3 py-2 text-sm text-white hover:bg-blue-800"
-            >
-              {selectedId ? <Save size={14} /> : <Plus size={14} />}
-              {selectedId ? "আপডেট সংরক্ষণ" : "নতুন সংরক্ষণ"}
-            </button>
-            {selectedId && (
-              <button
-                type="button"
-                onClick={remove}
-                className="flex items-center gap-1 rounded bg-red-700 px-3 py-2 text-sm text-white hover:bg-red-800"
-              >
-                <Trash2 size={14} /> মুছুন
-              </button>
-            )}
-          </div>
+          <PresetActionBar
+            container={actionBarContainer}
+            visible={Boolean(selectedId || members.length > 0)}
+            selected={Boolean(selectedId)}
+            onSave={() => save(Boolean(selectedId))}
+            onDelete={remove}
+          />
         )}
       </div>
     </section>
@@ -671,7 +681,15 @@ function ShareSelect({
   );
 }
 
-function HeirTemplateManager({ templates, searchTerm }: { templates: HeirTemplate[]; searchTerm: string }) {
+function HeirTemplateManager({
+  templates,
+  searchTerm,
+  actionBarContainer,
+}: {
+  templates: HeirTemplate[];
+  searchTerm: string;
+  actionBarContainer: HTMLDivElement | null;
+}) {
   const [selectedId, setSelectedId] = useState("");
   const [name, setName] = useState("");
   const [area, setArea] = useState("");
@@ -794,6 +812,14 @@ function HeirTemplateManager({ templates, searchTerm }: { templates: HeirTemplat
     }
   };
 
+  const handleEditorKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s" && (selectedId || heirs.length > 0)) {
+      event.preventDefault();
+      event.stopPropagation();
+      save(Boolean(selectedId));
+    }
+  };
+
   return (
     <section>
       <div className="mb-2 flex items-center justify-between gap-2">
@@ -855,7 +881,7 @@ function HeirTemplateManager({ templates, searchTerm }: { templates: HeirTemplat
         )}
 
         {(selectedId || heirs.length > 0) && (
-          <div ref={editorSectionRef} className="scroll-mt-28 space-y-2">
+          <div ref={editorSectionRef} onKeyDown={handleEditorKeyDown} className="scroll-mt-28 space-y-2">
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <input
                 ref={templateNameInputRef}
@@ -936,28 +962,55 @@ function HeirTemplateManager({ templates, searchTerm }: { templates: HeirTemplat
           </div>
         )}
         {(selectedId || heirs.length > 0) && (
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => (selectedId ? save(true) : save(false))}
-              className="flex items-center gap-1 rounded bg-blue-700 px-3 py-2 text-sm text-white hover:bg-blue-800"
-            >
-              {selectedId ? <Save size={14} /> : <Plus size={14} />}
-              {selectedId ? "আপডেট সংরক্ষণ" : "নতুন সংরক্ষণ"}
-            </button>
-            {selectedId && (
-              <button
-                type="button"
-                onClick={remove}
-                className="flex items-center gap-1 rounded bg-red-700 px-3 py-2 text-sm text-white hover:bg-red-800"
-              >
-                <Trash2 size={14} /> মুছুন
-              </button>
-            )}
-          </div>
+          <PresetActionBar
+            container={actionBarContainer}
+            visible={Boolean(selectedId || heirs.length > 0)}
+            selected={Boolean(selectedId)}
+            onSave={() => save(Boolean(selectedId))}
+            onDelete={remove}
+          />
         )}
       </div>
     </section>
+  );
+}
+
+function PresetActionBar({
+  container,
+  visible,
+  selected,
+  onSave,
+  onDelete,
+}: {
+  container: HTMLDivElement | null;
+  visible: boolean;
+  selected: boolean;
+  onSave: () => void;
+  onDelete: () => void;
+}) {
+  if (!container || !visible) return null;
+
+  return createPortal(
+    <div className="sticky bottom-0 z-20 flex flex-wrap gap-2 border-t border-[#a7f3d0] bg-[#f0fdf4] px-4 py-3 shadow-[0_-8px_20px_rgba(15,23,42,0.08)] backdrop-blur-md print:hidden dark:border-[#0f766e] dark:bg-[#042f2e]">
+      <button
+        type="button"
+        onClick={onSave}
+        className="flex items-center gap-1 rounded-lg bg-[#047857] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#065f46] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10b981] focus-visible:ring-offset-2 dark:bg-[#0f766e] dark:hover:bg-[#115e59] dark:focus-visible:ring-offset-[#042f2e]"
+      >
+        {selected ? <Save size={14} /> : <Plus size={14} />}
+        {selected ? "আপডেট সংরক্ষণ" : "নতুন সংরক্ষণ"}
+      </button>
+      {selected && (
+        <button
+          type="button"
+          onClick={onDelete}
+          className="flex items-center gap-1 rounded-lg border border-[#fecaca] bg-[#fff1f2] px-4 py-2 text-sm font-semibold text-[#b91c1c] transition hover:bg-[#ffe4e6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 dark:border-[#7f1d1d] dark:bg-[#450a0a] dark:text-[#fecaca] dark:hover:bg-[#7f1d1d]"
+        >
+          <Trash2 size={14} /> মুছুন
+        </button>
+      )}
+    </div>,
+    container,
   );
 }
 
