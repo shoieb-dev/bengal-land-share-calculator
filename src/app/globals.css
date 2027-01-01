@@ -236,6 +236,10 @@ option {
   color: inherit;
 }
 
+button {
+  cursor: pointer;
+}
+
 .bg-gray-750 {
   background-color: #fff;
 }
