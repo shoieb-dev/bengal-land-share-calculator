@@ -969,7 +969,7 @@ function HeirTemplateManager({
               </label>
             </div>
             {heirs.length > 0 && (
-              <div className="space-y-2 rounded-lg border border-[#d6d0e8] bg-[#f5f3ff] p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] dark:border-[#6d28d9]/45 dark:bg-indigo-950/70">
+              <div className="space-y-2 rounded-lg border border-[#d6d0e8] bg-[#f5f3ff] p-3 dark:border-[#6d28d9]/45 dark:bg-indigo-950/70 mt-2">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-sm font-semibold text-[#6d28d9] dark:text-violet-200">
                     ওয়ারিশ তালিকা ({toBengaliNumber(heirs.length)})
