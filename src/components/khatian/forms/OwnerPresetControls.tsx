@@ -221,13 +221,18 @@ export default function OwnerPresetControls({ owners }: { owners: Owner[] }) {
             className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-xl border border-emerald-300 bg-[#f8fafc] text-slate-900 shadow-2xl shadow-emerald-500/25 ring-1 ring-teal-400/40 dark:border-teal-600 dark:bg-gray-800 dark:text-slate-100 dark:shadow-teal-500/25 dark:ring-teal-500/45"
           >
             <header className="z-10 flex shrink-0 items-center justify-between border-b border-[#cbd5e1] bg-[#ffffff] p-4 dark:border-gray-700 dark:bg-gray-800">
-              <div>
-                <h2 id="preset-settings-title" className="text-lg font-bold text-gray-900 dark:text-gray-100">
-                  প্রিসেট সেটিংস
-                </h2>
-                <p className="text-sm text-gray-500 dark:text-gray-400">
-                  মালিক টেমপ্লেট ও ওয়ারিশ টেমপ্লেট পরিচালনা করুন
-                </p>
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 shadow-sm ring-1 ring-emerald-100 dark:border-teal-700 dark:bg-teal-950/70 dark:text-teal-300 dark:ring-teal-900/60">
+                  <Settings2 size={20} aria-hidden="true" />
+                </div>
+                <div className="min-w-0">
+                  <h2 id="preset-settings-title" className="text-lg font-bold text-gray-900 dark:text-gray-100">
+                    প্রিসেট সেটিংস
+                  </h2>
+                  <p className="truncate text-sm text-gray-500 dark:text-gray-400">
+                    মালিক টেমপ্লেট ও ওয়ারিশ টেমপ্লেট পরিচালনা করুন
+                  </p>
+                </div>
               </div>
               <div className="flex items-center gap-2">
                 <button
