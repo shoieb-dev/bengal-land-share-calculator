@@ -18,7 +18,7 @@ import { toBengaliNumber } from "@/lib/conversions/numberConversion";
 
 const PRESETS_UPDATED_EVENT = "khatiyan-presets-updated";
 const controlClass =
-  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-500 hover:border-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/25 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-400 dark:hover:border-slate-500 dark:focus:border-indigo-400 dark:focus:ring-indigo-400/25";
+  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-500 hover:border-slate-400 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/25 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-400 dark:hover:border-slate-500 dark:focus:border-teal-400 dark:focus:ring-teal-400/25";
 
 const areaBadgePalettes = [
   {
@@ -218,7 +218,7 @@ export default function OwnerPresetControls({ owners }: { owners: Owner[] }) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="preset-settings-title"
-            className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-xl border border-indigo-300 bg-white text-slate-900 shadow-2xl shadow-indigo-500/25 ring-1 ring-indigo-400/40 dark:border-indigo-500 dark:bg-gray-800 dark:text-slate-100 dark:shadow-indigo-400/30 dark:ring-indigo-400/50"
+            className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-xl border border-emerald-300 bg-white text-slate-900 shadow-2xl shadow-emerald-500/25 ring-1 ring-teal-400/40 dark:border-teal-600 dark:bg-gray-800 dark:text-slate-100 dark:shadow-teal-500/25 dark:ring-teal-500/45"
           >
             <header className="z-10 flex shrink-0 items-center justify-between border-b border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
               <div>
@@ -292,7 +292,7 @@ export default function OwnerPresetControls({ owners }: { owners: Owner[] }) {
                   onClick={() => setActiveTab("owners")}
                   className={`flex items-center gap-2 border-b-2 px-4 py-2 text-sm font-medium transition ${
                     activeTab === "owners"
-                      ? "border-indigo-600 text-indigo-700 dark:text-indigo-300"
+                      ? "border-emerald-600 text-emerald-700 dark:border-teal-400 dark:text-teal-300"
                       : "border-transparent text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200"
                   }`}
                 >
@@ -511,13 +511,13 @@ function OwnerPresetManager({
                 onClick={() => selectPreset(preset.id)}
                 className={`rounded-lg border p-3 text-left transition hover:-translate-y-0.5 hover:shadow-md ${
                   selectedId === preset.id
-                    ? "border-indigo-500 bg-indigo-50 ring-2 ring-indigo-200 dark:bg-indigo-950/40 dark:ring-indigo-900"
-                    : "border-gray-200 bg-white hover:border-indigo-300 dark:border-gray-700 dark:bg-gray-800 dark:hover:border-indigo-700"
+                    ? "border-emerald-500 bg-emerald-50 ring-2 ring-emerald-200 dark:border-teal-500 dark:bg-teal-950/40 dark:ring-teal-900"
+                    : "border-gray-200 bg-white hover:border-emerald-300 dark:border-gray-700 dark:bg-gray-800 dark:hover:border-teal-700"
                 }`}
               >
                 <div className="mb-2 flex items-start justify-between gap-2">
                   <span className="font-semibold text-gray-900 dark:text-gray-100">{preset.name}</span>
-                  <span className="shrink-0 rounded-full bg-indigo-100 px-2 py-0.5 text-[11px] font-medium text-indigo-700 dark:bg-indigo-900/60 dark:text-indigo-200">
+                  <span className="shrink-0 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:bg-teal-900/60 dark:text-teal-200">
                     {toBengaliNumber(preset.owners.length)} জন
                   </span>
                 </div>
@@ -1109,7 +1109,7 @@ export function HeirTemplateDropdown({
           }
         }}
         aria-label="ওয়ারিশ প্রিসেট প্রয়োগ"
-        className="w-full min-w-40 rounded-lg border border-indigo-300 bg-white px-2.5 py-2 text-xs font-medium text-slate-900 shadow-sm outline-none transition hover:border-indigo-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/25 dark:border-teal-700 dark:bg-[#0b4251] dark:text-slate-100 sm:w-auto"
+        className="w-full min-w-40 rounded-lg border border-emerald-300 bg-white px-2.5 py-2 text-xs font-medium text-slate-900 shadow-sm outline-none transition hover:border-emerald-500 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/25 dark:border-teal-700 dark:bg-[#0b4251] dark:text-slate-100 sm:w-auto"
       >
         <option value="">ওয়ারিশ প্রিসেট</option>
         {templates.map((template) => (
