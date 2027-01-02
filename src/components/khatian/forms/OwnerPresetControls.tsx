@@ -315,7 +315,7 @@ export default function OwnerPresetControls({ owners }: { owners: Owner[] }) {
               </div>
             </div>
 
-            <div className="min-h-0 flex-1 overflow-y-auto bg-[#f8fafc] p-4 pb-24 pt-3 dark:bg-gray-800">
+            <div className="min-h-0 flex-1 overflow-y-auto bg-[#f8fafc] p-4 pb-4 pt-3 dark:bg-gray-800">
               {activeTab === "owners" ? (
                 <OwnerPresetManager
                   owners={owners}
