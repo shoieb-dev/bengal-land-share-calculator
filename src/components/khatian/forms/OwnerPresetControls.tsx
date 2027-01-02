@@ -18,7 +18,7 @@ import { toBengaliNumber } from "@/lib/conversions/numberConversion";
 
 const PRESETS_UPDATED_EVENT = "khatiyan-presets-updated";
 const controlClass =
-  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-500 hover:border-slate-400 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/25 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-400 dark:hover:border-slate-500 dark:focus:border-teal-400 dark:focus:ring-teal-400/25";
+  "w-full rounded-lg border border-[#94a3b8] bg-[#ffffff] px-3 py-2 text-sm font-medium text-[#0f172a] shadow-[0_1px_3px_rgba(15,23,42,0.10)] outline-none transition placeholder:text-[#64748b] hover:border-[#64748b] hover:bg-[#f8fafc] focus:border-[#0d9488] focus:bg-[#ffffff] focus:ring-2 focus:ring-[#2dd4bf]/35 dark:[color-scheme:dark] dark:border-[#475569] dark:bg-[#0f172a] dark:text-[#e2e8f0] dark:placeholder:text-[#94a3b8] dark:shadow-[0_1px_3px_rgba(0,0,0,0.35)] dark:hover:border-[#14b8a6] dark:hover:bg-[#0f172a] dark:focus:border-[#2dd4bf] dark:focus:bg-[#0f172a] dark:focus:ring-2 dark:focus:ring-[#14b8a6]/30";
 
 const areaBadgePalettes = [
   {
@@ -218,9 +218,9 @@ export default function OwnerPresetControls({ owners }: { owners: Owner[] }) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="preset-settings-title"
-            className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-xl border border-emerald-300 bg-white text-slate-900 shadow-2xl shadow-emerald-500/25 ring-1 ring-teal-400/40 dark:border-teal-600 dark:bg-gray-800 dark:text-slate-100 dark:shadow-teal-500/25 dark:ring-teal-500/45"
+            className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-xl border border-emerald-300 bg-[#f8fafc] text-slate-900 shadow-2xl shadow-emerald-500/25 ring-1 ring-teal-400/40 dark:border-teal-600 dark:bg-gray-800 dark:text-slate-100 dark:shadow-teal-500/25 dark:ring-teal-500/45"
           >
-            <header className="z-10 flex shrink-0 items-center justify-between border-b border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
+            <header className="z-10 flex shrink-0 items-center justify-between border-b border-[#cbd5e1] bg-[#ffffff] p-4 dark:border-gray-700 dark:bg-gray-800">
               <div>
                 <h2 id="preset-settings-title" className="text-lg font-bold text-gray-900 dark:text-gray-100">
                   প্রিসেট সেটিংস
@@ -265,7 +265,7 @@ export default function OwnerPresetControls({ owners }: { owners: Owner[] }) {
               </div>
             </header>
 
-            <div className="shrink-0 space-y-4 px-4 pt-4">
+            <div className="shrink-0 space-y-4 border-b border-[#e2e8f0] bg-[#f1f5f9] px-4 pb-3 pt-4 dark:border-gray-700 dark:bg-gray-800">
               <label className="relative block">
                 <Search
                   size={18}
@@ -315,7 +315,7 @@ export default function OwnerPresetControls({ owners }: { owners: Owner[] }) {
               </div>
             </div>
 
-            <div className="min-h-0 flex-1 overflow-y-auto p-4 pb-24 pt-3">
+            <div className="min-h-0 flex-1 overflow-y-auto bg-[#f8fafc] p-4 pb-24 pt-3 dark:bg-gray-800">
               {activeTab === "owners" ? (
                 <OwnerPresetManager
                   owners={owners}
@@ -531,9 +531,7 @@ function OwnerPresetManager({
                   <span className="text-[11px] text-slate-500 dark:text-slate-400">
                     {selectedId === preset.id ? "নির্বাচিত" : "মালিক টেমপ্লেট"}
                   </span>
-                  {preset.area?.trim() && (
-                    <AreaBadge area={preset.area} />
-                  )}
+                  {preset.area?.trim() && <AreaBadge area={preset.area} />}
                 </div>
               </button>
             ))}
@@ -547,34 +545,45 @@ function OwnerPresetManager({
         )}
 
         {(selectedId || members.length > 0) && (
-          <div ref={editorSectionRef} onKeyDown={handleEditorKeyDown} className="scroll-mt-28 space-y-2">
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              <input
-                ref={templateNameInputRef}
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-                placeholder="টেমপ্লেটের নাম"
-                aria-label="মালিক টেমপ্লেটের নাম"
-                className={controlClass}
-              />
-              <input
-                value={area}
-                onChange={(event) => setArea(event.target.value)}
-                placeholder="টেমপ্লেটের এলাকা (ঐচ্ছিক)"
-                aria-label="মালিক টেমপ্লেটের এলাকা"
-                className={controlClass}
-              />
+          <div
+            ref={editorSectionRef}
+            onKeyDown={handleEditorKeyDown}
+            className="scroll-mt-28 mt-5 rounded-xl border border-[#b8cec7] bg-[#eef7f4] p-4 shadow-[0_4px_16px_rgba(15,118,110,0.08)] dark:border-slate-700 dark:bg-slate-900/70"
+          >
+            <p className="mb-3 text-sm font-bold text-green-800 dark:text-emerald-200">টেমপ্লেটের তথ্য</p>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                টেমপ্লেটের নাম
+                <input
+                  ref={templateNameInputRef}
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                  placeholder="যেমন: মোহাম্মদ ইছাহাক খান গ্রুপ"
+                  aria-label="মালিক টেমপ্লেটের নাম"
+                  className={`${controlClass} mt-1.5`}
+                />
+              </label>
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                এলাকা <span className="font-normal text-slate-500 dark:text-slate-400">(ঐচ্ছিক)</span>
+                <input
+                  value={area}
+                  onChange={(event) => setArea(event.target.value)}
+                  placeholder="যেমন: গোপালপুর"
+                  aria-label="মালিক টেমপ্লেটের এলাকা"
+                  className={`${controlClass} mt-1.5`}
+                />
+              </label>
             </div>
             {members.length > 0 && (
-              <div className="space-y-3 rounded-lg border border-slate-200 bg-slate-50/80 p-3 dark:border-slate-700 dark:bg-slate-900/50">
-                <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">
+              <div className="space-y-3 rounded-lg border border-[#d6e3df] bg-[#eef7f4] p-3 dark:border-slate-700 dark:bg-slate-900/50 mt-2">
+                <p className="text-sm font-semibold text-green-900 dark:text-emerald-200">
                   টেমপ্লেটের সদস্য ({toBengaliNumber(members.length)})
                 </p>
 
                 {members.map((member, index) => (
                   <div
                     key={index}
-                    className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-700 dark:bg-slate-800"
+                    className="rounded-lg border border-[#b9cdc6] bg-[#ffffff] p-3 shadow-[0_2px_8px_rgba(15,118,110,0.08)] dark:border-slate-700 dark:bg-slate-800"
                   >
                     <div className="mb-2 flex items-center justify-between gap-2">
                       <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">
@@ -716,13 +725,13 @@ function ShareSelect({
   onChange: (value: number) => void;
 }) {
   return (
-    <label className="min-w-0 text-[11px] text-gray-500 dark:text-gray-400">
+    <label className="min-w-0 text-[11px] font-medium text-slate-600 dark:text-slate-300">
       {label}
       <select
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}
         aria-label={label}
-        className={`${controlClass} mt-1 !px-2 !py-1.5 text-xs`}
+        className={`${controlClass} mt-1 px-2! py-1.5! text-xs`}
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>
@@ -916,9 +925,7 @@ function HeirTemplateManager({
                   <span className="text-[11px] text-slate-500 dark:text-slate-400">
                     {selectedId === template.id ? "নির্বাচিত" : "ওয়ারিশ টেমপ্লেট"}
                   </span>
-                  {template.area?.trim() && (
-                    <AreaBadge area={template.area} />
-                  )}
+                  {template.area?.trim() && <AreaBadge area={template.area} />}
                 </div>
               </button>
             ))}
@@ -932,28 +939,39 @@ function HeirTemplateManager({
         )}
 
         {(selectedId || heirs.length > 0) && (
-          <div ref={editorSectionRef} onKeyDown={handleEditorKeyDown} className="scroll-mt-28 space-y-2">
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              <input
-                ref={templateNameInputRef}
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-                placeholder="টেমপ্লেটের নাম"
-                aria-label="ওয়ারিশ টেমপ্লেটের নাম"
-                className={controlClass}
-              />
-              <input
-                value={area}
-                onChange={(event) => setArea(event.target.value)}
-                placeholder="টেমপ্লেটের এলাকা (ঐচ্ছিক)"
-                aria-label="ওয়ারিশ টেমপ্লেটের এলাকা"
-                className={controlClass}
-              />
+          <div
+            ref={editorSectionRef}
+            onKeyDown={handleEditorKeyDown}
+            className="scroll-mt-28 mt-5 rounded-xl border border-[#cbc3dc] bg-[#f5f3ff] p-4 shadow-[0_4px_16px_rgba(109,40,217,0.08)] dark:border-slate-700 dark:bg-slate-900/70"
+          >
+            <p className="mb-3 text-sm font-bold text-[#6d28d9] dark:text-violet-200">টেমপ্লেটের তথ্য</p>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                টেমপ্লেটের নাম
+                <input
+                  ref={templateNameInputRef}
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                  placeholder="যেমন: ইসমাইল খানের ওয়ারিশ"
+                  aria-label="ওয়ারিশ টেমপ্লেটের নাম"
+                  className={`${controlClass} mt-1.5`}
+                />
+              </label>
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                এলাকা <span className="font-normal text-slate-500 dark:text-slate-400">(ঐচ্ছিক)</span>
+                <input
+                  value={area}
+                  onChange={(event) => setArea(event.target.value)}
+                  placeholder="যেমন: গোপালপুর"
+                  aria-label="ওয়ারিশ টেমপ্লেটের এলাকা"
+                  className={`${controlClass} mt-1.5`}
+                />
+              </label>
             </div>
             {heirs.length > 0 && (
-              <div className="space-y-2 rounded-lg border border-slate-200 bg-slate-50/80 p-3 dark:border-slate-700 dark:bg-slate-900/50">
+              <div className="space-y-2 rounded-lg border border-[#d6d0e8] bg-[#f5f3ff] p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] dark:border-[#6d28d9]/45 dark:bg-indigo-950/70">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">
+                  <p className="text-sm font-semibold text-[#6d28d9] dark:text-violet-200">
                     ওয়ারিশ তালিকা ({toBengaliNumber(heirs.length)})
                   </p>
                 </div>
